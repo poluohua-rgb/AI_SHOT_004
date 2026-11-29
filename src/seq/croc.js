@@ -91,13 +91,15 @@ const manKeys = [
 const crocKeys = [
   [0, [4.5, -4.3, 330]],
   [0.66, [4.3, -4.2, 330]],
-  [0.67, [2.2, -5.2, 345]],
-  [3.0, [1.5, -4.75, 345], 'inout'],
-  [5.2, [1.6, -4.9, 348], 'inout'],
-  [6.3, [-1.7, -4.6, 385], 'inout'],
-  [6.6, [-1.9, -4.0, 385]],
-  [7.85, [-1.9, -4.0, 385]],
-  [8.25, [-3.6, -5.6, 330], 'out'],
+  // it turns its back on the king and idles, then whips the raft with its tail
+  [0.67, [0.9, -6.4, 205]],
+  [1.7, [1.1, -5.2, 205]],
+  [2.4, [1.4, -3.8, 203], 'out'],
+  [5.6, [1.4, -3.7, 203]],
+  [6.3, [1.7, -2.6, 207], 'inout'],
+  [7.85, [1.7, -2.55, 207]],
+  [8.3, [-2.0, -5.0, 200]],
+  [8.6, [-3.6, -5.6, 290]],
   [9.6, [-4.6, -6.2, 335]],
   [10.35, [-1.4, -5.3, 380], 'out'],
   [11.2, [-1.2, -5.2, 374], 'inout'],
@@ -107,13 +109,13 @@ const crocKeys = [
 const camKeys = [
   [0, [0.5, -0.4, 30, 37]],
   [0.66, [0.4, -0.4, 30, 37]],
-  [0.67, [4.0, 5.85, 33, 55]],
-  [1.5, [3.2, 5.0, 33.5, 55], 'inout'],
-  [2.3, [0.2, 3.2, 36, 55], 'inout'],
-  [3.0, [-0.25, 3.2, 37.5, 55], 'inout'],
-  [5.5, [-0.25, 3.2, 37.5, 55]],
-  [6.4, [-0.6, 0.2, 28, 55], 'inout'],
-  [7.8, [-0.6, 0.2, 28, 55]],
+  [0.67, [4.0, 5.85, 37, 55]],
+  [1.5, [3.2, 5.0, 37.5, 55], 'inout'],
+  [2.3, [0.2, 2.2, 40, 55], 'inout'],
+  [3.0, [-0.25, 2.0, 41, 55], 'inout'],
+  [5.0, [-0.25, 2.0, 41, 55]],
+  [5.9, [1.55, 2.6, 34, 55], 'inout'],
+  [7.8, [1.55, 2.6, 34, 55]],
   [8.35, [4.6, -0.86, 42, 41], 'inout'],
   [9.5, [3.6, -1.2, 42, 41], 'inout'],
   [10.0, [3.6, -0.8, 41, 41], 'inout'],
@@ -253,6 +255,7 @@ function build() {
     sparkle: [spark(0xcfeaff), spark(0xcfeaff), spark(0xffffff)],
     splash: dust(10, 0xffffff),
     splash2: dust(8, 0xffffff),
+    tailSplash: dust(7, 0xffffff),
     wake: [ring(0xffffff), ring(0xffffff), ring(0xffffff)],
     pay: stream(10),
     flash: pillar(0xffffff),
@@ -325,15 +328,15 @@ function update(t, env) {
   const biting2 = t > 10.4 && t < 11.95;
   const roar = bump(t, 9.75, 10.45);
   let jaw = t < 0.67 ? 0.55 + Math.sin(t * 9) * 0.2 : 0.12;
-  if (biting1 || biting2) jaw = 0.25 + Math.abs(Math.sin(t * 10)) * 0.6;
+  if (biting2) jaw = 0.25 + Math.abs(Math.sin(t * 10)) * 0.6;
   const rear = seg(t, 11.95, 12.3) * (1 - seg(t, 12.42, 12.55));
   jaw = Math.max(jaw, roar * 0.95, rear);
   let flash = 0;
   for (const s of SHOTS) flash = Math.max(flash, bump(t, s + 0.16, s + 0.36));
   flash = Math.max(flash, bump(t, T_CLOSE, T_CLOSE + 0.3) * 0.5);
   const lunge = biting1 || biting2 ? Math.abs(Math.sin(t * 10)) * 0.25 : 0;
-  croc.translateZ(lunge);
-  croc.pose({ t, jaw, swim: biting1 || biting2 ? 1 : 0.6, flash: flash * 0.75, sink: t < 0.67 ? -0.3 : 0.2 + seg(t, 12.42, T_DIE) * 0.5, pitch: -roar * 0.25 - rear * 0.42 - (t < 0.67 ? 0.22 : 0), curl: t > 0.67 && t < 5.5 ? 1.3 : 0 });
+  croc.translateZ(biting1 ? -lunge : lunge);
+  croc.pose({ t, jaw, swim: biting1 || biting2 ? 1 : 0.6, flash: flash * 0.75, sink: t < 0.67 ? -0.3 : 0.2 + seg(t, 12.42, T_DIE) * 0.5, pitch: -roar * 0.25 - rear * 0.42 - (t < 0.67 ? 0.22 : 0), curl: biting1 ? Math.sin(t * 9) * 1.1 : t > 0.67 && t < 6.3 ? 0.25 : 0 });
   const hpOn = t > 10.7 && t < 12.42;
   crocHp.visible = hpOn;
   if (hpOn) {
@@ -375,11 +378,11 @@ function update(t, env) {
   B.bang1.position.set(h.x - 0.5, 2.9, h.z);
   B.bang1.show(t, 0.95, 1.4);
   B.shake.position.set((h.x + m.x) / 2 + 0.1, 2.6, (h.z + m.z) / 2);
-  B.shake.show(t, 3.55, 4.75);
+  B.shake.show(t, 3.55, 4.75, 1.35);
   B.bang2.position.set(h.x, 2.9, h.z - 0.3);
   B.bang2.show(t, 5.9, 6.35);
   B.pain.position.set(h.x, 2.9, h.z);
-  B.pain.show(t, 6.4, 8.25);
+  B.pain.show(t, 6.4, 8.25, 0.55);
   B.happy.position.set(h.x, 2.9, h.z);
   B.happy.show(t, 8.4, 9.45);
   B.rich.position.set(h.x, 2.9, h.z);
@@ -395,6 +398,7 @@ function update(t, env) {
   F.sparkle[2].play(t, 4.7, m.x, 0.8, m.z, { size: 2.2, dur: 0.35 });
   // crocodile wake / splashes
   F.splash.play(t, 0.05, 2.9, -0.6, { spread: 1.6, size: 0.9, dur: 0.6, y: 0.2 });
+  F.tailSplash.play(t, 6.3 + Math.floor(clamp(t - 6.3, 0, 1.5) / 0.5) * 0.5, 0.3, -0.9, { spread: 1.5, size: 1.3, dur: 0.5, y: 0.3 });
   F.splash2.play(t, T_CLOSE, 0.3, -2.4, { spread: 2.6, size: 1.6, dur: 0.7, y: 0.3 });
   F.wake.forEach((r, i) => r.play(t, 9.7 + i * 0.28, k[0], k[1], { size: 6, dur: 1.0, alpha: 0.5 }));
   // paying the pad
