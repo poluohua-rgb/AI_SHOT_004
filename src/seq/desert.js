@@ -15,6 +15,9 @@ import { buildCity, dusk, duskLights, T_WALL } from './desert/city.js';
 
 const T_CUT1 = 92.45;
 const T_PEN = 98.1;
+// the ring closes itself once the head is near the old fence; the pen building pops a moment later
+const T_AUTO = 97.95;
+const T_PENUP = 98.2;
 const T_SAW = 107.1;
 const T_MINE = 117.0;
 const T_DEAD = 119.0;
@@ -303,8 +306,12 @@ const kingKeys = [
   [95.6, -3.2, -1.9, 200],
   [95.9, -3.45, -2.3],
   [T_PEN, -6.0, 1.0],
-  [98.35, -5.0, 0.3],
-  [100.9, -4.7, 0.2, 60],
+  [98.3, -5.7, -0.5],
+  [99.3, -5.7, -0.5, 100],
+  [99.6, -3.9, -0.8],
+  [100.0, -4.3, -2.0],
+  [100.4, -4.9, -1.95],
+  [100.9, -5.6, -1.4, 60],
   [101.2, -4.3, -0.5],
   [101.85, -4.4, -0.4, 200],
   [101.95, -6.4, 2.0],
@@ -562,12 +569,14 @@ function build() {
     pen: layJob(fPen, [
       [95.9, 0],
       [96.4, 0.07],
-      [97.0, 0.14],
-      [97.2, 0.22],
-      [97.4, 0.36],
+      [96.9, 0.14],
+      [97.1, 0.25],
+      [97.3, 0.37],
+      [97.5, 0.455],
       [97.6, 0.55],
       [97.8, 0.72],
-      [98.0, 0.9],
+      [T_AUTO, 0.8],
+      [T_AUTO + 0.09, 1],
       [T_PEN, 1],
     ]),
     saw: layJob(fSaw, [
@@ -770,6 +779,11 @@ function placeClump(c, on, x, z, k = 1) {
 
 function kingState(t) {
   if (t < T_CUT1) return onJob(jobs.north, t, [0.4, 0.7], 0.2);
+  if (t >= T_AUTO && t < 98.3) {
+    const a = onJob(jobs.pen, T_AUTO, [0.25, 0.45], 0.2);
+    const u = smooth(seg(t, T_AUTO, 98.3));
+    return { x: lerp(a.x, -5.7, u), z: lerp(a.z, -0.5, u), angle: a.angle, moving: true, dist: t * 7 };
+  }
   if (t >= jobs.pen.t0 && t < jobs.pen.t1) return onJob(jobs.pen, t, [0.25, 0.45], 0.2);
   if (t >= jobs.saw.t0 && t < jobs.saw.t1) return onJob(jobs.saw, t, [0.2, -0.5], 0.2);
   return kingPath(t);
@@ -824,7 +838,7 @@ function update(t, env) {
     if (t >= 95.15 && t < jobs.pen.t1) {
       on = true;
       p = jobs.pen.at(t, 1.2);
-      k = pop(t, 95.15, 0.25) * (1 - seg(t, T_PEN - 0.12, T_PEN));
+      k = pop(t, 95.15, 0.25) * (1 - seg(t, T_AUTO, T_AUTO + 0.1));
     } else if (t >= 105.45 && t < jobs.saw.t1) {
       on = true;
       p = jobs.saw.at(t, 1.2);
@@ -892,7 +906,7 @@ function update(t, env) {
   });
 
   // ----- sheep
-  flock.visible = t < T_PEN;
+  flock.visible = t < T_PENUP;
   if (flock.visible) {
     for (let i = 0; i < 3; i++) {
       const p = shotA ? SHEEP_A[i] : sheepTrack[i](t);
@@ -915,10 +929,10 @@ function update(t, env) {
       P[k].scale.set(1.12 * (1 + b * 0.06), 1.12 * (1 - b * 0.1), 1.12 * (1 + b * 0.06));
     }
   });
-  const penOn = t >= T_PEN;
+  const penOn = t >= T_PENUP;
   P.pen.visible = P.penSheep.visible = penOn;
   if (penOn) {
-    const k = pop(t, T_PEN, 0.3);
+    const k = pop(t, T_PENUP, 0.3);
     P.pen.scale.set(k, 0.6 + 0.4 * k, k);
     P.penSheep.scale.setScalar(k);
     const local = [0.25 + Math.sin(t * 1.3) * 0.04, 0];
@@ -1145,7 +1159,7 @@ function update(t, env) {
     F.whiteFoe.scale.setScalar(2.6);
     F.whiteFoe.material.opacity = foeFlash * 0.85;
   }
-  F.penPuff.play(t, T_PEN, L.PEN.pos[0], L.PEN.pos[1], { spread: 2.6, size: 1.6, dur: 0.5, y: 0.6 });
+  F.penPuff.play(t, T_PENUP, L.PEN.pos[0], L.PEN.pos[1], { spread: 2.6, size: 1.6, dur: 0.5, y: 0.6 });
   F.millPuff.play(t, T_SAW, L.SAW.pos[0], L.SAW.pos[1], { spread: 2.4, size: 1.5, dur: 0.5, y: 0.6 });
   F.railSpark.forEach((s, i) => {
     const u = (i + 0.5) / 6;

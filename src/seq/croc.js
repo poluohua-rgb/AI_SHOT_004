@@ -422,7 +422,7 @@ function update(t, env) {
   F.bite[0].visible = F.bite[0].visible && biting2;
   F.bite[1].visible = false;
   // death burst → coins
-  F.boom.play(t, 12.66, k[0], k[1] + 0.2, { spread: 1.7, size: 2.3, dur: 0.34, y: 2.3 });
+  F.boom.play(t, 12.6, k[0], k[1] + 0.2, { spread: 1.7, size: 2.3, dur: 0.34, y: 2.3 });
   v3.set(h.x, 1.2, h.z);
   F.coins.play(t, { t0: T_DIE, x: k[0], z: k[1] + 0.4, y: 1.2, spread: 3.3, up: 10, ground: 0.06, scale: 1.9, stagger: 0.14, collect: T_COLLECT, collectSpan: 0.4, to: [h.x, 1.1, h.z] });
 }
