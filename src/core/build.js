@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export const OUTLINE = 0.028;
+export const OUTLINE = 0.02;
 export const INK = 0x2b1a12;
 
 const mats = new Map();

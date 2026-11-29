@@ -125,19 +125,24 @@ export function stake(h = 3.2, seed = 1, r = 0.14) {
 export function goldRock(size = 1.6, seed = 1) {
   const r = rng(seed);
   const g = new THREE.Group();
-  const cols = [0xf6bb1e, 0xffd23a, 0xeaa512, 0xffdf5e];
-  g.add(rock(size * 0.62, cols[0], { y: size * 0.42, seed, squash: 0.95 }));
-  const n = 7;
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * TAU + r() * 0.5;
-    const d = size * (0.55 + r() * 0.3);
-    const rr = size * (0.25 + r() * 0.2);
-    g.add(rock(rr, cols[(i + 1) % cols.length], { x: Math.cos(a) * d, y: rr * 0.6, z: Math.sin(a) * d * 0.8, seed: seed * 7 + i, ry: r() * 3 }));
+  const cols = [0xf8bd22, 0xffd43f, 0xeda615, 0xffe166, 0xf2ae18];
+  g.add(rock(size * 0.44, cols[1], { y: size * 0.4, seed, squash: 1.15, jitter: 0.3, ry: 0.4 }));
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * TAU + r() * 0.6;
+    const d = size * (0.36 + r() * 0.16);
+    const rr = size * (0.26 + r() * 0.1);
+    g.add(rock(rr, cols[i % cols.length], { x: Math.cos(a) * d, y: rr * 0.75, z: Math.sin(a) * d * 0.85, seed: seed * 5 + i, ry: r() * 3, squash: 0.9 + r() * 0.4, jitter: 0.3 }));
+  }
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * TAU + r() * 0.5;
+    const d = size * (0.72 + r() * 0.26);
+    const rr = size * (0.13 + r() * 0.11);
+    g.add(rock(rr, cols[(i + 2) % cols.length], { x: Math.cos(a) * d, y: rr * 0.6, z: Math.sin(a) * d * 0.8, seed: seed * 7 + i, ry: r() * 3, jitter: 0.3 }));
   }
   for (let i = 0; i < 4; i++) {
     const a = r() * TAU;
-    const d = size * (0.8 + r() * 0.35);
-    g.add(rock(size * 0.16, 0x6f7480, { x: Math.cos(a) * d, y: size * 0.08, z: Math.sin(a) * d * 0.8, seed: seed * 3 + i }));
+    const d = size * (0.8 + r() * 0.3);
+    g.add(rock(size * 0.15, 0x5f6470, { x: Math.cos(a) * d, y: size * 0.08, z: Math.sin(a) * d * 0.8, seed: seed * 3 + i }));
   }
   return bake(g, { flat: true });
 }

@@ -309,7 +309,7 @@ export function buildWorld(root) {
 
   // ---- gold deposit ----
   const [gx, gz] = POS.gold;
-  const pave = groundPatch(5.2, '#8d8c82', 'pave');
+  const pave = groundPatch(5.2, '#6c7068', 'pave');
   pave.position.set(gx + 0.2, 0.03, gz + 0.3);
   root.add(pave);
   const outer = [

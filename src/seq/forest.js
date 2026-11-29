@@ -1,7 +1,7 @@
 // 46.50 – 90.50  The dark forest: the sleeping cobra on the gold, the first tower, house, miners, the wall
 // breach to the sheep, the red raiders, barracks, the sheep pen, the horde and the zoom-out over the map.
 import * as THREE from 'three';
-import { instances, lights } from '../core/build.js';
+import { bake, cyl, group, instances, lights } from '../core/build.js';
 import { blobShadow } from '../core/ground.js';
 import { bubble, iconBubble, label, mark } from '../core/sprites.js';
 import { bolt, burst, coinModel, dust, healthBar, pillar, spark, stream } from '../core/fx.js';
@@ -20,6 +20,8 @@ let root;
 let rig;
 let W;
 let hero;
+let lootCoin;
+let backCoins;
 let ring;
 let cobra;
 let cobraHp;
@@ -384,7 +386,7 @@ function updCobra(t) {
   cobra.shape(spine, {
     roll: (u) => dead * Math.PI * smooth(clamp((u - 0.45) * 2.6)),
     pale: Math.max(dead, seg(t, T_DIE, T_DIE + 0.2) * 0.6),
-    flash,
+    flash: flash * 0.22,
     glow: seg(t, T_REAR + 0.05, T_REAR + 0.3) * (1 - seg(t, 51.0, 51.4)),
     tongue: t > T_REAR + 0.2 && t < T_DIE ? 0.7 + Math.sin(t * 20) * 0.3 : 0,
     jaw: dying * (1 - dead),
@@ -477,10 +479,10 @@ const RAID = [
 // ---------------- blue soldiers from the barracks ----------------
 const DOOR = [-1.6, 19.8];
 const BLUE = [
-  { t0: 74.8, die: 99, hp: 0.75, path: walker([[74.8, ...DOOR], [75.2, -3.6, 21.1], [75.95, -3.6, 21.1, 0], [76.45, -3.6, 24.6], [77.0, -2.4, 29.2], [81.3, -2.4, 29.2, 45], [81.9, -3.4, 25.4], [82.6, -7.1, 20.8], [90.5, -7.1, 20.8, 120]]) },
-  { t0: 75.0, die: 78.9, hp: 0, path: walker([[75.0, ...DOOR], [75.35, -2.3, 20.6], [76.0, -2.3, 20.6, 0], [76.5, -2.6, 24.4], [77.05, -1.2, 29.3], [78.9, -1.2, 29.3, 45]]) },
-  { t0: 75.2, die: 78.3, hp: 0, path: walker([[75.2, ...DOOR], [75.5, -0.9, 21.1], [76.0, -0.9, 21.1, 0], [76.5, -1.2, 24.6], [77.1, 0.5, 28.1], [78.3, 0.5, 28.1, 45]]) },
-  { t0: 75.4, die: 99, hp: 0.6, path: walker([[75.4, ...DOOR], [75.65, 0.1, 20.4], [76.05, 0.1, 20.4, 0], [76.55, -0.6, 23.9], [77.1, 1.7, 27.6], [81.3, 1.7, 27.6, 45], [81.9, -2.6, 26.0], [82.7, -6.6, 24.6], [90.5, -6.6, 24.6, 100]]) },
+  { t0: 74.8, die: 99, hp: 0.75, path: walker([[74.8, ...DOOR], [75.2, -3.6, 21.1], [75.95, -3.6, 21.1, 0], [76.45, -3.3, 26.1], [77.0, -2.4, 29.2], [81.3, -2.4, 29.2, 45], [81.9, -3.4, 25.4], [82.6, -7.1, 20.8], [90.5, -7.1, 20.8, 120]]) },
+  { t0: 75.0, die: 78.9, hp: 0, path: walker([[75.0, ...DOOR], [75.35, -2.3, 20.6], [76.0, -2.3, 20.6, 0], [76.5, -2.4, 24.6], [77.05, -1.2, 29.3], [78.9, -1.2, 29.3, 45]]) },
+  { t0: 75.2, die: 78.3, hp: 0, path: walker([[75.2, ...DOOR], [75.5, -0.9, 21.1], [76.0, -0.9, 21.1, 0], [76.5, -0.2, 24.6], [77.1, 0.5, 28.1], [78.3, 0.5, 28.1, 45]]) },
+  { t0: 75.4, die: 99, hp: 0.6, path: walker([[75.4, ...DOOR], [75.65, 0.1, 20.4], [76.05, 0.1, 20.4, 0], [76.55, 0.2, 26.4], [77.1, 1.7, 27.6], [81.3, 1.7, 27.6, 45], [81.9, -2.6, 26.0], [82.7, -6.6, 24.6], [90.5, -6.6, 24.6, 100]]) },
 ];
 const T_FIGHT0 = 76.95;
 const T_FIGHT1 = 79.3;
@@ -524,16 +526,16 @@ function hordeAt(d, lat) {
   const tx = (b[0] - a[0]) / L;
   const tz = (b[1] - a[1]) / L;
   const u = d - hordeCum[i - 1];
-  const hw = lerp(1.0, 2.7, smooth(clamp(d / 4))) - clamp((d - 9) * 0.15, 0, 0.6);
+  const hw = lerp(0.9, 2.05, smooth(clamp(d / 4))) - clamp((d - 9) * 0.15, 0, 0.45);
   return [a[0] + tx * u + tz * lat * hw, a[1] + tz * u - tx * lat * hw, tx, tz];
 }
 
 function buildHorde() {
   const h = { m: [] };
   for (let i = 0; i < HORDE_N; i++) {
-    const row = Math.floor(i / 7);
-    const off = row * 0.78 + hash(i, 31) * 0.45;
-    const lat = (((i % 7) + 0.5) / 7 - 0.5) * 2 + (hash(i, 32) - 0.5) * 0.24;
+    const row = Math.floor(i / 5);
+    const off = row * 0.8 + hash(i, 31) * 0.45;
+    const lat = (((i % 5) + 0.5) / 5 - 0.5) * 2 + (hash(i, 32) - 0.5) * 0.3;
     const kill = 0.3 + hash(i, 33) * 1.8;
     const die = 87.5 + Math.max(0.05, (1.3 + off - kill) / KILL_SPEED);
     const p = hordeAt(kill, lat);
@@ -599,6 +601,14 @@ function updHorde(t) {
     c.play(t, m.die - 0.05, m.x, 1.1, m.z, { size: 2.9, dur: 0.26, rot: j });
   });
 }
+function bigTower() {
+  const tw = tower();
+  tw.scale.set(1.3, 1.15, 1.3);
+  const g = group(tw);
+  g.archer = tw.archer;
+  return g;
+}
+
 function build() {
   root = new THREE.Group();
   rig = lights(root, { range: 34, dir: [8, 13, -3], hemi: 1.15, sun: 1.9, sky: 0xdfe8ff, ground: 0x3a5a66 });
@@ -606,6 +616,15 @@ function build() {
 
   hero = king({ scale: 0.86 });
   root.add(hero);
+  lootCoin = bake(group(cyl(0.17, 0.17, 0.07, 0xe58a1c, { seg: 10 }), cyl(0.11, 0.11, 0.075, 0xffb83c, { seg: 10, outline: false })));
+  backCoins = group();
+  for (let i = 0; i < 8; i++) {
+    const c = lootCoin.clone();
+    c.position.set(Math.sin(i * 2.1) * 0.03, i * 0.075, Math.cos(i * 1.7) * 0.03);
+    backCoins.add(c);
+  }
+  backCoins.position.set(0, 1.05, -0.5);
+  hero.add(backCoins);
   ring = heroRing(0.92);
   hero.add(ring);
   hero.add(blobShadow(0.7, 0.2));
@@ -620,7 +639,7 @@ function build() {
   red1 = redSoldier({ tool: 'pick', scale: BIPED });
   root.add(red1);
 
-  twr1 = tower();
+  twr1 = bigTower();
   twr1.position.set(POS.tower1[0], 0, POS.tower1[1]);
   twr1.rotation.y = -0.5;
   twr1.archer.scale.setScalar(0.82);
@@ -647,7 +666,7 @@ function build() {
   site('barracks', sitePad('swords', 50, 2.6), W.barracks);
   site('pen', sitePad('pen', 50, 2.6), W.pen);
   for (const key of ['t2', 't3']) {
-    const tw = tower();
+    const tw = bigTower();
     tw.position.set(SITE[key].at[0], 0, SITE[key].at[1]);
     tw.rotation.y = key === 't2' ? 0.25 : -0.2;
     tw.archer.scale.setScalar(0.82);
@@ -712,7 +731,7 @@ function build() {
     cuts: Array.from({ length: 16 }, () => slashSprite(0xbfe6ff)),
     streaks: Array.from({ length: 6 }, () => bolt(0xffffff)),
     kingFlash: spark(0xffffff),
-    loot: RAID.map((_, i) => burst(20, { seed: 11 + i })),
+    loot: RAID.map((_, i) => burst(20, { seed: 11 + i, proto: lootCoin })),
     zdust: Array.from({ length: 5 }, () => dust(6, 0xffffff)),
   };
   for (const v of Object.values(F)) for (const o of Array.isArray(v) ? v : [v]) root.add(o);
@@ -769,6 +788,9 @@ function update(t, env) {
   hero.position.set(hx, 0, hz);
   hero.rotation.y = h.angle;
   hero.pose({ walk: h.dist, moving: h.moving, t, lean: lunge * 0.35 });
+  const nBack = Math.round(8 * seg(t, 81.15, 81.7) * (1 - seg(t, 82.55, 83.05)));
+  backCoins.visible = nBack > 0;
+  backCoins.children.forEach((c, i) => (c.visible = i < nBack));
   ring.rotation.z = -h.angle;
   const hpOn = (t > 51.85 && t < 55.0) || (t > 70.0 && t < 72.1);
   heroHp.visible = hpOn;

@@ -288,8 +288,8 @@ function build() {
     sos2: shout('救命!', 2.5),
     sos3: shout('救命!', 2.1),
     plus: Array.from({ length: 4 }, () => label('+100', { color: '#46e04f', stroke: '#0c3d12', size: 0.46, font: 'num' })),
-    smile: bubble('😊', 1.35),
-    wow: bubble('😮', 1.35),
+    smile: bubble('😊', 2.5),
+    wow: bubble('😮', 2.5),
   };
   root.add(sprites.sos1, sprites.sos2, sprites.sos3, sprites.smile, sprites.wow, ...sprites.plus);
 

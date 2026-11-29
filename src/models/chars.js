@@ -164,9 +164,11 @@ export const redSoldier = (o = {}) => biped({ shirt: 0xd9392b, pants: 0x6e2323, 
  */
 export function king(o = {}) {
   const g = new THREE.Group();
-  const HORSE = 0xf3ead7;
-  const MANE = 0xf2c230;
-  const BLUE = o.blue ?? 0x2b62d9;
+  const HORSE = 0xecb94c;
+  const SOCK = 0xfaf3e2;
+  const MANE = 0xfbe08a;
+  const BLUE = o.blue ?? 0x2e6ef0;
+  const STEEL = 0xa9b2c4;
 
   const horseBody = bake(
     group(
@@ -180,6 +182,7 @@ export function king(o = {}) {
   const headG = group(
     box(0.26, 0.5, 0.26, HORSE, { y: 0.16, z: 0.02, rx: 0.5 }),
     box(0.28, 0.26, 0.46, HORSE, { y: 0.4, z: 0.26, rx: 0.25 }),
+    box(0.25, 0.2, 0.16, SOCK, { y: 0.36, z: 0.46, rx: 0.25, outline: false }),
     box(0.1, 0.5, 0.12, MANE, { y: 0.24, z: -0.13, rx: 0.5 }),
     box(0.12, 0.14, 0.14, MANE, { y: 0.56, z: 0.1 }),
     box(0.06, 0.12, 0.06, HORSE, { x: -0.1, y: 0.6, z: 0.02, outline: false }),
@@ -200,37 +203,38 @@ export function king(o = {}) {
     [-1, -1],
     [1, -1],
   ]) {
-    const l = bake(group(box(0.13, 0.42, 0.13, HORSE, { y: -0.2 }), box(0.15, 0.1, 0.16, 0x8a6a3a, { y: -0.4, outline: false })));
+    const l = bake(group(box(0.13, 0.2, 0.13, HORSE, { y: -0.09 }), box(0.135, 0.24, 0.135, SOCK, { y: -0.28 }), box(0.15, 0.08, 0.16, 0x8a6a3a, { y: -0.41, outline: false })));
     l.position.set(sx * 0.17, 0.46, sz * 0.34);
     legs.push(l);
   }
 
   // rider
   const riderG = group(
-    box(0.4, 0.4, 0.3, BLUE, { y: 0.2 }),
+    box(0.4, 0.4, 0.3, STEEL, { y: 0.2 }),
     box(0.42, 0.08, 0.32, 0xf6c22a, { y: 0.06, outline: false }),
+    box(0.5, 0.12, 0.34, BLUE, { y: 0.38, outline: false }),
     // head
-    box(0.4, 0.36, 0.36, 0x6b4a3a, { y: 0.56 }),
-    box(0.42, 0.2, 0.3, 0x3a2a22, { y: 0.47, z: 0.06, outline: false }),
-    box(0.05, 0.06, 0.03, 0xffffff, { x: -0.09, y: 0.62, z: 0.185, outline: false, cast: false }),
-    box(0.05, 0.06, 0.03, 0xffffff, { x: 0.09, y: 0.62, z: 0.185, outline: false, cast: false }),
+    box(0.4, 0.36, 0.36, 0xf0c49c, { y: 0.56 }),
+    box(0.42, 0.2, 0.3, 0x9a6234, { y: 0.47, z: 0.06, outline: false }),
+    box(0.05, 0.06, 0.03, 0x2a1a14, { x: -0.09, y: 0.62, z: 0.185, outline: false, cast: false }),
+    box(0.05, 0.06, 0.03, 0x2a1a14, { x: 0.09, y: 0.62, z: 0.185, outline: false, cast: false }),
     // crown
-    cyl(0.25, 0.21, 0.16, 0xf6c22a, { y: 0.8, seg: 8 }),
-    cyl(0.17, 0.17, 0.02, 0x3a2a22, { y: 0.885, seg: 8, outline: false, cast: false }),
+    cyl(0.3, 0.23, 0.2, 0xf9c62b, { y: 0.83, seg: 8 }),
+    cyl(0.2, 0.2, 0.02, 0xd49a18, { y: 0.935, seg: 8, outline: false, cast: false }),
     // arms
-    box(0.13, 0.3, 0.14, BLUE, { x: -0.26, y: 0.22, z: 0.08, rx: -0.7 }),
-    box(0.13, 0.3, 0.14, BLUE, { x: 0.26, y: 0.22, z: 0.08, rx: -0.7 }),
-    box(0.15, 0.14, 0.15, 0x6b4a3a, { x: -0.26, y: 0.13, z: 0.24, outline: false }),
-    box(0.15, 0.14, 0.15, 0x6b4a3a, { x: 0.26, y: 0.13, z: 0.24, outline: false }),
+    box(0.13, 0.3, 0.14, STEEL, { x: -0.26, y: 0.22, z: 0.08, rx: -0.7 }),
+    box(0.13, 0.3, 0.14, STEEL, { x: 0.26, y: 0.22, z: 0.08, rx: -0.7 }),
+    box(0.15, 0.14, 0.15, 0xf0c49c, { x: -0.26, y: 0.13, z: 0.24, outline: false }),
+    box(0.15, 0.14, 0.15, 0xf0c49c, { x: 0.26, y: 0.13, z: 0.24, outline: false }),
     // legs astride
     box(0.14, 0.3, 0.18, 0x23386e, { x: -0.3, y: -0.1, z: 0.02 }),
     box(0.14, 0.3, 0.18, 0x23386e, { x: 0.3, y: -0.1, z: 0.02 }),
   );
-  for (let i = 0; i < 6; i++) riderG.add(cone(0.065, 0.16, 0xffd84a, { x: Math.cos((i / 6) * TAU) * 0.22, y: 0.94, z: Math.sin((i / 6) * TAU) * 0.22, seg: 4, outline: false }));
+  for (let i = 0; i < 6; i++) riderG.add(cone(0.085, 0.2, 0xffd84a, { x: Math.cos((i / 6) * TAU) * 0.26, y: 1.0, z: Math.sin((i / 6) * TAU) * 0.26, seg: 4, outline: false }));
   const rider = bake(riderG);
   rider.position.set(0, 0.86, -0.08);
 
-  const capeG = group(box(0.5, 0.62, 0.07, BLUE, { y: -0.3 }), box(0.52, 0.06, 0.08, 0xf6c22a, { y: -0.6, outline: false }));
+  const capeG = group(box(0.56, 0.3, 0.07, BLUE, { y: -0.15 }), box(0.7, 0.3, 0.07, BLUE, { y: -0.44 }), box(0.82, 0.24, 0.07, BLUE, { y: -0.7 }));
   const cape = bake(capeG);
   cape.position.set(0, 1.28, -0.26);
 
@@ -254,7 +258,7 @@ export function king(o = {}) {
     pose.rotation.x = moving ? Math.sin(ph) * 0.07 : 0;
     head.rotation.x = moving ? Math.sin(ph + 0.6) * 0.14 : Math.sin(t * 1.7) * 0.04;
     tail.rotation.x = (moving ? -0.5 : 0) + Math.sin(t * 7) * 0.15;
-    cape.rotation.x = (moving ? 0.55 : 0.12) + Math.sin(t * 9) * (moving ? 0.14 : 0.03);
+    cape.rotation.x = (moving ? 0.95 : 0.3) + Math.sin(t * 9) * (moving ? 0.14 : 0.03);
     rider.position.y = 0.86 + (moving ? Math.abs(Math.sin(ph + 0.5)) * 0.05 : 0);
     rider.rotation.x = p.lean ?? 0;
   };

@@ -418,10 +418,10 @@ function build() {
   }
 
   sprites = {
-    scared1: bubble('😱', 1.7),
-    scared2: bubble('😱', 1.7),
+    scared1: bubble('😱', 2.2),
+    scared2: bubble('😱', 2.2),
     ghost: label('👻', { size: 1.3, stroke: 'rgba(0,0,0,0)' }),
-    angry: bubble('😡', 1.9),
+    angry: bubble('😡', 2.4),
   };
   near.add(...Object.values(sprites));
 

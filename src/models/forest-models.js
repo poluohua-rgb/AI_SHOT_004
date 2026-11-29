@@ -105,7 +105,7 @@ function glowTex() {
  * spots: [[x, z, r, colourIndex], ...] override.
  */
 export function goldPile(spots, seed = 3) {
-  const cols = [0xe58a17, 0xf2a520, 0xffd93a, 0xd97a12, 0x5d5a66];
+  const cols = [0xe58a17, 0xf5a21c, 0xffc233, 0xd97a12, 0x5d5a66];
   const g = new THREE.Group();
   spots.forEach(([x, z, r, c = 0, y = 0], i) => {
     g.add(rock(r, cols[c], { x, y: y + r * 0.55, z, seed: seed + i * 3, jitter: 0.38, squash: 0.95, ry: hash(i, seed) * 6, outline: false }));
@@ -627,7 +627,7 @@ export function snake(o = {}) {
   const mtx = new THREE.Matrix4();
   const cTop = new THREE.Color();
   const cBelly = new THREE.Color();
-  const cA = new THREE.Color(0x767688);
+  const cA = new THREE.Color(0x565866);
   const cB = new THREE.Color(0xc9b98f);
   const cPaleTop = new THREE.Color(0xb9ad92);
   const cPaleBelly = new THREE.Color(0xeee3c4);
