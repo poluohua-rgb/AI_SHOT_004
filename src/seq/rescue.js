@@ -247,24 +247,24 @@ function build() {
   root.add(stk);
 
   grove = SPOT.grove.map((p, i) => {
-    const s = stake(6.2 + (i % 3) * 0.8, i + 11, 0.4);
+    const s = stake(6.2 + (i % 3) * 0.8, i + 11, 0.52);
     s.position.set(p[0], 0, p[1]);
     root.add(s);
     return s;
   });
 
-  yardPad = pad('none', null, 3.7);
+  yardPad = pad('none', null, 4.5);
   yardPad.position.set(SPOT.yard[0], 0.045, SPOT.yard[1]);
   yardPad.rotation.y = 0.3;
   yardLog = bake(group(box(2.6, 0.4, 0.5, 0xc48e58, { y: 0.2 }), box(2.6, 0.4, 0.5, 0xd3a26e, { y: 0.2, z: 0.6, ry: 0.1 })));
   yardLog.position.set(SPOT.yard[0], 0.05, SPOT.yard[1]);
   yardLog.rotation.y = 0.5;
-  yard = plankStack(4, 2.4, 2.1);
+  yard = plankStack(4, 2.9, 2.5);
   yard.position.set(SPOT.yard[0], 0.05, SPOT.yard[1]);
   yard.rotation.y = 0.3;
   root.add(yardPad, yardLog, yard);
 
-  gold = goldRock(2.8, 3);
+  gold = goldRock(3.1, 3);
   gold.position.set(G[0], -0.1, G[1]);
   root.add(gold);
 

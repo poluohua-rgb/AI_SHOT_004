@@ -5,6 +5,10 @@ import { clamp, easeOutBack, hash, resample } from './util.js';
 export const BLUE = 0x2b62d9;
 export const RED = 0xd9392b;
 
+/** Posts are this much fatter / taller than the unit proto (measured against the king in the reference). */
+export const FAT = 1.38;
+const TALL = 1.32;
+
 let postProto = null;
 let bandGeo = null;
 
@@ -23,7 +27,7 @@ export function clusterPts(cx, cz, rings = 2, d = 0.5) {
     for (let r = -rings; r <= rings; r++) {
       if (!q && !r) continue;
       if (Math.abs(q + r) > rings) continue;
-      out.push([cx + d * (q + r * 0.5), cz + d * r * 0.866]);
+      out.push([cx + d * FAT * (q + r * 0.5), cz + d * FAT * r * 0.866]);
     }
   }
   return out;
@@ -45,7 +49,7 @@ export class Fence {
   constructor(pts, o = {}) {
     protos();
     this.o = o;
-    this.pts = o.raw ? pts.map((p) => [p[0], p[1]]) : resample(pts, o.spacing ?? 0.52, !!o.closed);
+    this.pts = o.raw ? pts.map((p) => [p[0], p[1]]) : resample(pts, o.spacing ?? 0.52 * FAT, !!o.closed);
     if (o.closed && !o.raw) this.pts.pop();
     const n = this.pts.length;
     this.n = n;
@@ -137,7 +141,7 @@ export class Fence {
       if (w) anyWob = true;
       d.position.set(p[0], -this.sink + (s < 1 ? (1 - s) * 0.25 : 0), p[1]);
       d.rotation.set(w ? Math.sin(t * 43 + i) * 0.1 * w : (hash(i, this.seed + 3) - 0.5) * 0.05, hash(i, this.seed + 1) * 6.28, w ? Math.cos(t * 37 + i * 2) * 0.1 * w : (hash(i, this.seed + 5) - 0.5) * 0.05);
-      d.scale.set(s, s * hj, s);
+      d.scale.set(s * FAT, s * hj * TALL, s * FAT);
       d.updateMatrix();
       this.posts.children[0].setMatrixAt(i, d.matrix);
       if (this.posts.children[1]) this.posts.children[1].setMatrixAt(i, d.matrix);

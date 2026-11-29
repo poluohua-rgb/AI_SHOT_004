@@ -81,6 +81,22 @@ export function bubble(emoji, size = 1.5, o = {}) {
   return makeSprite(tex, (size * 160) / 192, size, 0);
 }
 
+/** Bare emoji with a soft glow behind it (no bubble). */
+export function emoji(ch, size = 1.5) {
+  const tex = canvasTex(`e|${ch}`, 176, 176, (g) => {
+    const gr = g.createRadialGradient(88, 88, 30, 88, 88, 88);
+    gr.addColorStop(0, 'rgba(255,255,255,0.55)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 176, 176);
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = `118px ${EMOJI_FONT}`;
+    g.fillText(ch, 88, 94);
+  });
+  return makeSprite(tex, size, size, 0.5);
+}
+
 /** Speech bubble whose content is drawn by a callback (g, cx, cy, r) – for item icons. */
 export function iconBubble(key, draw, size = 1.5) {
   const tex = canvasTex(`ib|${key}`, 160, 192, (g) => {

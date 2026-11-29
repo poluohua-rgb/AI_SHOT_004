@@ -329,15 +329,15 @@ function build() {
   near.add(twr);
 
   grove = SPOT.grove.map((p, i) => {
-    const s = stake(6.2 + (i % 3) * 0.8, i + 11, 0.4);
+    const s = stake(6.2 + (i % 3) * 0.8, i + 11, 0.52);
     s.position.set(p[0], 0, p[1]);
     near.add(s);
     return s;
   });
-  const yardPad = pad('none', null, 3.7);
+  const yardPad = pad('none', null, 4.5);
   yardPad.position.set(SPOT.yard[0], 0.045, SPOT.yard[1]);
   yardPad.rotation.y = 0.3;
-  yardStack = plankStack(8, 2.6, 2.3);
+  yardStack = plankStack(8, 3.0, 2.6);
   yardStack.position.set(SPOT.yard[0], 0.05, SPOT.yard[1]);
   yardStack.rotation.y = 0.3;
   near.add(yardPad, yardStack);
@@ -356,7 +356,7 @@ function build() {
   barricade.rotation.y = Math.atan2(D[0], D[1]);
   near.add(barricade);
 
-  const gold = goldRock(2.8, 3);
+  const gold = goldRock(3.1, 3);
   gold.position.set(G[0], 0, G[1]);
   near.add(gold);
 

@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { blobShadow, land, shoals, water } from './core/ground.js';
 import { lights } from './core/build.js';
-import { clusterPts, Fence } from './core/fence.js';
+import { clusterPts, FAT, Fence } from './core/fence.js';
 import { bang, bubble, label, shout } from './core/sprites.js';
 import { bolt, burst, dust, floatUp, healthBar, pillar, spark } from './core/fx.js';
 import { blueSoldier, crocodile, king, villager } from './models/chars.js';
@@ -14,7 +14,7 @@ import { audio } from './audio.js';
 
 const MAX_POSTS = 900;
 const SPEED = 6.2;
-const STEP = 0.52;
+const STEP = 0.52 * FAT;
 
 let root = null;
 let env = null;
@@ -50,7 +50,7 @@ function build() {
     { raw: true, sink: 0.2, seed: 9 },
   );
   fence.times.fill(1e9);
-  const raft = new Fence(clusterPts(0, 0, 2, 0.5).filter((p) => Math.hypot(p[0], p[1]) < 0.95), { raw: true, sink: 0.2, seed: 3 });
+  const raft = new Fence(clusterPts(0, 0, 2, 0.5).filter((p) => Math.hypot(p[0], p[1]) < 0.95 * FAT), { raw: true, sink: 0.2, seed: 3 });
   root.add(fence.group, raft.group);
 
   const hero = king({ scale: 1.12 });

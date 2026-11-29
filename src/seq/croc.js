@@ -3,8 +3,8 @@
 import * as THREE from 'three';
 import { lights } from '../core/build.js';
 import { blobShadow, land, shoals, water } from '../core/ground.js';
-import { clusterPts, Fence, RED } from '../core/fence.js';
-import { bang, bubble } from '../core/sprites.js';
+import { clusterPts, FAT, Fence, RED } from '../core/fence.js';
+import { bang, bubble, emoji } from '../core/sprites.js';
 import { bolt, burst, dust, healthBar, pillar, ring, spark, stream } from '../core/fx.js';
 import { blueSoldier, crocodile, king, villager } from '../models/chars.js';
 import { boulder, cactus, mesa, pad, stake, tower } from '../models/props.js';
@@ -126,8 +126,8 @@ const camKeys = [
 ];
 
 const coinHud = counter([
-  [9.0, 20],
-  [9.5, 0],
+  [9.25, 20],
+  [9.85, 0],
   [13.55, 0],
   [14.0, 25],
 ]);
@@ -207,7 +207,7 @@ function build() {
   fRest = new Fence(REST, { sink: 0.2, seed: 11 });
   fTop = new Fence(TOP.slice(0, -1), { sink: 0.2, seed: 5 });
   for (let i = 0; i < fTop.n; i++) fTop.times[i] = i < 1 ? -1e9 : T_CLOSE + i * 0.012;
-  fRaft = new Fence(clusterPts(RAFT[0], RAFT[1], 2, 0.5).filter((p) => Math.hypot(p[0], p[1]) < 0.95), { raw: true, sink: 0.2, seed: 3 });
+  fRaft = new Fence(clusterPts(RAFT[0], RAFT[1], 2, 0.5).filter((p) => Math.hypot(p[0], p[1]) < 0.95 * FAT), { raw: true, sink: 0.2, seed: 3 });
   for (let i = 1; i < fRaft.n; i++) fRaft.gone[i] = T_CLOSE + 0.05;
   root.add(fRest.group, fTop.group, fRaft.group);
 
@@ -240,7 +240,7 @@ function build() {
 
   bubbles = {
     cry: bubble('😭', 2.6),
-    shake: bubble('🤝', 2.6),
+    shake: emoji('🤝', 2.9),
     pain: bubble('😣', 2.6),
     happy: bubble('😃', 2.6),
     rich: bubble('🤑', 2.6),
@@ -377,14 +377,14 @@ function update(t, env) {
   B.cry.show(t, -1, 1.9, t < 0.67 ? 0.8 : 1);
   B.bang1.position.set(h.x - 0.5, 2.9, h.z);
   B.bang1.show(t, 0.95, 1.4);
-  B.shake.position.set((h.x + m.x) / 2 + 0.1, 2.6, (h.z + m.z) / 2);
-  B.shake.show(t, 3.55, 4.75, 1.35);
+  B.shake.position.set((h.x + m.x) / 2 + 0.3, 2.2, (h.z + m.z) / 2 - 1.2);
+  B.shake.show(t, 3.85, 4.75, 0.55 + 0.45 * seg(t, 3.85, 4.15));
   B.bang2.position.set(h.x, 2.9, h.z - 0.3);
   B.bang2.show(t, 5.9, 6.35);
   B.pain.position.set(h.x, 2.9, h.z);
   B.pain.show(t, 6.4, 8.25, 0.66);
   B.happy.position.set(h.x, 2.9, h.z);
-  B.happy.show(t, 8.4, 9.45);
+  B.happy.show(t, 8.45, 9.22);
   B.rich.position.set(h.x, 2.9, h.z);
   B.rich.show(t, 12.0, 13.75, 0.62);
   B.bang3.position.set(m.x - 0.2, 2.5, m.z);
