@@ -475,4 +475,4 @@ function update(t, env) {
   });
 }
 
-export default { name: 'endcard', start: 126, end: 131.37, build, update };
+export default { name: 'endcard', start: 125.967, end: 131.37, build, update };

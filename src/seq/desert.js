@@ -1182,5 +1182,5 @@ function cityMode(t) {
   for (const c of crew) c.visible = false;
 }
 
-export default { name: 'desert', start: 90.5, end: T_END, build, update };
+export default { name: 'desert', start: 90.5, end: 125.967, build, update };
 
