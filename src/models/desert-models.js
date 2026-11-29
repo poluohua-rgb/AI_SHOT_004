@@ -34,11 +34,11 @@ function plankRoofSide(w, len, color, dark) {
 
 /**
  * Stilt hut with crown emblem (the king's hall, levels 1–2). Front faces +Z. o.blue → blue plank roofs (level 2).
- * ≈2.6 wide, ≈4 tall plus mast.
+ * ≈2.3 wide, ≈4 tall plus mast: stilts, lower room with four skirt roofs, upper room under a steep gable.
  */
 export function stiltHut(o = {}) {
-  const rc = o.blue ? ROOF_BLUE : 0xb07a48;
-  const rd = o.blue ? ROOF_BLUE_D : 0x9a6638;
+  const rc = o.blue ? ROOF_BLUE : 0xb5804c;
+  const rd = o.blue ? ROOF_BLUE_D : 0x9c6a3c;
   const g = new THREE.Group();
   for (const [sx, sz] of [
     [-1, -1],
@@ -46,54 +46,53 @@ export function stiltHut(o = {}) {
     [-1, 1],
     [1, 1],
   ]) {
-    g.add(box(0.15, 1.15, 0.15, WOOD_D, { x: sx * 0.72, y: 0.57, z: sz * 0.72 }));
+    g.add(box(0.14, 1.2, 0.14, WOOD_D, { x: sx * 0.66, y: 0.6, z: sz * 0.66 }));
   }
-  g.add(box(0.09, 0.09, 1.7, WOOD_D, { x: -0.72, y: 0.55, rx: 0.62 }));
-  g.add(box(0.09, 0.09, 1.7, WOOD_D, { x: 0.72, y: 0.55, rx: -0.62 }));
-  g.add(box(1.7, 0.09, 0.09, WOOD_D, { z: 0.72, y: 0.55, rz: 0.62 }));
-  g.add(box(1.95, 0.14, 1.95, WOOD, { y: 1.15 }));
-  g.add(box(1.4, 1.45, 1.4, CREAM, { y: 1.94 }));
-  g.add(box(0.34, 0.5, 0.05, 0x6d8fb3, { x: -0.36, y: 1.75, z: 0.71, outline: false }));
-  const em = crown(GOLD, 0.95);
-  em.position.set(0.12, 2.18, 0.73);
-  g.add(em);
-  // skirt roofs
-  for (const [rx, x, z, ry] of [
-    [0.55, 0, 1.02, 0],
-    [0.55, 0, -1.02, Math.PI],
-    [0.55, 1.02, 0, Math.PI / 2],
-    [0.55, -1.02, 0, -Math.PI / 2],
+  g.add(box(0.08, 0.08, 1.6, WOOD_D, { x: -0.66, y: 0.6, rx: 0.65 }));
+  g.add(box(0.08, 0.08, 1.6, WOOD_D, { x: 0.66, y: 0.6, rx: -0.65 }));
+  g.add(box(1.6, 0.08, 0.08, WOOD_D, { z: 0.66, y: 0.6, rz: 0.65 }));
+  g.add(box(1.75, 0.12, 1.75, WOOD, { y: 1.22 }));
+  g.add(box(1.3, 0.95, 1.3, CREAM, { y: 1.75 }));
+  g.add(box(0.3, 0.42, 0.05, 0x6d8fb3, { x: -0.3, y: 1.8, z: 0.66, outline: false }));
+  g.add(box(0.3, 0.6, 0.05, WOOD_D, { x: 0.28, y: 1.6, z: 0.66, outline: false }));
+  for (const [x, z, ry] of [
+    [0, 0.93, 0],
+    [0, -0.93, Math.PI],
+    [0.93, 0, Math.PI / 2],
+    [-0.93, 0, -Math.PI / 2],
   ]) {
-    const s = plankRoofSide(0.62, 1.9, rc, rd);
-    s.rotation.y = Math.PI / 2;
-    const p = group(s);
-    p.rotation.x = rx;
+    const sk = plankRoofSide(0.62, 1.8, rc, rd);
+    sk.rotation.y = Math.PI / 2;
+    const p = group(sk);
+    p.rotation.x = 0.6;
     const q = group(p);
-    q.position.set(x, 1.42, z);
+    q.position.set(x, 2.1, z);
     q.rotation.y = ry;
     g.add(q);
   }
-  // main gable roof, ridge front–back
-  const slope = Math.atan2(1.25, 1.2);
+  g.add(box(1.12, 1.0, 1.12, CREAM, { y: 2.72 }));
+  const em = crown(GOLD, 0.85);
+  em.position.set(0, 2.78, 0.58);
+  g.add(em);
+  const run = 0.72;
+  const rise = 0.86;
+  const slope = Math.atan2(rise, run);
+  const wd = Math.hypot(run, rise) + 0.12;
   for (const sx of [-1, 1]) {
-    const s = plankRoofSide(1.75, 2.3, rc, rd);
-    const p = group(s);
+    const sl = plankRoofSide(wd, 1.75, rc, rd);
+    const p = group(sl);
     p.rotation.z = -sx * slope;
-    p.position.set(sx * 0.6, 3.28, 0);
+    p.position.set(sx * (run / 2 + 0.03), 3.2 + rise / 2, 0);
     g.add(p);
   }
-  g.add(box(0.14, 0.14, 2.5, WOOD_D, { y: 3.93 }));
-  for (const sz of [-1, 1]) {
-    g.add(box(0.1, 1.85, 0.1, WOOD, { x: -0.6, y: 3.3, z: sz * 1.17, rz: -(Math.PI / 2 - slope) }));
-    g.add(box(0.1, 1.85, 0.1, WOOD, { x: 0.6, y: 3.3, z: sz * 1.17, rz: Math.PI / 2 - slope }));
-  }
-  g.add(extrudeTri(1.35, 0.72, 0.06, CREAM, 0, 2.66, 0.68));
-  g.add(cyl(0.035, 0.035, 1.5, WOOD_D, { y: 4.7, z: 0.3, seg: 6 }));
-  g.add(box(0.62, 0.2, 0.03, 0x7fd0f5, { x: 0.33, y: 5.3, z: 0.3, rz: 0.25 }));
-  // stove pot + firewood
-  g.add(cyl(0.03, 0.03, 0.8, WOOD_D, { x: -1.02, y: 0.4, z: 0.95, seg: 5 }));
-  g.add(cyl(0.2, 0.15, 0.2, 0x2e3340, { x: -1.02, y: 0.86, z: 0.95, seg: 8 }));
-  for (let i = 0; i < 5; i++) g.add(box(0.1, 0.9, 0.1, i % 2 ? 0x8a4f32 : 0x9c5c3a, { x: 1.12, y: 0.5, z: -0.3 + i * 0.14, rz: 0.12 }));
+  g.add(box(0.12, 0.12, 1.9, WOOD_D, { y: 3.2 + rise + 0.05 }));
+  g.add(extrudeTri(1.2, rise - 0.05, 0.06, CREAM, 0, 3.2, 0.5));
+  g.add(extrudeTri(1.2, rise - 0.05, 0.06, CREAM, 0, 3.2, -0.56));
+  g.add(cyl(0.035, 0.035, 1.5, WOOD_D, { x: -0.2, y: 4.5, z: -0.2, seg: 6 }));
+  g.add(box(0.6, 0.2, 0.03, 0x7fd0f5, { x: 0.12, y: 5.1, z: -0.2, rz: 0.25 }));
+  g.add(cyl(0.03, 0.03, 0.8, WOOD_D, { x: -0.95, y: 0.4, z: 0.9, seg: 5 }));
+  g.add(cyl(0.2, 0.15, 0.2, 0x2e3340, { x: -0.95, y: 0.86, z: 0.9, seg: 8 }));
+  for (let i = 0; i < 5; i++) g.add(box(0.1, 0.9, 0.1, i % 2 ? 0x8a4f32 : 0x9c5c3a, { x: 1.05, y: 0.5, z: -0.3 + i * 0.14, rz: 0.12 }));
   const m = bake(g);
   m.scale.setScalar(o.scale ?? 1);
   return m;
@@ -106,8 +105,13 @@ function extrudeTri(w, h, d, color, x, y, z) {
   sh.lineTo(0, h);
   sh.closePath();
   const geo = new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false });
+  geo.translate(x, y, z);
+  const c = new THREE.Color(color);
+  const col = new Float32Array(geo.attributes.position.count * 3);
+  for (let i = 0; i < col.length; i += 3) col.set([c.r, c.g, c.b], i);
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color }));
-  m.position.set(x, y, z);
+  m.userData.outline = false;
   return m;
 }
 
@@ -159,15 +163,28 @@ export function keepStage(stage = 2, o = {}) {
     g.add(cyl(0.22, 0.22, 0.1, 0x3a3f4a, { x: 1.02, y: 2.0, z: 0.4, rz: Math.PI / 2, seg: 10 }));
   }
   if (stage >= 2) {
-    const r = pyramid(2.5, 1.9, 2.5, ROOF_BLUE, { y: 3.3 });
+    const r = pyramid(2.3, 2.1, 2.3, ROOF_BLUE, { y: 3.3 });
     g.add(r);
     for (let i = 0; i < 4; i++) {
-      const w = 2.3 - i * 0.52;
-      g.add(pyramid(w + 0.24, 0.12, w + 0.24, ROOF_BLUE_D, { y: 3.42 + i * 0.4, outline: false }));
+      const w = 2.1 - i * 0.48;
+      g.add(pyramid(w + 0.22, 0.12, w + 0.22, ROOF_BLUE_D, { y: 3.42 + i * 0.44, outline: false }));
     }
-    g.add(box(0.26, 0.26, 0.26, 0xf0d9a0, { y: 5.25 }));
-    g.add(cyl(0.03, 0.03, 0.7, WOOD_D, { y: 5.7, seg: 5 }));
-    g.add(box(0.3, 0.18, 0.03, 0x7fd0f5, { x: 0.17, y: 5.95 }));
+    g.add(box(0.26, 0.26, 0.26, 0xf0d9a0, { y: 5.42 }));
+    g.add(cyl(0.03, 0.03, 0.7, WOOD_D, { y: 5.87, seg: 5 }));
+    g.add(box(0.3, 0.18, 0.03, 0x7fd0f5, { x: 0.17, y: 6.12 }));
+  }
+  return bake(g);
+}
+
+/** Starving villager slumped on the ground (round head, hunched body). o: { hair, shirt } */
+export function slumped(o = {}) {
+  const g = new THREE.Group();
+  g.add(ball(0.3, o.shirt ?? 0x8c7b6c, { y: 0.27, z: -0.06, sx: 1.05, sy: 0.82, seg: 8 }));
+  g.add(ball(0.27, 0xf0c8a0, { y: 0.52, z: 0.2, seg: 10 }));
+  g.add(ball(0.285, o.hair ?? 0x6b4a2e, { y: 0.59, z: 0.14, sy: 0.82, seg: 10, outline: false }));
+  for (const sx of [-1, 1]) {
+    g.add(box(0.12, 0.1, 0.32, 0x5a4a3e, { x: sx * 0.15, y: 0.06, z: 0.3 }));
+    g.add(box(0.1, 0.1, 0.3, 0xf0c8a0, { x: sx * 0.3, y: 0.14, z: 0.12, ry: sx * 0.5 }));
   }
   return bake(g);
 }
@@ -243,48 +260,49 @@ export function penSheep() {
 export function sawmill() {
   const g = new THREE.Group();
   const t = new THREE.Group();
-  t.add(box(3.0, 0.16, 1.5, 0xcf9a52, { y: 0.95 }));
-  t.add(box(3.0, 0.1, 0.16, 0xe2b26a, { y: 1.02, z: 0.67, outline: false }));
+  t.add(box(3.2, 0.16, 1.1, 0xcf9a52, { y: 0.95, z: -0.15 }));
+  t.add(box(3.2, 0.1, 0.16, 0xe2b26a, { y: 1.02, z: 0.33, outline: false }));
   for (const [sx, sz] of [
     [-1, -1],
     [1, -1],
     [-1, 1],
     [1, 1],
   ]) {
-    t.add(box(0.18, 0.9, 0.18, WOOD_D, { x: sx * 1.3, y: 0.45, z: sz * 0.6 }));
+    t.add(box(0.18, 0.9, 0.18, WOOD_D, { x: sx * 1.4, y: 0.45, z: -0.15 + sz * 0.42 }));
   }
-  t.add(box(2.7, 0.1, 0.1, WOOD_D, { y: 0.35, z: 0.6 }));
-  t.add(box(0.9, 0.7, 0.8, 0x3a3d47, { x: -0.6, y: 0.4, z: 0.15 }));
-  t.add(cyl(0.3, 0.3, 0.2, 0x8d939e, { x: -0.6, y: 0.45, z: 0.62, rx: Math.PI / 2, seg: 10 }));
+  t.add(box(2.9, 0.1, 0.1, WOOD_D, { y: 0.35, z: 0.27 }));
+  t.add(box(0.1, 0.1, 0.9, WOOD_D, { x: -1.4, y: 0.35, z: -0.15 }));
+  t.add(box(0.1, 0.1, 0.9, WOOD_D, { x: 1.4, y: 0.35, z: -0.15 }));
+  t.add(box(0.8, 0.6, 0.5, 0x3a3d47, { x: -0.55, y: 0.5, z: 0.1 }));
+  t.add(box(0.16, 1.3, 0.16, WOOD_D, { x: -1.5, y: 0.65, z: 0.55 }));
+  t.add(box(0.16, 1.3, 0.16, WOOD_D, { x: 0.45, y: 0.65, z: 0.55 }));
   g.add(bake(t));
   const b = new THREE.Group();
-  b.add(cyl(1.02, 1.02, 0.07, 0x4b4e59, { rx: Math.PI / 2, seg: 20 }));
-  b.add(cyl(0.2, 0.2, 0.16, 0xaab0ba, { rx: Math.PI / 2, seg: 10 }));
-  for (let i = 0; i < 14; i++) {
-    const a = (i / 14) * TAU;
-    b.add(box(0.34, 0.2, 0.06, 0xd5d9df, { x: Math.cos(a) * 1.1, y: Math.sin(a) * 1.1, rz: a + 0.75, k: 0.02 }));
+  b.add(cyl(1.05, 1.05, 0.07, 0x4b4e59, { rx: Math.PI / 2, seg: 20 }));
+  b.add(cyl(0.3, 0.3, 0.16, 0xaab0ba, { rx: Math.PI / 2, seg: 10 }));
+  b.add(cyl(0.1, 0.1, 0.24, 0x5b606b, { rx: Math.PI / 2, seg: 8 }));
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * TAU;
+    b.add(box(0.42, 0.26, 0.06, 0xd5d9df, { x: Math.cos(a) * 1.14, y: Math.sin(a) * 1.14, rz: a + 0.75, k: 0.02 }));
   }
   const blade = bake(b);
-  blade.position.set(-0.25, 1.35, 0);
+  blade.position.set(-0.5, 1.22, 0.62);
   g.add(blade);
   g.blade = blade;
   const r = new THREE.Group();
   for (const [x, z] of [
-    [-0.1, -0.8],
-    [1.4, -0.8],
-    [-0.1, -2.0],
-    [1.4, -2.0],
+    [0.2, -0.95],
+    [1.75, -0.95],
   ]) {
-    r.add(box(0.14, 1.2, 0.14, WOOD_D, { x, y: 0.6, z }));
+    r.add(box(0.14, 1.35, 0.14, WOOD_D, { x, y: 0.68, z }));
   }
-  const s = plankRoofSide(1.5, 1.9, ROOF_BLUE, ROOF_BLUE_D);
+  const s = plankRoofSide(1.45, 1.8, ROOF_BLUE, ROOF_BLUE_D);
   s.rotation.y = Math.PI / 2;
   const sp = group(s);
-  sp.rotation.x = 0.32;
-  sp.position.set(0.65, 1.42, -1.4);
+  sp.rotation.x = 0.42;
+  sp.position.set(0.98, 1.14, -0.3);
   r.add(sp);
-  r.add(box(2.0, 0.14, 0.2, 0xcf9a52, { x: 0.65, y: 1.7, z: -0.72 }));
-  r.add(box(1.4, 0.12, 0.9, 0xcf9a52, { x: 0.65, y: 0.6, z: -1.35 }));
+  r.add(box(2.1, 0.16, 0.22, 0xcf9a52, { x: 0.98, y: 1.48, z: -0.98 }));
   const roofPart = bake(r);
   g.add(roofPart);
   g.roofPart = roofPart;
@@ -324,44 +342,44 @@ export function mineShack() {
   return bake(g);
 }
 
-/** Ore cart (cloth-covered crate on a timber frame). color = cloth colour. */
+/** Mine shed beside the gold: timber frame, dark doorway, slanted plank roof in the owner's colour. */
 export function mineCart(color = 0xd9392b) {
   const g = new THREE.Group();
-  g.add(box(1.25, 0.9, 1.05, color, { y: 0.75 }));
-  g.add(box(1.4, 0.14, 1.2, WOOD, { y: 0.24 }));
-  g.add(box(1.4, 0.12, 1.2, WOOD, { y: 1.24 }));
+  const dark = new THREE.Color(color).multiplyScalar(0.82).getHex();
+  g.add(box(1.45, 1.05, 1.15, 0x7d5539, { y: 0.52 }));
+  g.add(box(0.72, 0.78, 0.06, 0x231711, { y: 0.4, z: 0.59, outline: false }));
   for (const [sx, sz] of [
     [-1, -1],
     [1, -1],
     [-1, 1],
     [1, 1],
   ]) {
-    g.add(box(0.14, 1.15, 0.14, WOOD_D, { x: sx * 0.64, y: 0.72, z: sz * 0.54 }));
+    g.add(box(0.14, sz > 0 ? 1.15 : 1.75, 0.14, WOOD_D, { x: sx * 0.76, y: sz > 0 ? 0.57 : 0.87, z: sz * 0.62 }));
   }
-  for (let i = -1; i <= 1; i++) g.add(box(0.06, 0.92, 1.07, 0x000000, { x: i * 0.3, y: 0.75, outline: false })).material = null;
-  return bake(strip(g));
-}
-
-function strip(g) {
-  const dead = [];
-  g.traverse((n) => {
-    if (n.isMesh && n.material === null) dead.push(n);
-  });
-  for (const d of dead) d.parent.remove(d);
-  return g;
+  for (let i = 0; i < 6; i++) g.add(box(0.3, 0.08, 1.7, i % 2 ? color : dark, { x: -0.75 + i * 0.3, y: 1.45, rx: 0.4, k: 0.02 }));
+  g.add(box(1.95, 0.1, 0.12, WOOD_L, { y: 1.19, z: 0.8, k: 0.02 }));
+  g.add(box(1.95, 0.1, 0.12, WOOD_L, { y: 1.82, z: -0.76, k: 0.02 }));
+  return bake(g);
 }
 
 /** Gold ore heap with dark boulders at its foot (≈3.6 wide, 2 tall). */
 export function goldHeap(seed = 3) {
   const r = rng(seed);
   const g = new THREE.Group();
-  const cols = [0xf7bd1c, 0xffd23a, 0xeaa512, 0xffdf5e];
-  g.add(rock(1.25, cols[1], { y: 1.0, seed: 2, squash: 0.95, jitter: 0.5 }));
-  g.add(rock(0.95, cols[0], { x: -1.0, y: 0.6, z: 0.5, seed: 5 }));
-  g.add(rock(0.8, cols[3], { x: 0.9, y: 0.55, z: 0.7, seed: 9 }));
-  g.add(rock(0.75, cols[2], { x: 0.0, y: 0.45, z: 1.0, seed: 4 }));
-  g.add(rock(0.7, cols[0], { x: 1.2, y: 0.5, z: -0.5, seed: 12 }));
-  g.add(rock(0.6, cols[1], { x: -0.9, y: 0.5, z: -0.7, seed: 7 }));
+  const cols = [0xf09a0a, 0xfbb41a, 0xe58c06, 0xffc233];
+  const lumps = [
+    [0, 0.9, -0.25, 0.92],
+    [-0.9, 0.58, 0.35, 0.7],
+    [0.8, 0.58, 0.5, 0.68],
+    [0.0, 0.48, 0.95, 0.62],
+    [1.2, 0.5, -0.5, 0.58],
+    [-0.75, 0.55, -0.75, 0.6],
+    [-0.3, 1.3, 0.25, 0.48],
+    [0.55, 1.22, -0.05, 0.46],
+    [-1.4, 0.36, -0.15, 0.4],
+    [0.7, 0.34, 1.15, 0.38],
+  ];
+  lumps.forEach(([x, y, z, s], i) => g.add(rock(s, cols[i % 4], { x, y, z, seed: 3 + i * 7, jitter: 0.4 })));
   for (let i = 0; i < 5; i++) {
     const a = 2.2 + r() * 2.2;
     g.add(rock(0.3 + r() * 0.25, i % 2 ? 0x6f7480 : 0x5b606b, { x: Math.cos(a) * (1.6 + r() * 0.5), y: 0.2, z: -Math.sin(a) * 0.9 + 0.4, seed: 20 + i }));
@@ -372,7 +390,7 @@ export function goldHeap(seed = 3) {
 
 /** Rail / conveyor track along a polyline: grey bed, timber edges, sleepers. */
 export function railTrack(pts, o = {}) {
-  const w = o.w ?? 0.62;
+  const w = o.w ?? 0.42;
   const g = new THREE.Group();
   for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1];
@@ -385,8 +403,8 @@ export function railTrack(pts, o = {}) {
     const mz = (a[1] + b[1]) / 2;
     const sgm = group(
       box(w, 0.08, len + 0.02, 0x8f97ad, { y: 0.05, outline: false, cast: false }),
-      box(0.1, 0.14, len + 0.02, 0xc79a66, { x: -w / 2, y: 0.07, k: 0.02 }),
-      box(0.1, 0.14, len + 0.02, 0xc79a66, { x: w / 2, y: 0.07, k: 0.02 }),
+      box(0.08, 0.14, len + 0.02, 0xc79a66, { x: -w / 2 - 0.03, y: 0.07, k: 0.02 }),
+      box(0.08, 0.14, len + 0.02, 0xc79a66, { x: w / 2 + 0.03, y: 0.07, k: 0.02 }),
     );
     const n = Math.max(1, Math.round(len / 0.55));
     for (let k = 0; k < n; k++) sgm.add(box(w, 0.03, 0.12, 0x6f7791, { y: 0.1, z: (k + 0.5 - n / 2) * (len / n), outline: false, cast: false }));
@@ -403,7 +421,7 @@ export function tallStack(kind = 'meat', n = 26) {
   for (let i = 0; i < n; i++) {
     if (kind === 'meat') {
       const top = i === n - 1;
-      g.add(box(0.5, 0.1, 0.4, top ? 0xd9544f : i % 2 ? 0xf5d5cf : 0xe58f88, { y: 0.05 + i * 0.1, ry: (hash(i, 3) - 0.5) * 0.25, k: 0.018 }));
+      g.add(box(0.46, 0.1, 0.38, top ? 0xe07a72 : i % 2 ? 0xf9e3de : 0xf2b9b1, { y: 0.05 + i * 0.1, ry: (hash(i, 3) - 0.5) * 0.25, k: 0.018 }));
       if (top) g.add(box(0.3, 0.03, 0.22, 0xf7e3de, { y: 0.115 + i * 0.1, outline: false }));
     } else {
       g.add(box(0.62, 0.11, 0.26, i % 2 ? 0xd3a877 : 0xe6c69d, { y: 0.055 + i * 0.11, ry: (hash(i, 4) - 0.5) * 0.12, k: 0.018 }));

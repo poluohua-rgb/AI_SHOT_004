@@ -10,11 +10,12 @@ const STONE_HI = 0xcdc1be;
 const STONE_MID = 0x8e8081;
 const STONE_FOOT = 0x776c6b;
 const FRAME = 0x665c5e;
-const WALL = 0xc6b9ad;
-const BLUE = 0x2c5ad6;
-const BLUE_HI = 0x4f86ee;
-const BLUE_LO = 0x2247b6;
-const GOLD = 0xf6bd2c;
+const WALL = 0xc2b7b6;
+const BLUE = 0x3d72f2;
+const BLUE_HI = 0x6c9eff;
+const BLUE_LO = 0x2a52c8;
+const STEP = 0x3060d2;
+const GOLD = 0xffc936;
 const GOLD_HI = 0xffd85a;
 const GOLD_LO = 0xc9812a;
 const WOOD = 0xa9582f;
@@ -82,11 +83,11 @@ const arcPts = (cx, cy, r, a0, a1, n) => {
 export const BACK = { w: 520, h: 1000, ox: 40, oy: 60 };
 
 function paintCloud(g, lumps) {
-  for (const [x, y, r] of lumps) {
-    const gr = g.createRadialGradient(x - r * 0.25, y - r * 0.45, r * 0.25, x, y + r * 0.1, r * 1.05);
+  for (const [x, y, r] of lumps.slice().sort((p, q) => p[1] - q[1])) {
+    const gr = g.createLinearGradient(x + r * 0.35, y - r, x - r * 0.3, y + r);
     gr.addColorStop(0, '#ffffff');
-    gr.addColorStop(0.6, '#f1f2f6');
-    gr.addColorStop(1, '#c9cee0');
+    gr.addColorStop(0.62, '#f6f7fb');
+    gr.addColorStop(1, '#cfd3e3');
     g.fillStyle = gr;
     g.beginPath();
     g.arc(x, y, r, 0, TAU);
@@ -112,7 +113,7 @@ function paintCliff(g, x0, x1, top, color, o = {}) {
   const gr = g.createLinearGradient(0, top, 0, bottom);
   gr.addColorStop(0, color);
   gr.addColorStop(0.6, o.mid ?? color);
-  gr.addColorStop(1, '#93a5cb');
+  gr.addColorStop(1, '#92a8d2');
   g.fillStyle = gr;
   path();
   g.fill();
@@ -128,12 +129,12 @@ function paintCliff(g, x0, x1, top, color, o = {}) {
   g.fillStyle = sg;
   g.fillRect(x1 - side, top - 10, side + 6, bottom - top + 10);
   const lg = g.createLinearGradient(x0, 0, x0 + 14, 0);
-  lg.addColorStop(0, 'rgba(210,222,246,0.4)');
+  lg.addColorStop(0, 'rgba(210,222,246,0.14)');
   lg.addColorStop(1, 'rgba(210,222,246,0)');
   g.fillStyle = lg;
   g.fillRect(x0 - 6, top - 10, 22, bottom - top + 10);
   const tg = g.createLinearGradient(0, top - 2, 0, top + 16);
-  tg.addColorStop(0, 'rgba(214,224,246,0.5)');
+  tg.addColorStop(0, 'rgba(214,224,246,0.3)');
   tg.addColorStop(1, 'rgba(214,224,246,0)');
   g.fillStyle = tg;
   g.fillRect(x0 - 6, top - 6, x1 - x0 + 12, 24 + Math.abs(tilt));
@@ -159,54 +160,51 @@ export function backdrop() {
   g.scale(S, S);
   g.translate(BACK.ox, BACK.oy);
   const sky = g.createLinearGradient(0, -60, 0, 600);
-  sky.addColorStop(0, '#7ea5d6');
-  sky.addColorStop(0.35, '#8fb4dd');
-  sky.addColorStop(0.7, '#a3c2e4');
+  sky.addColorStop(0, '#7fa5d6');
+  sky.addColorStop(0.3, '#93b5dd');
+  sky.addColorStop(0.7, '#a1bfe2');
   sky.addColorStop(1, '#c0d6ea');
   g.fillStyle = sky;
   g.fillRect(-40, -60, BACK.w, BACK.h);
 
-  g.filter = 'blur(1.2px)';
+  g.filter = 'blur(2.6px)';
   paintCloud(g, [
-    [150, 128, 40],
-    [95, 120, 36],
-    [205, 118, 34],
-    [40, 96, 46],
-    [-8, 70, 50],
-    [90, 62, 58],
-    [150, 60, 50],
-    [200, 70, 40],
-    [232, 98, 26],
-    [60, 10, 70],
-    [170, 0, 70],
-    [20, 150, 26],
+    [-14, 50, 74],
+    [62, 34, 80],
+    [142, 36, 72],
+    [192, 78, 46],
+    [214, 112, 22],
+    [164, 118, 34],
+    [104, 138, 42],
+    [46, 148, 46],
+    [-6, 146, 42],
   ]);
   paintCloud(g, [
-    [372, 178, 20],
-    [398, 160, 30],
-    [436, 150, 40],
-    [470, 170, 40],
-    [300, 4, 46],
-    [380, -20, 60],
+    [366, 184, 12],
+    [392, 166, 26],
+    [428, 152, 38],
+    [468, 164, 42],
+    [300, -30, 50],
+    [390, -44, 60],
   ]);
 
   g.filter = 'blur(1.6px)';
   // back row (darker), then the lighter blocks in front of it
-  paintCliff(g, -40, 27, 88, '#76829c', { mid: '#8492ba', cracks: [0.45], r: 4 });
-  paintCliff(g, 20, 50, 208, '#7b88b0', { mid: '#8a99c0', r: 5 });
-  paintCliff(g, 44, 76, 270, '#8390b7', { mid: '#8e9dc4', r: 5 });
-  paintCliff(g, 338, 486, 183, '#7482ad', { mid: '#8595bf', cracks: [0.5], side: 0.1 });
-  paintCliff(g, 412, 486, 246, '#7c8ab4', { mid: '#8898c2' });
-  paintCliff(g, 236, 342, 186, '#7986ae', { mid: '#8797c0', cracks: [0.62], side: 0.14 });
-  paintCliff(g, 70, 102, 366, '#8795bb', { r: 5 });
-  paintCliff(g, 354, 486, 312, '#8697c1', { mid: '#8e9fc8', cracks: [0.4] });
-  paintCliff(g, 96, 224, 281, '#9aa5c6', { mid: '#93a3c9', tilt: 9, cracks: [0.5, 0.82], side: 0.16 });
-  paintCliff(g, 214, 362, 300, '#8e9dc4', { mid: '#93a4cb', tilt: 9, cracks: [0.3, 0.74], side: 0.12 });
-  paintCliff(g, 392, 486, 426, '#8d9ec6', {});
-  paintCliff(g, 176, 286, 404, '#95a5cb', { cracks: [0.55] });
-  paintCliff(g, -40, 64, 452, '#90a1c8', { cracks: [0.6] });
-  paintCliff(g, 98, 182, 470, '#97a8cc', {});
-  paintCliff(g, 316, 380, 530, '#96a8cc', { r: 5 });
+  paintCliff(g, -40, 27, 88, '#7283b4', { mid: '#7a8cbc', cracks: [0.45], r: 4 });
+  paintCliff(g, 20, 50, 208, '#7687b8', { mid: '#7e91c0', r: 5 });
+  paintCliff(g, 44, 76, 270, '#7a8cbc', { mid: '#8396c4', r: 5 });
+  paintCliff(g, 338, 486, 183, '#6e81b4', { mid: '#778bbc', cracks: [0.5], side: 0.1 });
+  paintCliff(g, 412, 486, 246, '#7488b9', { mid: '#7c90c0' });
+  paintCliff(g, 236, 342, 186, '#6d80b3', { mid: '#768abb', cracks: [0.62], side: 0.14 });
+  paintCliff(g, 70, 102, 366, '#8295c4', { r: 5 });
+  paintCliff(g, 354, 486, 312, '#7c91c1', { mid: '#869bc9', cracks: [0.4] });
+  paintCliff(g, 96, 224, 281, '#8397c4', { mid: '#8b9fcb', tilt: 9, cracks: [0.5, 0.82], side: 0.16 });
+  paintCliff(g, 214, 362, 300, '#778ebe', { mid: '#879cc9', tilt: 9, cracks: [0.3, 0.74], side: 0.12 });
+  paintCliff(g, 392, 486, 426, '#869bc9', {});
+  paintCliff(g, 176, 286, 404, '#8ba0ce', { cracks: [0.55] });
+  paintCliff(g, -40, 64, 452, '#8a9fce', { cracks: [0.6] });
+  paintCliff(g, 98, 182, 470, '#96abd8', {});
+  paintCliff(g, 316, 380, 530, '#8da2d0', { r: 5 });
   g.filter = 'none';
 
   const mist = g.createLinearGradient(0, 400, 0, 640);
@@ -324,7 +322,7 @@ float roadDist(vec2 p){
     float n1 = efbm(wp*0.35 + 3.0);
     float n2 = efbm(wp*1.3 + 11.0);
     float n3 = efbm(wp*vec2(5.0, 2.2) + 5.0);
-    vec3 grass = mix(vec3(0.028, 0.33, 0.07), vec3(0.06, 0.5, 0.1), smoothstep(0.3, 0.62, n1));
+    vec3 grass = mix(vec3(0.03, 0.36, 0.075), vec3(0.065, 0.56, 0.115), smoothstep(0.3, 0.62, n1));
     grass = mix(grass, vec3(0.2, 0.62, 0.2), smoothstep(0.52, 0.8, n2)*0.55);
     grass *= 0.88 + 0.24*n3;
     vec3 dirt = mix(vec3(0.27, 0.2, 0.17), vec3(0.4, 0.3, 0.26), smoothstep(0.3, 0.7, n2));
@@ -335,7 +333,7 @@ float roadDist(vec2 p){
     gc = mix(gc, grass*0.62, smoothstep(0.3, 0.0, abs(d - 0.06))*0.55*(1.0 - road*0.5));
     // contact shade under the castle front
     vec2 q = (wp - uShade.xy) / max(uShade.zw, vec2(1e-3));
-    gc *= 1.0 - 0.5*smoothstep(1.0, 0.25, length(q))*step(0.01, uShade.z);
+    gc *= 1.0 - 0.62*smoothstep(1.0, 0.25, length(q))*step(0.01, uShade.z);
     diffuseColor.rgb = gc;`,
       )
       .replace(
@@ -396,8 +394,15 @@ export function pine(h = 3, tint = 0) {
   );
 }
 
+/** Raised cushion of grass in the foreground (hides the foot of the castle the way the reference meadow does). */
+export function mound() {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 12), new THREE.MeshLambertMaterial({ color: 0x30b949 }));
+  m.receiveShadow = true;
+  return m;
+}
+
 export function fallenLog() {
-  return bake(group(cyl(0.2, 0.22, 1.5, 0x8a5a33, { rz: Math.PI / 2, seg: 8 }), cyl(0.17, 0.17, 0.04, 0xd9a86a, { x: 0.76, rz: Math.PI / 2, seg: 8, outline: false }), cyl(0.07, 0.08, 0.3, 0x7a4c2a, { x: -0.2, y: 0.22, rz: 0.5, seg: 6 })));
+  return bake(group(cyl(0.17, 0.19, 1.3, 0x8a5a33, { rz: Math.PI / 2, seg: 8 }), cyl(0.14, 0.14, 0.04, 0xd9a86a, { x: 0.66, rz: Math.PI / 2, seg: 8, outline: false }), cyl(0.07, 0.08, 0.3, 0x7a4c2a, { x: -0.2, y: 0.22, rz: 0.5, seg: 6 })));
 }
 
 // ---------------------------------------------------------------------------------------------------------
@@ -504,7 +509,7 @@ export function builder(o = {}) {
    *        wrist – extra hammer rotation at the grip; ang undefined → idle arms, hammer standing beside him.
    * bend – forward lean of the whole body in degrees, lift – height above the ground,
    * legs – leg swing in degrees (+ = kicked back), idle – 0 arm stretched out … 1 fist up by the helmet,
-   * rest – [x, z, tilt] of the standing hammer (local units).
+   * rest – [x, z, tilt] of the standing hammer (local units), lean – sideways tilt of the whole body (rad).
    */
   g.pose = (p = {}) => {
     const t = p.t ?? 0;
@@ -520,6 +525,7 @@ export function builder(o = {}) {
     rig.visible = swinging;
     armL.visible = armR.visible = restHammer.visible = !swinging;
     if (swinging) {
+      inner.rotation.z = 0;
       rig.rotation.x = -(Math.PI / 2 + (p.ang * Math.PI) / 180) - bend;
       wrist.rotation.x = (-(p.wrist ?? 0) * Math.PI) / 180;
       return;
@@ -527,6 +533,7 @@ export function builder(o = {}) {
     const idle = p.idle ?? 0;
     const breathe = Math.sin(t * 3.2) * 0.03;
     torso.rotation.z = idle * 0.16;
+    inner.rotation.z = p.lean ?? 0;
     const rest = p.rest || [0.68, 0.06, 0];
     restHammer.position.set(rest[0], 0.15, rest[1]);
     restHammer.rotation.set(0, 0, rest[2]);
@@ -547,12 +554,18 @@ export function builder(o = {}) {
 // ---------------------------------------------------------------------------------------------------------
 function coneTiers(sc = 1) {
   const tiers = [
-    [0.64, 0.4, 0.38, 0],
-    [0.5, 0.29, 0.34, 0.32],
-    [0.37, 0.13, 0.36, 0.6],
+    [0.63, 0.25, 0.37, 0],
+    [0.47, 0.15, 0.35, 0.3],
+    [0.32, 0.03, 0.36, 0.58],
   ];
-  return tiers.map(([rb, rt, h, y]) => {
-    const m = bake(group(cyl(rt * sc, rb * sc, h * sc, BLUE, { y: (h * sc) / 2, seg: 10, flat: true }), cyl(rb * sc + 0.012, rb * sc + 0.012, 0.05 * sc, BLUE_HI, { y: 0.03 * sc, seg: 10, outline: false }), cyl(rt * sc + 0.01, rt * sc + 0.01, 0.03 * sc, BLUE_LO, { y: h * sc, seg: 10, outline: false })), { flat: true });
+  return tiers.map(([rb, rt, h, y], i) => {
+    const m = bake(
+      group(
+        cyl(rt * sc, rb * sc, h * sc, BLUE, { y: (h * sc) / 2, ry: i * 0.39, seg: 8, flat: true }),
+        cyl(rb * sc * 0.95, rb * sc * 1.03, 0.07 * sc, BLUE_HI, { y: 0.035 * sc, ry: i * 0.39, seg: 8, flat: true, outline: false }),
+      ),
+      { flat: true },
+    );
     m.position.y = y * sc;
     return m;
   });
@@ -566,8 +579,8 @@ function spire(x, y, z, sc, parts, name) {
     list.push(m);
     parts[`${name}${i}`] = m;
   });
-  const tip = bake(group(cone(0.15 * sc, 0.6 * sc, GOLD, { y: 0.3 * sc, seg: 8 }), cyl(0.16 * sc, 0.17 * sc, 0.06 * sc, GOLD_LO, { y: 0.02 * sc, seg: 8, outline: false })));
-  tip.position.set(x, y + 0.93 * sc, z);
+  const tip = bake(group(cone(0.125 * sc, 0.52 * sc, GOLD, { y: 0.26 * sc, seg: 8 }), cyl(0.13 * sc, 0.14 * sc, 0.06 * sc, GOLD_LO, { y: 0.02 * sc, seg: 8, outline: false })));
+  tip.position.set(x, y + 0.9 * sc, z);
   parts[`${name}Tip`] = tip;
   list.push(tip);
   return list;
@@ -584,7 +597,7 @@ export function castle() {
   };
 
   // foundation: four foot blocks, the landing and the blue steps with their side blocks
-  const foot = (x, w, h, d) => [box(w, h, d, STONE_FOOT, { x, y: h / 2, z: -d / 2 }), box(w - 0.04, 0.05, d - 0.04, 0x9a8d8b, { x, y: h - 0.02, z: -d / 2, outline: false })];
+  const foot = (x, w, h, d) => [box(w, h, d, STONE_FOOT, { x, y: h / 2, z: -d / 2 }), box(w - 0.04, 0.05, d - 0.04, 0xbcb0ae, { x, y: h - 0.02, z: -d / 2, outline: false })];
   add(
     'base',
     ...foot(-2.25, 1.32, 0.92, 1.3),
@@ -592,9 +605,9 @@ export function castle() {
     ...foot(-1.14, 0.9, 0.87, 1.25),
     ...foot(1.14, 0.9, 0.87, 1.25),
     box(1.5, 0.82, 1.5, STONE_MID, { y: 0.41, z: -0.95 }),
-    box(0.98, 0.4, 0.9, BLUE, { y: 0.2, z: 0 }),
-    box(0.96, 0.28, 0.6, BLUE, { y: 0.54, z: -0.15 }),
-    box(0.94, 0.15, 0.3, BLUE, { y: 0.755, z: -0.3 }),
+    box(0.98, 0.4, 0.9, STEP, { y: 0.2, z: 0 }),
+    box(0.96, 0.28, 0.6, STEP, { y: 0.54, z: -0.15 }),
+    box(0.94, 0.15, 0.3, STEP, { y: 0.755, z: -0.3 }),
     box(0.96, 0.03, 0.28, BLUE_HI, { y: 0.4, z: 0.3, outline: false }),
     box(0.94, 0.03, 0.28, BLUE_HI, { y: 0.68, z: 0.0, outline: false }),
     box(0.92, 0.03, 0.28, BLUE_HI, { y: 0.83, z: -0.3, outline: false }),
@@ -633,8 +646,8 @@ export function castle() {
   };
   add('shaftL', ...shaft(-1));
   add('shaftR', ...shaft(1));
-  add('pillarL', box(0.52, 2.92, 0.5, STONE_MID, { x: -1.13, y: 2.33, z: -0.3 }));
-  add('pillarR', box(0.52, 2.92, 0.5, STONE_MID, { x: 1.13, y: 2.33, z: -0.3 }));
+  add('pillarL', box(0.52, 2.92, 0.5, STONE_MID, { x: -1.13, y: 2.33, z: -0.3 }), box(0.5, 2.9, 0.3, 0x5a5052, { x: -1.5, y: 2.33, z: -0.7, outline: false }));
+  add('pillarR', box(0.52, 2.92, 0.5, STONE_MID, { x: 1.13, y: 2.33, z: -0.3 }), box(0.5, 2.9, 0.3, 0x5a5052, { x: 1.5, y: 2.33, z: -0.7, outline: false }));
 
   // recessed wall + arch
   const ring = [...arcPts(0, 2.65, 0.83, 0, Math.PI, 14), ...arcPts(0, 2.65, 0.53, Math.PI, 0, 12)];
@@ -682,9 +695,10 @@ export function castle() {
 
   // tower caps with the little turrets, lintel
   const cap = (s) => [
-    box(1.22, 0.4, 1.15, 0xb3a9a8, { x: s * 2.0, y: 4.08, z: -0.47 }),
+    box(1.22, 0.4, 1.15, 0xd2cbca, { x: s * 2.0, y: 4.08, z: -0.47 }),
     box(0.92, 0.44, 0.9, STONE, { x: s * 2.0, y: 4.5, z: -0.47 }),
-    box(0.2, 0.27, 0.04, 0x2e2826, { x: s * 2.0, y: 4.47, z: -0.01, outline: false }),
+    box(0.2, 0.25, 0.04, 0x2e2826, { x: s * 2.0, y: 4.46, z: -0.01, outline: false }),
+    cyl(0.1, 0.1, 0.04, 0x2e2826, { x: s * 2.0, y: 4.58, z: -0.01, rx: Math.PI / 2, seg: 10, outline: false }),
     box(0.04, 0.27, 0.2, 0x2e2826, { x: s * 2.0 - s * 0.47, y: 4.47, z: -0.47, outline: false }),
   ];
   add('capL', ...cap(-1));
@@ -699,7 +713,7 @@ export function castle() {
     const cy = (apex + base) / 2 - (Math.cos(a) * thick) / 2;
     return [box(len, thick, depth, col, { x: -cx, y: cy, rz: a }), box(len, thick, depth, col, { x: cx, y: cy, rz: -a })];
   };
-  const frame = add('frame', ...rafters(6.72, 2.03, 4.18, 0.27, FRAME, 0.42), box(0.3, 0.3, 0.44, 0x8a7f7e, { y: 6.5, rz: Math.PI / 4 }), box(0.07, 0.2, 0.46, 0xb3a9a8, { y: 6.4, outline: false }));
+  const frame = add('frame', ...rafters(6.72, 2.03, 4.18, 0.27, FRAME, 0.42), box(0.3, 0.34, 0.42, FRAME, { y: 6.56 }), box(0.09, 0.2, 0.44, 0x9a8f90, { y: 6.36, outline: false }));
   frame.position.z = -0.75;
   const frame2 = add('frame2', ...rafters(6.2, 1.7, 4.18, 0.24, FRAME, 0.36));
   frame2.position.set(0.22, 0, -1.7);
@@ -723,44 +737,44 @@ export function castle() {
   // golden pennant shields
   const pennant = (s) => {
     const x = s * 1.98;
-    const a = Math.atan2(0.82, 0.47);
+    const a = Math.atan2(0.76, 0.42);
     return [
       slab(
         [
-          [-0.47, 3.9],
-          [-0.47, 3.42],
-          [0, 2.6],
-          [0.47, 3.42],
-          [0.47, 3.9],
+          [-0.42, 3.9],
+          [-0.42, 3.46],
+          [0, 2.7],
+          [0.42, 3.46],
+          [0.42, 3.9],
         ],
         0.1,
-        GOLD_LO,
+        0xe0952f,
         { x, z: 0.0 },
       ),
-      box(0.98, 0.075, 0.14, GOLD_HI, { x: x - 0.245, y: 3.0, z: 0.03, rz: -a }),
-      box(0.98, 0.075, 0.14, GOLD_HI, { x: x + 0.245, y: 3.0, z: 0.03, rz: a }),
-      box(0.14, 0.075, 0.14, GOLD_HI, { x: x - 0.5, y: 3.43, z: 0.03 }),
-      box(0.14, 0.075, 0.14, GOLD_HI, { x: x + 0.5, y: 3.43, z: 0.03 }),
+      box(0.9, 0.09, 0.15, GOLD_HI, { x: x - 0.22, y: 3.06, z: 0.03, rz: -a }),
+      box(0.9, 0.09, 0.15, GOLD_HI, { x: x + 0.22, y: 3.06, z: 0.03, rz: a }),
+      box(0.14, 0.09, 0.15, GOLD_HI, { x: x - 0.45, y: 3.46, z: 0.03 }),
+      box(0.14, 0.09, 0.15, GOLD_HI, { x: x + 0.45, y: 3.46, z: 0.03 }),
     ];
   };
   add('pennantL', ...pennant(-1));
   add('pennantR', ...pennant(1));
 
   // main roof behind the gable + loose tiles along its front edge
-  const RH = 2.2;
-  const RA = 6.94;
+  const RH = 2.1;
+  const RA = 6.82;
   const RB = 4.1;
   const mainRoof = bake(group(roof(RH * 2, RA - RB, 1.7, BLUE_LO, { y: RB })));
-  mainRoof.position.z = -1.62;
+  mainRoof.position.set(-0.1, 0, -1.62);
   parts.roof = mainRoof;
   g.add(mainRoof);
   parts.tiles = [];
   const slope = Math.atan2(RA - RB, RH);
   for (const s of [-1, 1]) {
-    for (let i = 0; i < 6; i++) {
-      const u = 0.36 + i * 0.118;
-      const tile = bake(group(box(0.46, 0.13, 0.5, i % 2 ? BLUE : BLUE_HI)));
-      tile.position.set(s * (RH * (1 - u) + 0.03), RB + (RA - RB) * u + 0.06, -1.0 - (i % 2) * 0.1);
+    for (let i = 0; i < 9; i++) {
+      const u = 0.2 + i * 0.088;
+      const tile = bake(group(box(0.6, 0.15, 0.55, i % 2 ? BLUE : BLUE_HI)));
+      tile.position.set(s * (RH * (1 - u) + 0.02) - 0.14, RB + (RA - RB) * u + 0.05, -1.0 - (i % 2) * 0.1);
       tile.rotation.z = -s * slope;
       tile.userData.rz = tile.rotation.z;
       parts.tiles.push(tile);
@@ -774,14 +788,14 @@ export function castle() {
   add('wingR', ...wing(1));
   const wingRoof = (s) => {
     const list = [box(1.0, 0.16, 1.2, BLUE, { x: s * 2.92, y: 3.86, z: -1.35 })];
-    for (let i = 0; i < 4; i++) list.push(box(1.12 + i * 0.03, 0.17, 0.3, i % 2 ? BLUE_HI : BLUE, { x: s * 2.9, y: 3.7 - i * 0.16, z: -0.95 + i * 0.1 }));
+    for (let i = 0; i < 4; i++) list.push(box(1.12 + i * 0.03, 0.17, 0.3, i % 2 ? BLUE : BLUE_HI, { x: s * 2.9, y: 3.7 - i * 0.16, z: -0.95 + i * 0.1 }));
     return list;
   };
   add('wingRoofL', ...wingRoof(-1));
   add('wingRoofR', ...wingRoof(1));
-  const turret = (x, z) => [box(0.88, 2.0, 0.88, WALL, { x, y: 1.0, z }), box(1.04, 0.34, 1.04, 0xcfc3b8, { x, y: 2.1, z })];
+  const turret = (x, z) => [box(0.88, 2.15, 0.88, WALL, { x, y: 1.075, z }), box(1.04, 0.34, 1.04, 0xcdc4c4, { x, y: 2.25, z })];
   add('turretL', ...turret(-3.55, -0.9));
-  add('turretR', ...turret(3.3, -0.9));
+  add('turretR', ...turret(3.15, -0.9));
 
   // flag
   const flag = bake(
@@ -794,11 +808,11 @@ export function castle() {
         [0, 0.73],
       ],
       0.05,
-      0x2f64e6,
+      0x3672ff,
       {},
     ),
   );
-  flag.position.set(-0.3, 6.96, -1.05);
+  flag.position.set(-0.3, 7.1, -1.05);
   const pole = bake(group(cyl(0.07, 0.07, 2.1, 0xc9924e, { y: 6.9, seg: 8 }), cyl(0.1, 0.1, 0.16, 0xd9a25a, { y: 7.95, seg: 8 })));
   pole.position.set(-0.23, 0, -1.05);
   const flagG = group(pole, flag);
@@ -811,10 +825,10 @@ export function castle() {
   for (const [x, y, z, sc, name] of [
     [-2.0, 4.72, -0.47, 1, 'spireL'],
     [2.0, 4.72, -0.47, 1, 'spireR'],
-    [-3.55, 2.27, -0.9, 0.92, 'sideL'],
-    [3.3, 2.27, -0.9, 0.92, 'sideR'],
-    [-3.2, 2.5, -1.9, 0.8, 'backL'],
-    [2.75, 2.6, -1.9, 0.86, 'backR'],
+    [-3.55, 2.42, -0.9, 0.92, 'sideL'],
+    [3.15, 2.42, -0.9, 0.92, 'sideR'],
+    [-3.38, 2.62, -1.9, 0.84, 'backL'],
+    [3.5, 2.1, -1.9, 0.8, 'backR'],
   ]) {
     const list = spire(x, y, z, sc, parts, name);
     for (const m of list) g.add(m);
@@ -831,37 +845,38 @@ export function castle() {
 /** Golden crest that lands on the gable: a chunky 凵 with the centre tooth hanging in its notch. */
 export function crest() {
   const u = [
-    [-1.02, 0.76],
-    [-0.52, 0.76],
-    [-0.5, 0.2],
-    [0.5, 0.2],
-    [0.52, 0.76],
-    [1.02, 0.76],
-    [0.86, -0.66],
-    [0.74, -0.78],
-    [-0.74, -0.78],
-    [-0.86, -0.66],
+    [-1.06, 0.74],
+    [-0.44, 0.8],
+    [-0.44, 0.2],
+    [0.44, 0.2],
+    [0.44, 0.8],
+    [1.06, 0.74],
+    [0.88, -0.62],
+    [0.72, -0.8],
+    [-0.72, -0.8],
+    [-0.88, -0.62],
   ];
   const tooth = [
-    [-0.4, 0.92],
-    [0.4, 0.92],
-    [0.33, -0.02],
-    [0.26, -0.1],
-    [-0.26, -0.1],
-    [-0.33, -0.02],
+    [-0.42, 0.84],
+    [0.42, 0.84],
+    [0.36, -0.03],
+    [0.28, -0.11],
+    [-0.28, -0.11],
+    [-0.36, -0.03],
   ];
-  const m = bake(
+  return bake(
     group(
       slab(u, 0.22, GOLD_LO, { y: -0.07, z: -0.08 }),
       slab(u, 0.2, GOLD, { z: 0.02, outline: false }),
-      box(1.0, 0.62, 0.05, 0xd9981e, { y: -0.2, z: 0.11, outline: false }),
-      box(1.0, 0.06, 0.07, 0xb8741a, { y: 0.08, z: 0.12, outline: false }),
+      box(1.1, 0.66, 0.05, 0xdf9a1c, { y: -0.2, z: 0.11, outline: false }),
+      box(1.1, 0.05, 0.07, 0xb06c16, { y: 0.11, z: 0.12, outline: false }),
+      box(0.05, 0.66, 0.07, 0xb9781a, { x: -0.55, y: -0.2, z: 0.12, outline: false }),
+      box(1.14, 0.05, 0.07, 0xffe27a, { y: -0.54, z: 0.12, outline: false }),
+      box(0.05, 0.66, 0.07, 0xffe27a, { x: 0.56, y: -0.2, z: 0.12, outline: false }),
       slab(tooth, 0.2, GOLD_LO, { y: -0.06, z: 0.13 }),
       slab(tooth, 0.2, GOLD_HI, { z: 0.2, outline: false }),
-      box(1.44, 0.04, 0.03, GOLD_HI, { y: -0.5, z: 0.125, outline: false }),
     ),
   );
-  return m;
 }
 
 /** Screen-facing quad carrying one glyph of the wordmark (canvas painted by drawLogo). */

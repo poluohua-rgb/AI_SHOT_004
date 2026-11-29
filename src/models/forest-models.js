@@ -1,8 +1,9 @@
 // Props, creatures and sprites of the dark forest world (46.5 – 90.5 s).
 import * as THREE from 'three';
 import { bake, ball, box, cone, cyl, decal, group, pyramid, rock, roof } from '../core/build.js';
-import { canvasTex } from '../core/sprites.js';
+import { canvasTex, padTex } from '../core/sprites.js';
 import { clamp, hash, lerp, rng, TAU } from '../core/util.js';
+import { biped, sheep } from './chars.js';
 
 const WOOD = 0xa9683a;
 const WOOD_D = 0x6e4526;
@@ -106,8 +107,8 @@ function glowTex() {
 export function goldPile(spots, seed = 3) {
   const cols = [0xe58a17, 0xf2a520, 0xffd93a, 0xd97a12, 0x5d5a66];
   const g = new THREE.Group();
-  spots.forEach(([x, z, r, c = 0], i) => {
-    g.add(rock(r, cols[c], { x, y: r * 0.55, z, seed: seed + i * 3, jitter: 0.38, squash: 0.95, ry: hash(i, seed) * 6, outline: false }));
+  spots.forEach(([x, z, r, c = 0, y = 0], i) => {
+    g.add(rock(r, cols[c], { x, y: y + r * 0.55, z, seed: seed + i * 3, jitter: 0.38, squash: 0.95, ry: hash(i, seed) * 6, outline: false }));
   });
   return bake(g, { flat: true, outline: false });
 }
@@ -160,7 +161,7 @@ export function cottage(o = {}) {
   g.add(box(w, h, d, CREAM, { y: h / 2 }));
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(box(0.14, h, 0.14, WOOD_D, { x: (sx * w) / 2, y: h / 2, z: (sz * d) / 2, outline: false }));
   g.add(box(w + 0.06, 0.14, d + 0.06, 0x7c7468, { y: 0.07, outline: false }));
-  g.add(box(0.42, 0.62, 0.08, WOOD_D, { y: 0.31, z: d / 2 + 0.02, x: 0.2 }));
+  g.add(box(0.08, 0.62, 0.42, WOOD_D, { x: -w / 2 - 0.02, y: 0.31, z: 0.1 }));
   g.add(box(0.3, 0.3, 0.06, 0x394a66, { x: -0.6, y: 0.55, z: d / 2 + 0.02 }));
   g.add(roof(d + 0.7, 1.05, w + 0.5, o.roof ?? ROOF, { y: h - 0.02, ry: Math.PI / 2 }));
   for (let i = 0; i < 5; i++) {
@@ -187,34 +188,35 @@ function swordsEmblem() {
   return g;
 }
 
-/** Barracks: grey stone ground floor, blue shingle roof, raised gable with a wooden gate frame and crossed swords. Front faces +Z. */
+/** Barracks: stone ground floor, blue shingle roof, a front gable under a timber gate frame carrying crossed swords. Front faces +Z. */
 export function barracks() {
   const g = new THREE.Group();
-  const w = 3.3;
+  const w = 3.5;
   const d = 2.5;
-  const h = 1.0;
-  g.add(box(w, h, d, 0x767d8f, { y: h / 2 }));
-  g.add(box(w + 0.1, 0.2, d + 0.1, 0x555b6c, { y: 0.1, outline: false }));
-  g.add(box(0.5, 0.66, 0.1, 0x3a3f4e, { x: -0.6, y: 0.33, z: d / 2 + 0.02 }));
-  g.add(box(0.5, 0.3, 0.08, 0x2a3040, { x: 0.7, y: 0.6, z: d / 2 + 0.02 }));
-  for (const sx of [-1, 1]) g.add(box(0.18, h, 0.18, WOOD_D, { x: (sx * w) / 2, y: h / 2, z: d / 2, outline: false }));
-  g.add(roof(d + 0.8, 1.25, w + 0.5, ROOF, { y: h - 0.02, ry: Math.PI / 2 }));
-  for (let r = 0; r < 4; r++) {
-    for (let i = 0; i < 7; i++) {
-      g.add(box(0.44, 0.05, 0.4, (i + r) % 2 ? ROOF_L : 0x2b62e8, { x: -w / 2 + 0.05 + (i + (r % 2) * 0.5) * 0.5, y: h + 0.26 + (3 - r) * 0.27, z: 1.36 - (3 - r) * 0.36, rx: 0.65, outline: false, cast: false }));
+  const h = 1.15;
+  g.add(box(w, h, d, 0x8a90a2, { y: h / 2 }));
+  g.add(box(w + 0.12, 0.22, d + 0.12, 0x5d6375, { y: 0.11, outline: false }));
+  g.add(box(0.56, 0.74, 0.1, 0x343947, { x: -0.5, y: 0.37, z: d / 2 + 0.02 }));
+  for (const x of [0.45, 1.15]) g.add(box(0.36, 0.34, 0.08, 0x2a3040, { x, y: 0.66, z: d / 2 + 0.02 }));
+  for (const sx of [-1, 1]) g.add(box(0.2, h, 0.2, WOOD_D, { x: (sx * w) / 2, y: h / 2, z: d / 2, outline: false }));
+  g.add(roof(d + 0.7, 1.05, w + 0.5, ROOF, { y: h - 0.02, ry: Math.PI / 2 }));
+  for (let r = 0; r < 3; r++) {
+    for (let i = 0; i < 8; i++) {
+      g.add(box(0.42, 0.05, 0.4, (i + r) % 2 ? ROOF_L : 0x2b62e8, { x: -w / 2 + 0.0 + (i + (r % 2) * 0.5) * 0.48, y: h + 0.2 + (2 - r) * 0.26, z: 1.36 - (2 - r) * 0.4, rx: 0.6, outline: false, cast: false }));
     }
   }
-  // raised centre part with the sign
-  g.add(box(1.5, 1.2, 1.5, 0x2456d8, { x: -0.2, y: h + 1.0, z: -0.1 }));
-  g.add(box(0.16, 1.7, 0.16, WOOD, { x: -1.0, y: h + 1.2, z: 0.7 }));
-  g.add(box(0.16, 1.7, 0.16, WOOD, { x: 0.6, y: h + 1.2, z: 0.7 }));
-  g.add(box(2.1, 0.2, 0.3, WOOD, { x: -0.2, y: h + 2.1, z: 0.7 }));
-  g.add(box(1.5, 0.16, 0.26, WOOD, { x: 1.3, y: h + 1.3, z: 0.1 }));
+  // front gable with the sign
+  g.add(box(1.7, 1.25, 1.3, 0x2456d8, { x: -0.5, y: h + 0.75, z: 0.55 }));
+  g.add(box(1.9, 0.14, 1.5, ROOF_L, { x: -0.5, y: h + 1.42, z: 0.55 }));
+  g.add(box(0.2, 2.5, 0.2, WOOD, { x: -1.5, y: h + 1.2, z: 1.25 }));
+  g.add(box(0.2, 2.5, 0.2, WOOD, { x: 0.5, y: h + 1.2, z: 1.25 }));
+  g.add(box(2.7, 0.24, 0.34, WOOD_L, { x: -0.5, y: h + 2.5, z: 1.25 }));
+  g.add(box(2.2, 0.16, 0.24, WOOD, { x: -0.5, y: h + 2.08, z: 1.25 }));
   const e = swordsEmblem();
-  e.position.set(-0.2, h + 1.45, 0.7);
-  e.scale.setScalar(1.35);
+  e.position.set(-0.5, h + 1.3, 1.28);
+  e.scale.setScalar(2.0);
   g.add(e);
-  g.add(box(0.3, 0.9, 1.2, 0xe9e2d2, { x: w / 2 + 0.3, y: h + 0.3, z: 0.2, rz: -0.5 }));
+  g.add(box(0.3, 0.9, 1.2, 0xe9e2d2, { x: w / 2 + 0.3, y: h + 0.2, z: 0.2, rz: -0.5 }));
   return bake(g);
 }
 
@@ -279,16 +281,16 @@ export function sheepPen() {
   g.add(box(1.96, 0.06, 0.5, 0x7fb4d8, { x: 1.2, y: 0.3, z: d / 2 - 0.55, outline: false }));
   // shed
   for (const [x, z] of [
-    [-2.6, -1.5],
-    [-0.9, -1.5],
-    [-2.6, 1.5],
-    [-0.9, 1.5],
+    [-2.5, -1.25],
+    [-1.0, -1.25],
+    [-2.5, 1.25],
+    [-1.0, 1.25],
   ]) {
-    g.add(cyl(0.1, 0.1, 1.5, WOOD_D, { x, y: 0.75, z, seg: 6 }));
+    g.add(cyl(0.1, 0.1, 1.3, WOOD_D, { x, y: 0.65, z, seg: 6 }));
   }
-  g.add(box(2.0, 0.9, 0.2, STONE_D, { x: -1.75, y: 0.45, z: -1.55 }));
-  g.add(roof(2.5, 0.95, 3.7, ROOF, { x: -1.75, y: 1.45 }));
-  g.add(box(0.2, 0.16, 3.9, WOOD_L, { x: -1.75, y: 2.42 }));
+  g.add(box(1.7, 0.8, 0.2, STONE_D, { x: -1.75, y: 0.4, z: -1.3 }));
+  g.add(roof(2.1, 0.8, 3.1, ROOF, { x: -1.75, y: 1.25 }));
+  g.add(box(0.2, 0.16, 3.3, WOOD_L, { x: -1.75, y: 2.07 }));
   return bake(g);
 }
 
@@ -433,6 +435,8 @@ export function padlock(size = 5) {
   });
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, depthWrite: false, transparent: true }));
   s.scale.set(size, size, 1);
+  s.userData.w = size;
+  s.userData.h = size;
   s.renderOrder = 19;
   return s;
 }
@@ -623,7 +627,7 @@ export function snake(o = {}) {
   const mtx = new THREE.Matrix4();
   const cTop = new THREE.Color();
   const cBelly = new THREE.Color();
-  const cA = new THREE.Color(0x565664);
+  const cA = new THREE.Color(0x767688);
   const cB = new THREE.Color(0xc9b98f);
   const cPaleTop = new THREE.Color(0xb9ad92);
   const cPaleBelly = new THREE.Color(0xeee3c4);
@@ -712,6 +716,144 @@ export function snake(o = {}) {
     mouth.scale.set(jaw * 1.1, jaw * 0.9, jaw * 1.2);
     eyes[0].visible = eyes[1].visible = pale < 0.5;
   };
+  return g;
+}
+
+/** Build pad as in the forest world: white corner marks on the bare ground, turns solid blue once paid. p.state('idle'|'blue') */
+export function sitePad(kind, cost, size = 2.4, currency = 'coin') {
+  const g = new THREE.Group();
+  const idle = decal(padTex(kind, cost, 'rgba(0,44,40,0.4)', currency), size, size);
+  const blue = decal(padTex(kind, cost, 'rgba(36,110,235,0.95)', currency), size, size);
+  blue.visible = false;
+  g.add(idle, blue);
+  g.state = (s) => {
+    idle.visible = s !== 'blue';
+    blue.visible = s === 'blue';
+  };
+  return g;
+}
+
+/** Small raw-meat chunk (stream / burst prototype). */
+export function meatProto() {
+  return bake(group(ball(0.2, 0xf27f8f, { sx: 1.35, sy: 0.55, sz: 1, seg: 6 }), ball(0.09, 0xfff0ea, { x: 0.12, y: 0.05, sy: 0.5, seg: 5, outline: false })));
+}
+
+/** Vivid red swordsman of the horde. */
+export function hordeSoldier(scale = 1.4) {
+  return biped({ shirt: 0xff2a1a, pants: 0xb81a10, hood: 0xff3324, cape: 0xe31c10, skin: 0x40302e, tool: 'sword', scale });
+}
+
+/** Grey "petrified" soldier colours for the bodies the towers blast out of the horde. */
+export function stoneSoldier(scale = 1.3) {
+  return biped({ shirt: 0x8a8d99, pants: 0x6c6f7a, hood: 0x9a9da8, cape: 0x777a86, skin: 0x55565e, tool: 'sword', scale });
+}
+
+/** Sheep with a team collar. s.collar(null | 'blue' | 'red'); s.pose(...) as the plain sheep. */
+export function collarSheep() {
+  const s = sheep();
+  const mat = new THREE.MeshLambertMaterial({ color: 0x2b62d9 });
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.055, 6, 14), mat);
+  band.position.set(0, 0.5, 0.33);
+  band.scale.set(1, 0.9, 1);
+  s.parts.inner.add(band);
+  band.visible = false;
+  s.collar = (c) => {
+    band.visible = !!c;
+    if (c) mat.color.set(c === 'red' ? 0xe0291f : 0x2b62d9);
+  };
+  return s;
+}
+
+/** The raiders' leader: red robe, golden crown. */
+export function redKing() {
+  return biped({ shirt: 0xd9392b, pants: 0x7a2420, cape: 0xc0281e, skin: 0xe9b48f, beard: 0xf0e6d8, hat: 'crown', tool: 'sword', scale: 1.15 });
+}
+
+/** Three slanted yellow dashes ("did I hear something?"). */
+export function tickMarks(size = 1.1) {
+  const tex = canvasTex('ticks', 128, 128, (g) => {
+    g.lineCap = 'round';
+    for (let i = 0; i < 3; i++) {
+      const x = 30 + i * 30;
+      const y = 34 + i * 26;
+      g.strokeStyle = '#7a4a08';
+      g.lineWidth = 17;
+      g.beginPath();
+      g.moveTo(x - 14, y - 18);
+      g.lineTo(x + 12, y + 16);
+      g.stroke();
+      g.strokeStyle = '#ffd21f';
+      g.lineWidth = 10;
+      g.stroke();
+    }
+  });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, depthWrite: false, transparent: true }));
+  s.scale.set(size, size, 1);
+  s.userData.w = size;
+  s.userData.h = size;
+  s.renderOrder = 20;
+  s.visible = false;
+  return s;
+}
+
+/** iconBubble painter: a gold nugget. */
+export function drawGoldOre(g, cx, cy, r) {
+  const pts = [
+    [-0.75, 0.2],
+    [-0.5, -0.45],
+    [0.1, -0.75],
+    [0.7, -0.35],
+    [0.8, 0.3],
+    [0.25, 0.7],
+    [-0.45, 0.65],
+  ];
+  const path = (list) => {
+    g.beginPath();
+    list.forEach((p, i) => (i ? g.lineTo(cx + p[0] * r, cy + p[1] * r) : g.moveTo(cx + p[0] * r, cy + p[1] * r)));
+    g.closePath();
+  };
+  path(pts);
+  g.fillStyle = '#e8920f';
+  g.fill();
+  g.lineWidth = 5;
+  g.strokeStyle = '#8a4f0a';
+  g.stroke();
+  path([pts[1], pts[2], pts[3], [0.15, -0.1], [-0.3, -0.05]]);
+  g.fillStyle = '#ffd53a';
+  g.fill();
+  path([[0.15, -0.1], pts[3], pts[4], [0.3, 0.25]]);
+  g.fillStyle = '#f7b21c';
+  g.fill();
+}
+
+/** Flat lake polygon [[x,z],...] with a pale rim; l.tick(t) is a no-op placeholder for symmetry. */
+export function lake(poly, y = 0.05) {
+  const sh = new THREE.Shape();
+  poly.forEach((p, i) => (i ? sh.lineTo(p[0], -p[1]) : sh.moveTo(p[0], -p[1])));
+  sh.closePath();
+  const m = new THREE.Mesh(new THREE.ShapeGeometry(sh, 8), new THREE.MeshBasicMaterial({ color: 0x3fa4f0 }));
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = y;
+  m.renderOrder = 1;
+  return m;
+}
+
+/** Waterfall sheet: w wide, h tall, facing +Z, origin at the foot. */
+export function waterfall(w = 4, h = 6) {
+  const tex = canvasTex('waterfall', 64, 128, (g) => {
+    const gr = g.createLinearGradient(0, 0, 0, 128);
+    gr.addColorStop(0, '#8fd0ff');
+    gr.addColorStop(0.7, '#55b2f5');
+    gr.addColorStop(1, '#ffffff');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 64, 128);
+    g.fillStyle = 'rgba(255,255,255,0.55)';
+    for (let i = 0; i < 9; i++) g.fillRect(4 + i * 7, (i * 37) % 60, 3, 50 + ((i * 53) % 40));
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex }));
+  m.position.y = h / 2;
+  const g = new THREE.Group();
+  g.add(m);
   return g;
 }
 

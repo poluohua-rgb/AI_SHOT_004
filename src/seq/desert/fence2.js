@@ -16,8 +16,8 @@ function protos() {
     cyl(0.24, 0.24, 0.035, 0xd9b592, { y: 1.52, seg: 9, outline: false, cast: false }),
   );
   proto = bake(g);
-  bandGeo = new THREE.CylinderGeometry(0.525, 0.525, 0.3, 9, 1, true);
-  bandGeo.translate(0, 0.7, 0);
+  bandGeo = new THREE.CylinderGeometry(0.525, 0.525, 0.36, 9, 1, true);
+  bandGeo.translate(0, 0.94, 0);
 }
 
 const _c = new THREE.Color();
@@ -31,7 +31,7 @@ const _d = new THREE.Object3D();
 export class DFence {
   constructor(pts, o = {}) {
     protos();
-    this.pts = o.raw ? pts.map((p) => [p[0], p[1]]) : resample(pts, o.spacing ?? 0.5, !!o.closed);
+    this.pts = o.raw ? pts.map((p) => [p[0], p[1]]) : resample(pts, o.spacing ?? 0.39, !!o.closed);
     if (o.closed && !o.raw) this.pts.pop();
     const n = this.pts.length;
     this.n = n;
@@ -46,8 +46,8 @@ export class DFence {
     for (let i = 0; i < n; i++) {
       const fat = o.fat === false ? false : o.fatAll || i === next;
       if (i === next) next += 5 + Math.floor(hash(i, seed + 9) * 5);
-      this.w[i] = fat ? 0.66 + hash(i, seed + 2) * 0.06 : 0.42 + hash(i, seed + 2) * 0.05;
-      this.h[i] = (fat ? 1.25 + hash(i, seed + 4) * 0.12 : 0.98 + hash(i, seed + 4) * 0.14) * (o.height ?? 1);
+      this.w[i] = fat ? 0.5 + hash(i, seed + 2) * 0.05 : 0.32 + hash(i, seed + 2) * 0.04;
+      this.h[i] = (fat ? 1.08 + hash(i, seed + 4) * 0.08 : 0.84 + hash(i, seed + 4) * 0.1) * (o.height ?? 1);
     }
     this.group = new THREE.Group();
     this.posts = instances(proto, n);
@@ -147,6 +147,8 @@ export class DFence {
       d.updateMatrix();
       this.posts.children[0].setMatrixAt(i, d.matrix);
       if (this.posts.children[1]) this.posts.children[1].setMatrixAt(i, d.matrix);
+      d.scale.y = 0.9 * (0.35 + 0.65 * s) * (s > 0 ? 1 : 0);
+      d.updateMatrix();
       this.bands.setMatrixAt(i, d.matrix);
     }
     this.posts.commit();

@@ -3,9 +3,8 @@
 import * as THREE from 'three';
 import { lights } from '../core/build.js';
 import { dust, ring, spark } from '../core/fx.js';
-import { clamp, DEG, easeOut, hash, lerp, pop, rng, seg, smooth, track } from '../core/util.js';
-import { BACK, backdrop, builder, castle, crest, fallenLog, meadow, pathDist, pine, sunRays, tufts } from '../models/endcard-models.js';
-import { titleGlyph } from '../models/endcard-models.js';
+import { DEG, easeOut, hash, lerp, pop, rng, seg, smooth, track } from '../core/util.js';
+import { BACK, backdrop, builder, castle, crest, fallenLog, meadow, mound, pathDist, pine, sunRays, titleGlyph, tufts } from '../models/endcard-models.js';
 
 const FOV = 30;
 const TAN = Math.tan((FOV / 2) * DEG);
@@ -24,22 +23,22 @@ const camTrack = track([
 const backTrack = track([
   [126.0, [-22, 1, 0]],
   [126.3, [-22, 1, 0]],
-  [126.38, [0, 1, 0.3]],
-  [129.02, [0, 1, 0.3]],
-  [129.5, [7, 1.03, 0.25], 'inout'],
+  [126.38, [0, 1, 0.2]],
+  [129.02, [0, 1, 0.2]],
+  [129.5, [7, 1.03, 0.17], 'inout'],
 ]);
 
 const ROAD_CLOSE = [
-  [-9, -1.2, -1.6, -1.2, 3.3],
+  [-12, 1.5, -3.8, 1.5, 5.5],
   [0.23, -4.5, 0.41, -12.7, 0.55],
   [0.41, -12.7, -0.62, -23, 0.55],
   [-0.62, -23, 0.2, -70, 0.6],
 ];
 const ROAD_WIDE = [
-  [-9, 0.85, 1.9, 0.85, 1.05],
-  [1.9, 1.2, 2.0, 4, 0.7],
-  [2.0, 4, 2.6, 9, 0.95],
-  [2.6, 9, 3.2, 16, 1.2],
+  [0.2, 1.5, 3.6, 1.5, 0.95],
+  [3.6, 1.5, 3.6, 4.2, 1.0],
+  [3.5, 4.2, 1.5, 8.5, 0.95],
+  [1.5, 8.5, 0.6, 15, 0.8],
   [0.2, -1.5, 0.2, -9, 0.6],
   [0.2, -9, -0.9, -17, 0.6],
   [-0.9, -17, 0.3, -24, 0.6],
@@ -53,15 +52,18 @@ const knightX = track([
   [126.07, 1.09],
   [126.3, 1.09],
   [126.37, 2.2],
-  [128.3, 2.2],
+  [127.55, 2.2],
+  [127.867, 1.78],
+  [128.2, 1.82],
+  [128.4, 2.15],
   [128.6, 2.3],
 ]);
 const angTrack = track([
-  [126.0, 190],
-  [126.07, 150],
-  [126.2, 152],
-  [126.233, -12],
-  [126.53, -12],
+  [126.0, 212],
+  [126.1, 150],
+  [126.2, 70],
+  [126.233, -22],
+  [126.53, -22],
   [126.63, -20],
   [126.7, 150],
   [126.75, 160],
@@ -81,9 +83,9 @@ const angTrack = track([
   [128.2, -28],
 ]);
 const wristTrack = track([
-  [126.0, 40],
-  [126.07, 72],
-  [126.2, 75],
+  [126.0, 15],
+  [126.1, 80],
+  [126.2, 85],
   [126.233, 0],
   [126.63, 0],
   [126.7, 55],
@@ -99,28 +101,28 @@ const wristTrack = track([
   [127.867, 0],
 ]);
 const bendTrack = track([
-  [126.0, 28],
-  [126.07, -8],
-  [126.2, -12],
-  [126.233, 68],
-  [126.53, 68],
+  [126.0, 25],
+  [126.1, -5],
+  [126.2, -25],
+  [126.233, 48],
+  [126.53, 48],
   [126.63, 45],
   [126.7, 0],
   [126.77, -12],
   [126.97, -14],
   [127.0, -5],
-  [127.033, 80],
-  [127.23, 80],
-  [127.3, 55],
+  [127.033, 55],
+  [127.23, 55],
+  [127.3, 40],
   [127.367, 5],
   [127.47, -10],
   [127.55, -12],
   [127.6, -38],
   [127.8, -38],
   [127.833, 30],
-  [127.867, 86],
-  [128.1, 82],
-  [128.2, 40],
+  [127.867, 58],
+  [128.1, 52],
+  [128.2, 30],
   [128.3, 10],
   [128.4, 0],
 ]);
@@ -146,6 +148,9 @@ const legsTrack = track([
   [128.2, 0],
 ]);
 const yawTrack = track([
+  [126.0, -68],
+  [126.3, -68],
+  [126.4, -90],
   [128.2, -90],
   [128.32, 0, 'smooth'],
 ]);
@@ -183,6 +188,7 @@ let titleRig;
 let glyphs;
 let fx;
 let props;
+let hill;
 
 function scatter(road, seed, region, n, extra = []) {
   const r = rng(seed);
@@ -199,7 +205,7 @@ function scatter(road, seed, region, n, extra = []) {
 
 function build() {
   root = new THREE.Group();
-  rig = lights(root, { dir: [-7, 11, 13], range: 13, hemi: 1.55, sun: 1.85, ground: 0x9aa58c });
+  rig = lights(root, { dir: [-7, 11, 13], range: 13, hemi: 1.55, sun: 1.85, sunColor: 0xfff8f2, ground: 0xa6a4b6 });
 
   backRig = new THREE.Group();
   back = backdrop();
@@ -209,16 +215,18 @@ function build() {
 
   ground = meadow(ROAD_WIDE);
   root.add(ground);
-  tuftsClose = tufts(scatter(ROAD_CLOSE, 3, [-5, 6, -8, 6], 900));
+  tuftsClose = tufts(
+    scatter(ROAD_CLOSE, 3, [-5, 6, -8, 6], 900).map(([x, z, k]) => [x, z, k * 0.6]),
+  );
   const clump = [];
-  for (let i = 0; i < 26; i++) clump.push([2.95 + hash(i, 1) * 0.9, 0.35 + hash(i, 2) * 1.7, 1.1 + hash(i, 3) * 0.5]);
-  tuftsWide = tufts(scatter(ROAD_WIDE, 5, [-9, 9, -6, 9], 2600, clump), 7);
+  for (let i = 0; i < 30; i++) clump.push([3.05 + hash(i, 1) * 0.9, 0.1 + hash(i, 2) * 0.8, 1.2 + hash(i, 3) * 0.6]);
+  tuftsWide = tufts(scatter(ROAD_WIDE, 5, [-9, 9, -6, 9], 1500, clump), 7);
   root.add(tuftsClose, tuftsWide);
 
   props = new THREE.Group();
   const trees = [
-    [6.3, -30, 2.9, 0],
-    [9.5, -42, 3.4, 1],
+    [9.6, -30, 2.9, 0],
+    [14.5, -42, 3.4, 1],
     [-16, -40, 3.0, 1],
     [-13, -48, 3.6, 1],
     [12.5, -34, 2.6, 0],
@@ -230,17 +238,28 @@ function build() {
     props.add(p);
   }
   const log = fallenLog();
-  log.position.set(-3.75, 0.2, 4.6);
-  log.rotation.y = 0.5;
+  log.position.set(-2.75, 0.5, 9.2);
+  log.rotation.set(0, 0.6, 0.25);
   props.add(log);
   root.add(props);
 
-  knight = builder({ scale: 1.04 });
+  hill = mound();
+  hill.position.set(-3.0, -0.22, 6.5);
+  hill.scale.set(5.1, 1.0, 3.0);
+  root.add(hill);
+
+  knight = builder({ scale: 0.92 });
   root.add(knight);
 
   // the first slab that rises next to the knight before the camera pulls back
-  slabBlock = new THREE.Mesh(new THREE.BoxGeometry(6, 0.85, 1.6), new THREE.MeshLambertMaterial({ color: 0xb9aeaa }));
-  slabBlock.castShadow = true;
+  slabBlock = new THREE.Group();
+  const slabBody = new THREE.Mesh(new THREE.BoxGeometry(6, 0.6, 5), new THREE.MeshLambertMaterial({ color: 0x9a9496 }));
+  slabBody.castShadow = true;
+  const slabTop = new THREE.Mesh(new THREE.BoxGeometry(5.96, 0.04, 4.96), new THREE.MeshLambertMaterial({ color: 0xe6e1e2 }));
+  slabTop.position.y = 0.3;
+  const slabSeam = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.56, 0.02), new THREE.MeshBasicMaterial({ color: 0x5c5658 }));
+  slabSeam.position.set(1.5, 0, 2.5);
+  slabBlock.add(slabBody, slabTop, slabSeam);
   root.add(slabBlock);
 
   keep = castle();
@@ -259,7 +278,7 @@ function build() {
   root.add(titleRig);
 
   fx = {
-    dust: [dust(12, 0xd9d2cc), dust(10, 0xd9d2cc), dust(10, 0xd6cfca), dust(10, 0xd6cfca), dust(8, 0xd6cfca), dust(8, 0xd6cfca), dust(8, 0xe2dcd6)],
+    dust: [dust(12, 0xb9aea8), dust(10, 0xb9aea8), dust(8, 0xc4bab4), dust(10, 0xc0b6b0), dust(10, 0xc0b6b0), dust(8, 0xc0b6b0), dust(8, 0xd2cac4), dust(10, 0xb9aea8), dust(10, 0xb9aea8)],
     sparks: SLAMS.map(() => spark(0xfff1b0)),
     stars: SLAMS.map(() => spark(0xffffff)),
     rings: SLAMS.map(() => ring(0xffd76a)),
@@ -300,10 +319,10 @@ function updateCastle(t) {
   P.base.visible = t >= CUT;
   rise(P.wallR, t, CUT, 126.6, 2.7);
   rise(P.wallL, t, 126.42, 126.64, 2.7);
-  drop(P.shaftL, t, 127.045, 127.125, 10, 5);
-  drop(P.shaftR, t, 127.055, 127.135, 10, 5);
-  drop(P.pillarL, t, 127.1, 127.17);
-  drop(P.pillarR, t, 127.11, 127.18);
+  drop(P.shaftL, t, 127.035, 127.075, 10, 5);
+  drop(P.shaftR, t, 127.04, 127.085, 10, 5);
+  drop(P.pillarL, t, 127.07, 127.13);
+  drop(P.pillarR, t, 127.09, 127.15);
   drop(P.arch, t, 127.19, 127.26);
   const ds = pop(t, 127.32, 0.1);
   P.door.visible = ds > 0;
@@ -320,13 +339,13 @@ function updateCastle(t) {
   if (t >= 128.07) P.frame2.visible = false;
   drop(P.pennantL, t, 127.93, 128.0, 7, 3);
   drop(P.pennantR, t, 127.94, 128.01, 7, 3);
-  drop(P.gable, t, 127.99, 128.065, 5, 2);
-  drop(P.roof, t, 128.1, 128.17, 6, 0);
+  drop(P.gable, t, 127.9, 128.06, 6, 0);
+  rise(P.roof, t, 128.06, 128.16, 2.6);
   drop(P.wingRoofL, t, 128.02, 128.1);
   drop(P.wingRoofR, t, 128.06, 128.14);
   P.tiles.forEach((m, i) => {
-    const t0 = 127.96 + hash(i, 3) * 0.2;
-    const t1 = t0 + 0.14 + hash(i, 4) * 0.08;
+    const t0 = 127.97 + hash(i, 3) * 0.17;
+    const t1 = t0 + 0.15 + hash(i, 4) * 0.08;
     drop(m, t, t0, t1, 7 + hash(i, 5) * 3, 1.5);
     const k = 1 - seg(t, t0, t1);
     m.rotation.set(k * (hash(i, 6) - 0.5) * 6, k * (hash(i, 7) - 0.5) * 5, m.userData.rz + k * (hash(i, 8) - 0.5) * 4);
@@ -345,8 +364,6 @@ function updateCastle(t) {
     });
   });
 }
-
-const v = new THREE.Vector3();
 
 function update(t, env) {
   env.bg(0x9db5cc);
@@ -375,23 +392,24 @@ function update(t, env) {
   // ground
   ground.setPaths(wide ? ROAD_WIDE : ROAD_CLOSE);
   const shade = seg(t, 127.05, 127.4);
-  ground.setShade(0, 0.5, wide ? 4.6 : 0, 1.6 + shade * 0.7);
+  ground.setShade(0, 0.6, wide ? 4.8 : 0, 2.0 + shade * 0.8);
+  hill.visible = wide;
   tuftsClose.visible = !wide;
   tuftsWide.visible = wide;
 
   // first slab (close shot only)
   slabBlock.visible = !wide && t > 126.22;
-  const sIn = seg(t, 126.22, 126.33);
-  slabBlock.position.set(lerp(-4.6, -2.3, sIn), lerp(-0.3, 0.42, easeOut(seg(t, 126.22, 126.27))), -1.6);
+  slabBlock.position.set(-2.7, lerp(-0.32, 0.3, easeOut(seg(t, 126.215, 126.26))), -4.4);
 
   updateCastle(t);
 
   // crest
-  const cu = seg(t, 129.05, 129.15);
-  emblem.visible = t >= 129.05;
-  const settle = t > 129.15 ? Math.exp(-(t - 129.15) * 18) * Math.sin((t - 129.15) * 34) * 0.1 : 0;
+  const cu = seg(t, 129.04, 129.12);
+  emblem.visible = t >= 129.04;
+  const settle = t > 129.12 ? Math.exp(-(t - 129.12) * 14) * Math.sin((t - 129.12) * 30) * 0.16 : 0;
   emblem.position.set(0.03, 5.32 + (1 - cu) * 5 - settle, 0.3 + (1 - cu) * 5);
   emblem.rotation.x = (1 - cu) * 0.5;
+  emblem.scale.set(0.94 + settle * 0.5, 0.94 - settle * 0.5, 0.94);
 
   // knight
   const kx = knightX(t);
@@ -411,6 +429,7 @@ function update(t, env) {
       idle,
       cross: smooth(seg(t, 128.8, 128.95)),
       look: Math.sin(t * 2.4) * 0.04,
+      lean: smooth(seg(t, 128.45, 128.7)) * (0.16 + Math.sin((t - 128.5) * 5.2) * 0.05),
     });
   }
 
@@ -439,21 +458,21 @@ function update(t, env) {
 
   // dust + hammer sparks
   const F = fx;
-  F.dust[0].play(t, 126.345, -1.6, 0.6, { spread: 3.2, size: 3.6, dur: 0.5, y: 0.5, rise: 1.4, alpha: 0.8 });
-  F.dust[1].play(t, 126.35, 1.3, 0.4, { spread: 2.2, size: 3.0, dur: 0.42, y: 0.6, rise: 1.2, alpha: 0.75, seed: 4 });
+  F.dust[0].play(t, 126.345, -2.0, 0.6, { spread: 3.0, size: 2.6, dur: 0.85, y: 0.5, rise: 1.2, alpha: 0.55 });
+  F.dust[1].play(t, 126.35, 1.2, 0.4, { spread: 1.8, size: 2.2, dur: 0.6, y: 0.5, rise: 1.0, alpha: 0.45, seed: 4 });
+  F.dust[7].play(t, 126.4, -3.4, -1.0, { spread: 2.0, size: 2.6, dur: 0.75, y: 1.1, rise: 0.8, alpha: 0.45, seed: 9 });
+  F.dust[8].play(t, 126.36, 3.8, -1.0, { spread: 1.6, size: 2.2, dur: 0.5, y: 1.0, rise: 0.8, alpha: 0.3, seed: 10 });
   F.dust[2].play(t, 126.25, -0.6, -1.2, { spread: 1.6, size: 1.5, dur: 0.3, y: 0.2, alpha: 0.6 });
-  F.dust[3].play(t, 127.12, -1.9, 0.5, { spread: 1.5, size: 2.2, dur: 0.45, y: 0.5, alpha: 0.7, seed: 5 });
-  F.dust[4].play(t, 127.13, 1.9, 0.5, { spread: 1.5, size: 2.2, dur: 0.45, y: 0.5, alpha: 0.7, seed: 6 });
+  F.dust[3].play(t, 127.07, -1.9, 0.5, { spread: 2.2, size: 2.8, dur: 0.6, y: 0.6, rise: 0.8, alpha: 0.55, seed: 5 });
+  F.dust[4].play(t, 127.08, 1.7, 0.5, { spread: 2.0, size: 2.6, dur: 0.6, y: 0.6, rise: 0.8, alpha: 0.5, seed: 6 });
   F.dust[5].play(t, 127.88, 1.5, 0.8, { spread: 1.8, size: 2.3, dur: 0.5, y: 0.5, alpha: 0.7, seed: 7 });
   F.dust[6].play(t, 128.07, 0, -0.2, { spread: 2.6, size: 2.0, dur: 0.4, y: 4.6, alpha: 0.5, seed: 8 });
   SLAMS.forEach((ts, i) => {
     const hx = knightX(ts + 0.02) - 1.62;
-    F.sparks[i].play(t, ts, hx, 0.28, KZ + 0.25, { size: 0.9, dur: 0.16, spin: 1 });
-    F.stars[i].play(t, ts + 0.02, hx + 0.25, 0.75, KZ + 0.2, { size: 0.5, dur: 0.14, spin: 2 });
+    F.sparks[i].play(t, ts, hx, 0.28, KZ + 0.25, { size: 0.55, dur: 0.16, spin: 1 });
+    F.stars[i].play(t, ts + 0.02, hx + 0.25, 0.75, KZ + 0.2, { size: 0.3, dur: 0.14, spin: 2 });
     F.rings[i].play(t, ts, hx, KZ + 0.1, { size: 1.5, dur: 0.22, alpha: 0.85 });
   });
-  void v;
-  void clamp;
 }
 
 export default { name: 'endcard', start: 126, end: 131.37, build, update };

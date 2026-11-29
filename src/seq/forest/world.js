@@ -5,7 +5,7 @@ import { instances } from '../../core/build.js';
 import { land } from '../../core/ground.js';
 import { fxSprite } from '../../core/sprites.js';
 import { hash, resample } from '../../core/util.js';
-import { barracks, bush, cottage, goldPile, grassTuft, groundPatch, hexPillar, outBuilding, pine, sheepPen, stiltHall, stoneChunk, torch } from '../../models/forest-models.js';
+import { barracks, bush, cottage, goldPile, grassTuft, groundPatch, hexPillar, lake, outBuilding, pine, sheepPen, stiltHall, stoneChunk, torch, waterfall } from '../../models/forest-models.js';
 
 export const GROUND = 0x00675b;
 
@@ -30,12 +30,13 @@ const BASE_NORTH = [
   [-11.4, 2.9],
   [-12.8, 3.1],
   [-14.2, 3.7],
-  [-15.6, 4.2],
-  [-17.2, 4.3],
-  [-19, 4.0],
-  [-21, 3.4],
-  [-23.5, 3.0],
-  [-27, 3.0],
+  [-15.6, 4.3],
+  [-17.0, 3.8],
+  [-18.2, 1.6],
+  [-19.4, -1.2],
+  [-20.8, -4.0],
+  [-22.4, -7.0],
+  [-24, -10],
 ];
 const DEN_TOP = [
   [-2.2, -11.9],
@@ -101,27 +102,35 @@ const SHEEP_NE = [
   [1.4, 23.9],
   [2.4, 24.0],
   [3.4, 24.2],
-  [4.3, 24.8],
-  [5.1, 25.8],
-  [5.5, 27.0],
-  [5.4, 28.3],
-  [5.0, 29.5],
-  [4.9, 30.6],
-  [5.4, 31.6],
-  [6.1, 32.7],
-  [6.9, 33.9],
-  [7.8, 35.3],
-  [8.8, 36.8],
-  [9.9, 38.5],
-  [11.0, 40.2],
-  [12.2, 42],
-  [13.4, 43.8],
-  [14.6, 45.5],
-  [15.8, 47.2],
-  [17, 49],
-  [18.5, 51.5],
-  [20.5, 55],
-  [23, 60],
+  [4.4, 24.8],
+  [5.3, 25.8],
+  [5.7, 27.0],
+  [5.8, 28.3],
+  [5.3, 29.7],
+  [5.4, 30.7],
+  [6.2, 31.6],
+  [7.0, 32.6],
+  [7.8, 33.5],
+  [8.73, 34.67],
+  [9.66, 35.84],
+  [10.59, 37.01],
+  [11.52, 38.18],
+  [12.45, 39.35],
+  [13.38, 40.52],
+  [14.31, 41.69],
+  [15.24, 42.86],
+  [16.17, 44.03],
+  [17.1, 45.2],
+  [18.03, 46.37],
+  [18.96, 47.54],
+  [19.89, 48.71],
+  [20.82, 49.88],
+  [21.75, 51.05],
+  [22.68, 52.22],
+  [23.61, 53.39],
+  [24.54, 54.56],
+  [25.47, 55.73],
+  [26.4, 56.9],
 ];
 const SHEEP_SW = [
   [-5.1, 28.6],
@@ -135,22 +144,30 @@ const SHEEP_SW = [
   [1.1, 36.5],
   [1.7, 37.7],
   [2.4, 39.0],
-  [3.2, 40.1],
-  [3.8, 41.2],
-  [4.5, 42.5],
-  [5.4, 44],
-  [6.5, 45.7],
-  [7.6, 47.4],
-  [8.7, 49.1],
-  [9.8, 50.8],
-  [11, 52.7],
-  [12.5, 55.2],
-  [14.5, 58.7],
-  [16, 62],
+  [3.33, 40.17],
+  [4.26, 41.34],
+  [5.19, 42.51],
+  [6.12, 43.68],
+  [7.05, 44.85],
+  [7.98, 46.02],
+  [8.91, 47.19],
+  [9.84, 48.36],
+  [10.77, 49.53],
+  [11.7, 50.7],
+  [12.63, 51.87],
+  [13.56, 53.04],
+  [14.49, 54.21],
+  [15.42, 55.38],
+  [16.35, 56.55],
+  [17.28, 57.72],
+  [18.21, 58.89],
+  [19.14, 60.06],
+  [20.07, 61.23],
+  [21.0, 62.4],
 ];
 // locked rooms + far walls that only the final zoom-out sees
-const ROOM_TOP = ring(-13.5, -8.5, 6.6, 6.0);
-const ROOM_SW = ring(-19, 40.5, 8.2, 8.0);
+const ROOM_TOP = ring(-11.2, -9.0, 6.4, 6.0);
+const ROOM_SW = ring(-13, 37.4, 6.3, 7.4);
 
 function ring(cx, cz, rx, rz, n = 28) {
   const out = [];
@@ -166,14 +183,16 @@ export const POS = {
   bush1: [-3.7, 0.7],
   tower1: [-9.1, 6.6],
   house1: [-3.4, 11.75],
-  barracks: [-1.0, 17.8],
-  hall: [-11.6, 16.2],
-  torch: [-7.9, 15.8],
-  pen: [-10.6, 25.7],
-  penPad: [-10.0, 25.0],
-  tower2: [-1.3, 21.6],
-  tower3: [-5.6, 25.6],
-  breachMid: [-2.2, 26.3],
+  barracks: [-1.0, 18.1],
+  hall: [-11.4, 15.8],
+  torch: [-7.8, 15.6],
+  pen: [-10.5, 25.6],
+  penPad: [-10.2, 25.8],
+  tower2: [-1.2, 22.1],
+  tower3: [-5.6, 26.4],
+  breachMid: [-1.7, 25.5],
+  lockTop: [-11.6, -9.6],
+  lockSW: [-15.6, 33.6],
 };
 
 const STEP = 1.36;
@@ -189,6 +208,23 @@ export function buildWorld(root) {
   const sheepPoly = [...sm(SHEEP_NE), ...sm(SHEEP_SW).reverse().slice(1), ...sm(BREACH).reverse().slice(1, -1)];
   W.landSheep = land(sheepPoly, GROUND, { dark: 0x005a50, light: 0x037062, y: 0.0 });
   root.add(W.landSheep);
+
+  W.lake = lake([
+    [-27, 7.6],
+    [-18.6, 6.6],
+    [-15.6, 7.4],
+    [-14.0, 9.4],
+    [-13.6, 11.4],
+    [-14.4, 13.2],
+    [-16.4, 14.5],
+    [-20.1, 15.0],
+    [-27, 14.6],
+  ]);
+  root.add(W.lake);
+  W.fall = waterfall(10, 11);
+  W.fall.position.set(-22.6, 0, 6.9);
+  W.fall.rotation.x = -0.25;
+  root.add(W.fall);
 
   // ---- walls ----
   const runs = [
@@ -263,18 +299,18 @@ export function buildWorld(root) {
     m.scale.setScalar(s);
     W.sheepDeco.add(m);
   };
-  putS(bush('flower', 0.6, 5), 3.5, 26.2);
-  putS(grassTuft(8), 2.7, 26.0, 1.3);
-  putS(grassTuft(9), 4.3, 26.9, 1.2);
+  putS(bush('flower', 0.6, 5), 3.3, 25.5);
+  putS(grassTuft(8), 2.5, 25.4, 1.3);
+  putS(grassTuft(9), 4.0, 26.1, 1.2);
   putS(bush('plain', 0.45, 6), -2.9, 33.4);
   putS(grassTuft(10), -3.4, 32.9, 1.3);
-  putS(grassTuft(12), 5.4, 30.2, 1.2);
+  putS(grassTuft(12), 4.4, 30.0, 1.2);
   putS(grassTuft(13), 2.2, 39.4, 1.2);
 
   // ---- gold deposit ----
   const [gx, gz] = POS.gold;
-  const pave = groundPatch(6.4, '#5d7a76', 'pave');
-  pave.position.set(gx + 0.6, 0.03, gz + 0.6);
+  const pave = groundPatch(5.2, '#8d8c82', 'pave');
+  pave.position.set(gx + 0.2, 0.03, gz + 0.3);
   root.add(pave);
   const outer = [
     [-5.0, -2.6, 1.15, 2],
@@ -313,10 +349,11 @@ export function buildWorld(root) {
   W.goldInner = goldPile(inner.map(([x, z, r, c]) => [gx + x, gz + z, r, c]), 7);
   root.add(W.goldInner);
   const mid = [];
-  for (let i = 0; i < 20; i++) {
-    const a = (i / 20) * Math.PI * 2 + hash(i, 4) * 0.3;
-    const d = 2.6 + hash(i, 5) * 1.9;
-    mid.push([gx + Math.cos(a) * d, gz + Math.sin(a) * d * 0.95, 0.5 + hash(i, 6) * 0.55, i % 7 === 3 ? 4 : i % 4]);
+  for (let i = 0; i < 46; i++) {
+    const a = hash(i, 4) * Math.PI * 2;
+    const d = Math.sqrt(hash(i, 5)) * 4.3;
+    const k = 1 - d / 4.3;
+    mid.push([gx + 0.3 + Math.cos(a) * d * 1.08, gz + 0.2 + Math.sin(a) * d * 0.95, 0.55 + hash(i, 6) * 0.35 + k * 0.45, i % 9 === 4 ? 4 : i % 4, k * 1.35]);
   }
   W.goldMid = goldPile(mid, 11);
   root.add(W.goldMid);
@@ -345,8 +382,11 @@ export function buildWorld(root) {
     root.add(g);
     return g;
   };
-  W.house1 = building(cottage(), POS.house1, 0.67, 2.5);
-  W.barracks = building(barracks(), POS.barracks, -0.06, 3.3);
+  W.house1 = building(cottage(), POS.house1, 0.7, 2.4);
+  W.house1.model.scale.setScalar(1.08);
+  W.barracks = building(barracks(), POS.barracks, -0.3, 2.5);
+  W.barracks.model.scale.setScalar(0.84);
+  W.barracks.model.position.set(-0.1, 0, -0.5);
   W.hall = building(stiltHall(), POS.hall, 0.5, 3.9);
   W.pen = building(sheepPen(), POS.pen, 0.84, 0);
   W.torch = torch();
@@ -354,9 +394,9 @@ export function buildWorld(root) {
   root.add(W.torch);
   // far-west extras for the zoom-out
   W.forge = building(cottage({ chimney: true }), POS.house1, 0.67, 2.6);
-  W.mill = building(outBuilding('mill'), [-19.5, 24.5], 0.4, 2.6);
-  W.westHouse = building(cottage(), [-21.5, 18.5], -0.3, 2.4);
-  W.dock = building(outBuilding('dock'), [-14.8, 9.2], 0.3, 0);
+  W.mill = building(outBuilding('mill'), [-17.3, 21.8], 0.4, 2.6);
+  W.westHouse = building(cottage(), [-20.5, 17.1], -0.3, 2.4);
+  W.dock = building(outBuilding('dock'), [-13.3, 7.7], 0.3, 0);
   W.hall2 = building(stiltHall(), POS.hall, 0.5, 4.2);
   W.hall2.model.scale.setScalar(1.25);
 
