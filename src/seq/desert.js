@@ -649,7 +649,7 @@ function build() {
   props.mill.position.set(L.SAW.pos[0], 0, L.SAW.pos[1]);
   props.mill.rotation.y = L.SAW.ry;
   props.heap.position.set(L.GOLD[0], 0, L.GOLD[1]);
-  props.heap.scale.setScalar(1.62);
+  props.heap.scale.setScalar(1.42);
   for (const k of ['cartWood', 'cartRed', 'cartBlue']) {
     props[k].position.set(L.CART[0], 0, L.CART[1]);
     props[k].rotation.y = -0.35;

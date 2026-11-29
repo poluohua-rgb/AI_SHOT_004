@@ -33,24 +33,24 @@ function wall() {
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const ry = -Math.atan2(b[1] - a[1], b[0] - a[0]);
     const s = group();
-    s.add(box(len, 1.5, 0.55, STONE, { y: 0.75 }));
-    s.add(box(len, 0.22, 0.75, STONE_D, { y: 1.5, outline: false }));
+    s.add(box(len, 1.5, 0.55, 0xcfd2dc, { y: 0.75 }));
+    s.add(box(len, 0.22, 0.75, 0xe9ebf1, { y: 1.5, outline: false }));
     const n = 7;
-    for (let i = 0; i < n; i++) s.add(box(0.5, 0.34, 0.8, STONE, { x: (i + 0.5 - n / 2) * (len / n), y: 1.75, outline: false }));
+    for (let i = 0; i < n; i++) s.add(box(0.5, 0.34, 0.8, 0xcfd2dc, { x: (i + 0.5 - n / 2) * (len / n), y: 1.75, outline: false }));
     for (const sx of [-1, 1]) s.add(box(0.9, 0.95, 0.08, BANNER, { x: sx * len * 0.22, y: 0.8, z: -0.3, outline: false }));
     s.position.set(mx, 0, mz);
     s.rotation.y = ry;
     g.add(s);
     const t = group();
-    t.add(box(1.7, 2.7, 1.7, STONE, { y: 1.35 }));
-    t.add(box(2.1, 0.5, 2.1, STONE_D, { y: 2.9 }));
+    t.add(box(1.7, 2.7, 1.7, 0xcfd2dc, { y: 1.35 }));
+    t.add(box(2.1, 0.5, 2.1, 0xe9ebf1, { y: 2.9 }));
     for (const [sx, sz] of [
       [-1, -1],
       [1, -1],
       [-1, 1],
       [1, 1],
     ]) {
-      t.add(box(0.55, 0.45, 0.55, STONE, { x: sx * 0.78, y: 3.35, z: sz * 0.78, outline: false }));
+      t.add(box(0.55, 0.45, 0.55, 0xcfd2dc, { x: sx * 0.78, y: 3.35, z: sz * 0.78, outline: false }));
     }
     t.add(box(0.7, 1.1, 0.08, BANNER, { y: 1.5, z: 0.88, outline: false }));
     t.position.set(a[0], 0, a[1]);
@@ -160,12 +160,13 @@ function houseSpots() {
   const out = [];
   const rnd = rng(41);
   const rings = [
-    [4.3, 8, 0.3],
-    [7.0, 12, 0.1],
-    [9.7, 17, 0.25],
-    [12.2, 22, 0.6],
+    [4.6, 7, 0.3, 1.12],
+    [8.1, 11, 0.1, 1.12],
+    [11.5, 15, 0.25, 1.06],
+    [6.4, 6, 0.8, 0.62],
+    [9.9, 9, 0.5, 0.62],
   ];
-  for (const [r, n, off] of rings) {
+  for (const [r, n, off, big] of rings) {
     for (let i = 0; i < n; i++) {
       const a = ((i + off) / n) * Math.PI * 2 + (rnd() - 0.5) * 0.22;
       const rr = r + (rnd() - 0.5) * 1.1;
@@ -173,7 +174,7 @@ function houseSpots() {
       const z = CZ + Math.sin(a) * rr * 0.96;
       const turn = Math.floor(rnd() * 4) * (Math.PI / 2) + (rnd() - 0.5) * 0.5;
       if (SPECIAL.some((s) => Math.hypot(x - s[0], z - s[1]) < s[2] - 0.3)) continue;
-      out.push({ x, z, ry: turn, s: 0.92 + rnd() * 0.18, t: T_TOWN + ((rr - 4) / 8.5) * 0.3 + rnd() * 0.04 });
+      out.push({ x, z, ry: turn, s: big * (0.92 + rnd() * 0.18), t: T_TOWN + ((rr - 4) / 8.5) * 0.3 + rnd() * 0.04 });
     }
   }
   return out;
