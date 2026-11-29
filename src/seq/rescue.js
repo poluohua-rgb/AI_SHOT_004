@@ -247,7 +247,7 @@ function build() {
   root.add(stk);
 
   grove = SPOT.grove.map((p, i) => {
-    const s = stake(6.2 + (i % 3) * 0.8, i + 11, 0.52);
+    const s = stake(6.2 + (i % 3) * 0.8, i + 11, 0.43);
     s.position.set(p[0], 0, p[1]);
     root.add(s);
     return s;

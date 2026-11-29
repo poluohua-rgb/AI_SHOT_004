@@ -4,7 +4,7 @@ import { ISLAND } from './croc.js';
 import { resample } from '../core/util.js';
 import { boulder, cactus, mesa } from '../models/props.js';
 import { shoals, water } from '../core/ground.js';
-import { lights } from '../core/build.js';
+import { group, lights } from '../core/build.js';
 
 export const TOWER = ISLAND.tower;
 /** Where the crossbow tower stands in the later shots (a little further in from the fence). */
@@ -71,7 +71,8 @@ export function seaWorld(root, o = {}) {
   const rig = lights(root, { range: o.range ?? 30, dir: [-7, 13, 6] });
   const sea = water();
   root.add(sea);
-  root.add(
+  const props = group();
+  props.add(
     shoals([
       [-4.5, 5, 2.2, 0.4],
       [18, 6, 2.4, 1],
@@ -99,7 +100,8 @@ export function seaWorld(root, o = {}) {
   ];
   for (const [m, x, z] of deco) {
     m.position.set(x, -0.15, z);
-    root.add(m);
+    props.add(m);
   }
-  return { rig, sea };
+  root.add(props);
+  return { rig, sea, props };
 }

@@ -183,93 +183,152 @@ let sprites;
 let fx;
 let farBits;
 
+const ANNEX = [20.6, -10.8, 4.9];
+const TOWN_R = 14.4;
+const O_CAMP = [6.6, -23.6, 7.0];
+
+function farWallPts() {
+  const [ax, az, ar] = ANNEX;
+  const rad = Math.PI / 180;
+  const dir = Math.atan2(az, ax) / rad;
+  const pts = [];
+  const push = (list, cx, cz) => list.forEach((p) => pts.push([p[0], p[1], -Math.atan2(p[1] - cz, p[0] - cx) + Math.PI / 2]));
+  push(arc(0, 0, TOWN_R, dir + 7.5, dir + 352.5, 52), 0, 0);
+  push(arc(ax, az, ar, dir + 202, dir + 518, 15), ax, az);
+  // the walled lane between the two rings
+  const d = [Math.cos(dir * rad), Math.sin(dir * rad)];
+  const n = [-d[1], d[0]];
+  const len = Math.hypot(ax, az);
+  for (const side of [-1, 1]) {
+    for (let k = 0; k <= 2; k++) {
+      const s = lerp(TOWN_R + 0.5, len - ar - 0.5, k / 2);
+      pts.push([d[0] * s + n[0] * side * 1.85, d[1] * s + n[1] * side * 1.85, -Math.atan2(d[1], d[0])]);
+    }
+  }
+  return pts;
+}
+
 function buildFar() {
   far = new THREE.Group();
   // seen from this high the sea is hazy and pale
   const farSea = water({ color: 0x8fc7ad, deep: 0x84bda3, light: 0x9fd2ba, foam: 0.12 });
   farSea.position.y = 0.01;
   // dusk: the sea goes dark while the lit town keeps its colour
-  const dusk = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshBasicMaterial({ color: 0x0b1840, transparent: true, opacity: 0, depthWrite: false }));
+  const dusk = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshBasicMaterial({ color: 0x14232b, transparent: true, opacity: 0, depthWrite: false }));
   dusk.rotation.x = -Math.PI / 2;
   dusk.position.y = 0.02;
   far.add(farSea, dusk);
-  const disc = (cx, cz, r, y) => land(arc(cx, cz, r, 0, 360, 48), SAND, { ...SAND_O, y });
+  const EARTH = 0xcf8650;
+  const EARTH_O = { dark: 0xbf7645, light: 0xd9925a };
+  const disc = (cx, cz, r, y, c = SAND, o = SAND_O) => land(arc(cx, cz, r, 0, 360, 48), c, { ...o, y });
   const town = new THREE.Group();
-  town.add(disc(0, 0, 14, 0.03));
+  town.add(disc(0, 0, 14, 0.03, EARTH, EARTH_O));
+  const road = new THREE.MeshLambertMaterial({ color: 0xa9603f });
   for (const [r0, r1] of [
-    [3.6, 4.5],
-    [7.6, 8.6],
-    [11.2, 12.0],
+    [3.4, 4.3],
+    [7.7, 8.6],
+    [12.0, 12.7],
   ]) {
-    const path = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 48), new THREE.MeshLambertMaterial({ color: 0xb87645 }));
+    const path = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 48), road);
     path.rotation.x = -Math.PI / 2;
     path.position.y = 0.06;
     path.receiveShadow = true;
     town.add(path);
   }
-  const spur = disc(15.5, -7.5, 5.2, 0.035);
-  far.add(town, spur, disc(4.6, -24, 5.4, 0.03));
-  const oFence = new Fence(arc(4.6, -24, 5.6, 0, 360, 32), { closed: true, band: RED, seed: 5 });
+  for (let i = 0; i < 5; i++) {
+    const a = i * 1.257 + 0.5;
+    const spoke = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 8.6), road);
+    spoke.rotation.set(-Math.PI / 2, 0, -a + Math.PI / 2);
+    spoke.position.set(Math.cos(a) * 8.1, 0.058, Math.sin(a) * 8.1);
+    spoke.receiveShadow = true;
+    town.add(spoke);
+  }
+  const spur = new THREE.Group();
+  spur.add(disc(ANNEX[0], ANNEX[1], ANNEX[2] + 0.2, 0.035, EARTH, EARTH_O));
+  const lane = new THREE.Mesh(new THREE.PlaneGeometry(9, 3.4), new THREE.MeshLambertMaterial({ color: EARTH }));
+  lane.rotation.set(-Math.PI / 2, 0, -Math.atan2(ANNEX[1], ANNEX[0]));
+  lane.position.set(ANNEX[0] * 0.72, 0.034, ANNEX[1] * 0.72);
+  lane.receiveShadow = true;
+  spur.add(lane);
+  far.add(town, spur, disc(O_CAMP[0], O_CAMP[1], O_CAMP[2] - 0.2, 0.03));
+  const oFence = new Fence(arc(O_CAMP[0], O_CAMP[1], O_CAMP[2], 0, 360, 36), { closed: true, band: RED, seed: 5 });
   oFence.update(0);
   far.add(oFence.group);
 
   const hb = house({ roof: ROOF_BLUE });
   const spots = [];
-  for (let i = 0; i < 6; i++) spots.push([Math.cos(i * 1.047 + 0.3) * 6.0, Math.sin(i * 1.047 + 0.3) * 6.0]);
-  for (let i = 0; i < 11; i++) spots.push([Math.cos(i * 0.571 + 0.2) * 9.9, Math.sin(i * 0.571 + 0.2) * 9.9]);
-  for (let i = 0; i < 8; i++) spots.push([Math.cos(i * 0.785 + 0.5) * 12.9, Math.sin(i * 0.785 + 0.5) * 12.9]);
+  for (let i = 0; i < 6; i++) spots.push([Math.cos(i * 1.047 + 0.3) * 5.9, Math.sin(i * 1.047 + 0.3) * 5.9, 0.95]);
+  for (let i = 0; i < 11; i++) spots.push([Math.cos(i * 0.571 + 0.2) * 10.3, Math.sin(i * 0.571 + 0.2) * 10.3, 1.0]);
+  for (let i = 0; i < 9; i++) spots.push([Math.cos(i * 0.698 + 0.55) * 8.1, Math.sin(i * 0.698 + 0.55) * 8.1, 0.5]);
+  for (let i = 0; i < 12; i++) spots.push([Math.cos(i * 0.524 + 0.42) * 12.6, Math.sin(i * 0.524 + 0.42) * 12.6, 0.5]);
   const houses = instances(hb, spots.length);
-  spots.forEach((p, i) => houses.set(i, p[0], 0, p[1], hash(i, 4) * 6.28, 0.72 + hash(i, 9) * 0.3));
+  spots.forEach((p, i) => houses.set(i, p[0], 0, p[1], Math.floor(hash(i, 4) * 4) * 1.571 + (hash(i, 6) - 0.5) * 0.7, p[2] * (0.92 + hash(i, 9) * 0.18)));
   houses.commit();
   const hallFar = townHall();
   hallFar.scale.setScalar(1.5);
   town.add(houses, hallFar);
-  const spurHouses = instances(hb, 2);
-  spurHouses.set(0, 14.5, 0, -8.5, 0.4, 0.8);
-  spurHouses.set(1, 17.2, 0, -6.2, 2.0, 0.8);
+  // odds and ends between the houses: a quarry, a field, carts and trees
+  const bits = new THREE.Group();
+  bits.add(box(2.6, 1.5, 2.0, 0x62636f, { x: -6.6, y: 0.75, z: -10.4, ry: 0.4 }), box(1.5, 2.3, 1.4, 0x70727e, { x: -5.4, y: 1.15, z: -9.7, ry: 0.9 }));
+  bits.add(box(3.4, 0.12, 2.6, 0xd9b44a, { x: -9.6, y: 0.1, z: 3.6, ry: 0.25, outline: false }));
+  for (let i = 0; i < 6; i++) bits.add(box(3.2, 0.2, 0.16, 0x7fae45, { x: -9.6 + Math.sin(0.25) * (i - 2.5) * 0.42, y: 0.2, z: 3.6 + Math.cos(0.25) * (i - 2.5) * 0.42, ry: 0.25, outline: false }));
+  for (let i = 0; i < 16; i++) {
+    const a = hash(i, 21) * 6.283;
+    const r = 2.6 + hash(i, 22) * 10.4;
+    const c = [0xf2ead8, 0x8a5a3a, 0x3f9a55, 0xe8c15a][i % 4];
+    bits.add(box(0.7, i % 4 === 2 ? 1.5 : 0.7, 0.7, c, { x: Math.cos(a) * r, y: i % 4 === 2 ? 0.75 : 0.35, z: Math.sin(a) * r, ry: a, outline: false }));
+  }
+  town.add(bake(bits));
+  const spurHouses = instances(hb, 3);
+  spurHouses.set(0, ANNEX[0] - 1.6, 0, ANNEX[1] - 1.4, 0.4, 0.85);
+  spurHouses.set(1, ANNEX[0] + 1.9, 0, ANNEX[1] + 0.2, 2.0, 0.8);
+  spurHouses.set(2, ANNEX[0] - 0.4, 0, ANNEX[1] + 2.4, 1.2, 0.55);
   spurHouses.commit();
   far.add(spurHouses);
   const hr = house({ roof: ROOF_RED });
-  const rh = instances(hr, 4);
-  rh.set(0, 2.6, 0, -25.4, 0.4, 0.85);
-  rh.set(1, 6.6, 0, -24.8, -0.6, 0.85);
-  rh.set(2, 4.8, 0, -21.6, 2.2, 0.8);
-  rh.set(3, 4.4, 0, -26.6, 1.2, 0.7);
+  const rh = instances(hr, 3);
+  rh.set(0, O_CAMP[0] - 3.0, 0, O_CAMP[1] + 1.6, 0.5, 0.95);
+  rh.set(1, O_CAMP[0] + 3.2, 0, O_CAMP[1] + 0.6, -0.5, 0.95);
+  rh.set(2, O_CAMP[0] - 0.2, 0, O_CAMP[1] - 2.6, 0, 1.05);
   rh.commit();
   far.add(rh);
 
   // sandstone mesas, washed out by the haze
   for (const [x, z, sx, sz, seed] of [
-    [-20, -30, 13, 9, 1],
-    [-6, -34, 7, 5, 2],
-    [21, -31, 8, 6, 3],
-    [27, -17, 5, 4, 4],
-    [-26, -9, 7, 6, 5],
+    [-14, -31, 15, 10, 1],
+    [14, -35, 9, 7, 3],
+    [3, -45, 7, 5, 2],
+    [29, -20, 5, 4, 4],
+    [-27, -9, 6, 5, 5],
     [27, 12, 4, 4, 6],
     [-23, 20, 6, 5, 7],
-    [20, 5, 2.2, 2, 8],
+    [19, 6.5, 2.4, 2.1, 8],
     [-3, 23, 2.4, 2.2, 9],
-    [8, -38, 5, 4, 10],
+    [-7, -16.5, 3, 2.3, 10],
   ]) {
     const m = bake(
       group(
-        box(sx * 1.2, 1.0, sz * 1.2, 0xb98470, { y: 0.5, ry: hash(seed, 1) * 0.5 }),
-        box(sx, 2.6, sz, 0xc99683, { y: 1.3, ry: hash(seed, 2) * 0.4 }),
-        box(sx * 0.62, 1.6, sz * 0.6, 0xd6a691, { y: 3.3, x: (hash(seed, 3) - 0.5) * sx * 0.3, z: (hash(seed, 5) - 0.5) * sz * 0.2, ry: hash(seed, 4) }),
+        box(sx * 1.2, 1.0, sz * 1.2, 0xbf7f66, { y: 0.5, ry: hash(seed, 1) * 0.5 }),
+        box(sx, 2.6, sz, 0xcd8e72, { y: 1.3, ry: hash(seed, 2) * 0.4 }),
+        box(sx * 0.62, 1.6, sz * 0.6, 0xd89c80, { y: 3.3, x: (hash(seed, 3) - 0.5) * sx * 0.3, z: (hash(seed, 5) - 0.5) * sz * 0.2, ry: hash(seed, 4) }),
       ),
     );
     m.position.set(x, -0.2, z);
     far.add(m);
   }
 
-  // stone ring that goes up round the finished kingdom
-  const seg0 = bake(group(box(2.0, 2.4, 1.5, 0xd3d8e1, { y: 1.2 }), box(0.6, 0.6, 1.7, 0xeef1f5, { x: -0.6, y: 2.7 }), box(0.6, 0.6, 1.7, 0xeef1f5, { x: 0.6, y: 2.7 })));
-  const ringPts = [...arc(0, 0, 14.4, 0, 360, 50).slice(0, -1), ...arc(15.5, -7.5, 5.4, -150, 110, 16)];
-  const wall = instances(seg0, ringPts.length);
-  const glows = Array.from({ length: 14 }, () => fxSprite('glow', 0xff8a2a));
+  // stone ring that goes up round the finished kingdom, a turret every few spans
+  const span = bake(group(box(1.9, 1.5, 0.7, 0xc3c7d2, { y: 0.75 }), box(0.5, 0.4, 0.8, 0xdde0e8, { x: -0.6, y: 1.7, outline: false }), box(0.5, 0.4, 0.8, 0xdde0e8, { x: 0.6, y: 1.7, outline: false })));
+  const turret = bake(group(box(1.5, 2.3, 1.5, 0xcdd1db, { y: 1.15 }), box(1.8, 0.4, 1.8, 0xe4e7ee, { y: 2.5 })));
+  const ringPts = farWallPts();
+  const wall = instances(span, ringPts.length);
+  const turretAt = ringPts.map((_, i) => i).filter((i) => i % 4 === 0);
+  const turrets = instances(turret, turretAt.length);
+  const lit = spots.filter((p) => p[2] > 0.9).concat([[0, 0, 2]]);
+  const glows = Array.from({ length: lit.length + 6 }, () => fxSprite('glow', 0xff8a2a));
   glows.forEach((gl) => far.add(gl));
-  far.add(wall);
-  farBits = { town, spur, spurHouses, wall, ringPts, glows, spots, farSea, dusk };
+  far.add(wall, turrets);
+  farBits = { town, spur, spurHouses, wall, turrets, turretAt, ringPts, glows, lit, farSea, dusk };
   return far;
 }
 
@@ -329,7 +388,7 @@ function build() {
   near.add(twr);
 
   grove = SPOT.grove.map((p, i) => {
-    const s = stake(6.2 + (i % 3) * 0.8, i + 11, 0.52);
+    const s = stake(6.2 + (i % 3) * 0.8, i + 11, 0.43);
     s.position.set(p[0], 0, p[1]);
     near.add(s);
     return s;
@@ -455,23 +514,23 @@ function updateFar(t) {
   F.town.scale.set(g, 1, g);
   const spurIn = pop(t, 45.0, 0.2);
   F.spur.visible = F.spurHouses.visible = spurIn > 0;
-  F.spur.scale.set(spurIn, 1, spurIn);
-  F.spur.position.set(15.5 * (1 - spurIn), 0, -7.5 * (1 - spurIn));
-  F.ringPts.forEach((p, i) => {
-    const n = F.ringPts.length;
-    const k = pop(t, 44.98 + (i / n) * 0.14, 0.18);
-    const ry = i < 50 ? -Math.atan2(p[1], p[0]) + Math.PI / 2 : -Math.atan2(p[1] + 7.5, p[0] - 15.5) + Math.PI / 2;
-    F.wall.set(i, p[0], 0, p[1], ry, k);
-  });
+  const n = F.ringPts.length;
+  F.ringPts.forEach((p, i) => F.wall.set(i, p[0], 0, p[1], p[2], pop(t, 44.98 + (i / n) * 0.14, 0.18)));
   F.wall.commit();
+  F.turretAt.forEach((i, k) => {
+    const p = F.ringPts[i];
+    F.turrets.set(k, p[0], 0, p[1], p[2], pop(t, 45.0 + (i / n) * 0.14, 0.18));
+  });
+  F.turrets.commit();
   const night = seg(t, 45.4, 46.3);
-  F.dusk.material.opacity = night * 0.66;
+  F.dusk.material.opacity = night * 0.5;
+  const nl = F.lit.length;
   F.glows.forEach((gl, i) => {
-    const p = i < 11 ? F.spots[(i * 2) % F.spots.length] : [3.2 + (i - 11) * 1.4, -24.6 + (i - 12) * 0.9];
+    const p = i < nl ? F.lit[i] : i < nl + 3 ? [O_CAMP[0] + [-3, 3.2, -0.2][i - nl], O_CAMP[1] + [1.6, 0.6, -2.6][i - nl]] : [ANNEX[0] + [-1.6, 1.9, -0.4][i - nl - 3], ANNEX[1] + [-1.4, 0.2, 2.4][i - nl - 3]];
     gl.visible = night > 0.1;
-    gl.position.set(p[0], 1.6, p[1] + 1.2);
-    gl.scale.setScalar(5.5 * night * (0.9 + Math.sin(t * 7 + i) * 0.1));
-    gl.material.opacity = 0.5 * night;
+    gl.position.set(p[0], 1.2, p[1] + 1.5);
+    gl.scale.setScalar(4.6 * night * (0.9 + Math.sin(t * 7 + i) * 0.1));
+    gl.material.opacity = 0.95 * night;
   });
 }
 
@@ -488,11 +547,16 @@ function update(t, env) {
   env.alarm(t < 35.6 ? (0.42 + Math.sin(t * 7) * 0.16) * (1 - seg(t, 35.0, 35.6)) * seg(t, T0 - 0.01, T0 + 0.15) : 0);
 
   const isFar = t >= T_FAR;
+  const night = isFar ? seg(t, 45.4, 46.3) : 0;
+  w.rig.sun.intensity = lerp(1.75, 0.5, night);
+  w.rig.hemi.intensity = lerp(1.35, 0.62, night);
+  w.rig.hemi.color.setHex(night > 0 ? 0xb9a2d8 : 0xffffff);
   near.visible = !isFar;
+  w.props.visible = !isFar;
   far.visible = isFar;
   if (isFar) {
     updateFar(t);
-    env.dim(seg(t, 45.4, 46.3) * 0.42, '#0a1238');
+    env.dim(night * 0.16, '#141026');
     return;
   }
 
