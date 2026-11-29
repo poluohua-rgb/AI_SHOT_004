@@ -1,15 +1,17 @@
 # AI_SHOT_004 – 奔奔王国 replica
 
 A web replica (three.js, plain ES modules, no build step) of the 131-second "奔奔王国" game clip in the
-reference video `AI_SHOT_004`. The whole clip is rebuilt as real-time 3D on a 440 × 960 stage with the same cut
-points, camera moves, HUD values, captions and events, and it loops like the original. A free-play mode with the
-same mechanics (ride out, lay a fence, close the loop to claim land, rescue villagers, chop wood, build a tower,
-kill the crocodile) is included.
+reference video `AI_SHOT_004`. The whole clip is rebuilt as real-time 3D on a 440 × 866 stage – exactly the game
+picture of the reference recording – with the same cut points, camera moves, HUD values and events, and it loops
+like the original. A free-play mode with the same mechanics (ride out, lay a fence, close the loop to claim land,
+rescue villagers, chop wood, build a tower, kill the crocodile) is included.
 
-Two things are intentionally different from the reference video:
+Three things are intentionally different from the reference video:
 
-1. The "奔奔王国 / 试玩" ad card at the bottom left, which overlapped the caption, is removed. The caption stands alone.
-2. The countdown timer that overlapped the picture above the feed bar, and the phone clock/status bar at the top, are removed.
+1. The "奔奔王国 / 试玩" ad card at the bottom left is removed.
+2. The countdown timer that overlapped the picture, and the phone clock/status bar at the top, are removed.
+3. The feed caption and the black bar under the game (avatar, follow button, like/share/comment icons) are
+   removed. The stage ends where the game picture ends, so nothing is stretched or letterboxed to fill that strip.
 
 ## Run
 
