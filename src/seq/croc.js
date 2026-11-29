@@ -103,7 +103,9 @@ const crocKeys = [
   [9.6, [-4.6, -6.2, 335]],
   [10.35, [-1.4, -5.3, 380], 'out'],
   [11.2, [-1.2, -5.2, 374], 'inout'],
-  [12.7, [-1.2, -5.5, 366], 'inout'],
+  [11.95, [-1.2, -5.4, 370]],
+  [12.4, [-1.6, -7.4, 362], 'out'],
+  [12.8, [-1.6, -7.5, 362]],
 ];
 
 const camKeys = [
@@ -122,7 +124,7 @@ const camKeys = [
   [10.6, [1.2, -1.64, 40, 41], 'inout'],
   [12.5, [0.9, -2.76, 37, 41], 'inout'],
   [13.5, [1.4, -2.76, 37, 41], 'inout'],
-  [14.8, [2.25, -1.47, 37, 41], 'inout'],
+  [14.8, [1.3, -1.47, 37, 41], 'inout'],
 ];
 
 const coinHud = counter([
@@ -159,7 +161,7 @@ const manPath = walker(manKeys);
 const T_CLOSE = 7.9;
 const T_LAND = 8.42;
 const T_TOWER = 9.85;
-const T_DIE = 12.68;
+const T_DIE = 12.76;
 const T_COLLECT = 13.5;
 
 function build() {
@@ -262,7 +264,7 @@ function build() {
     bolts: SHOTS.map(() => bolt(0xffffff)),
     hits: SHOTS.map(() => spark(0xffffff)),
     coins: burst(46, { seed: 4 }),
-    boom: dust(12, 0xffc46b),
+    boom: dust(12, 0xff8a2a),
     bite: [spark(0xff5a4a, 'glow'), spark(0xff5a4a, 'glow')],
   };
   for (const v of Object.values(fx)) for (const o of Array.isArray(v) ? v : [v]) root.add(o);
@@ -325,6 +327,10 @@ function update(t, env) {
   croc.position.set(k[0], 0, k[1]);
   croc.scale.setScalar(t < 0.67 ? 1.2 : t < 8.3 ? 1.0 : 1.25);
   croc.rotation.y = k[2] * (Math.PI / 180);
+  // shot dead: it rolls onto its back before it bursts into coins
+  const roll = smooth(seg(t, 12.46, 12.6));
+  croc.rotation.z = roll * Math.PI * 0.94;
+  croc.position.y = roll * 0.75 + bump(t, 12.46, 12.62) * 0.35;
   const biting1 = t > 6.5 && t < T_CLOSE;
   const biting2 = t > 10.4 && t < 11.95;
   const roar = bump(t, 9.75, 10.45);
@@ -337,7 +343,7 @@ function update(t, env) {
   flash = Math.max(flash, bump(t, T_CLOSE, T_CLOSE + 0.3) * 0.5);
   const lunge = biting1 || biting2 ? Math.abs(Math.sin(t * 10)) * 0.25 : 0;
   croc.translateZ(biting1 ? -lunge : lunge);
-  croc.pose({ t, jaw, swim: biting1 || biting2 ? 1 : 0.6, flash: flash * (t > 12.4 ? 0.25 : 0.75), sink: t < 0.67 ? -0.3 : 0.2 + seg(t, 12.42, T_DIE) * 0.5, pitch: -roar * 0.25 - rear * 0.42 - (t < 0.67 ? 0.22 : 0), curl: t > 0.67 && t < 8.3 ? 0.25 - seg(t, 5.7, 6.4) * (1.9 + Math.sin(t * 9) * 0.7) : 0 });
+  croc.pose({ t, jaw, swim: biting1 || biting2 ? 1 : 0.6, flash: t > 12.4 ? 0 : flash * 0.75, sink: t < 0.67 ? -0.3 : 0.2, pitch: -roar * 0.25 - rear * 0.42 - (t < 0.67 ? 0.22 : 0), curl: t > 0.67 && t < 8.3 ? 0.25 - seg(t, 5.7, 6.4) * (1.9 + Math.sin(t * 9) * 0.7) : 0 });
   const hpOn = t > 10.7 && t < 12.42;
   crocHp.visible = hpOn;
   if (hpOn) {
@@ -388,7 +394,7 @@ function update(t, env) {
   B.happy.show(t, 8.45, 9.22);
   B.rich.position.set(h.x, 2.9, h.z);
   B.rich.show(t, 12.0, 13.75, 0.62);
-  B.bang3.position.set(h.x, 3.0, h.z);
+  B.bang3.position.set(h.x - 0.5, 4.3, h.z);
   B.bang3.show(t, 14.3, 14.85);
 
   // FX
@@ -416,7 +422,7 @@ function update(t, env) {
   F.bite[0].visible = F.bite[0].visible && biting2;
   F.bite[1].visible = false;
   // death burst → coins
-  F.boom.play(t, 12.56, k[0], k[1] + 0.6, { spread: 1.0, size: 1.3, dur: 0.3, y: 1.2 });
+  F.boom.play(t, 12.66, k[0], k[1] + 0.2, { spread: 1.7, size: 2.3, dur: 0.34, y: 2.3 });
   v3.set(h.x, 1.2, h.z);
   F.coins.play(t, { t0: T_DIE, x: k[0], z: k[1] + 0.4, y: 1.2, spread: 3.3, up: 10, ground: 0.06, scale: 1.9, stagger: 0.14, collect: T_COLLECT, collectSpan: 0.4, to: [h.x, 1.1, h.z] });
 }

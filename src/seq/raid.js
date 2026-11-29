@@ -17,8 +17,8 @@ const T0 = 32.17;
 const T_BREAK = 33.0;
 const T_PAID = 37.3;
 const T_BARRACKS = 37.85;
-const T_FIGHT = 39.62;
-const T_WRECK = 39.9;
+const T_FIGHT = 39.7;
+const T_WRECK = 39.77;
 const T_FLIP_A = 41.85;
 const T_FLIP_C = 41.97;
 const T_SHELL = 43.5;
@@ -27,7 +27,7 @@ const T_FAR = 44.73;
 
 // causeway from the red camp (E1) to our grove fence (E0)
 const E0 = sc([16.4, -3.4]);
-const E1 = sc([25.5, -9.8]);
+const E1 = sc([23.0, -8.0]);
 const CL = Math.hypot(E1[0] - E0[0], E1[1] - E0[1]);
 const D = [(E1[0] - E0[0]) / CL, (E1[1] - E0[1]) / CL];
 const N = [-D[1], D[0]];
@@ -45,17 +45,19 @@ const G = SPOT.gold;
 
 const heroPath = walker([
   ...scKeys([
-    [35.0, 6.8, 9.2],
-    [35.75, 6.8, 9.2, 60],
-    [36.1, 9.7, 7.8],
-    [36.9, 9.7, 7.8, 80],
+    [T0, 5.8, 10.3],
+    [32.6, 5.8, 10.3, 90],
+    [34.9, 7.6, 10.3, 90],
+    [35.72, 7.6, 10.3, 60],
+    [36.02, 10.3, 7.6],
+    [36.9, 10.3, 7.6, 80],
     [37.25, 9.0, 4.7],
     [37.8, 9.0, 4.7, 180],
-    [38.0, 9.8, 6.4],
-    [38.3, 9.8, 6.4, 0],
-    [39.25, 14.8, -0.7],
-    [46.5, 14.8, -0.7, 60],
+    [38.0, 11.2, 6.2],
+    [38.3, 11.2, 6.2, 0],
   ]),
+  [38.62, BARR[0] + 7.5, BARR[1] + 3.85],
+  [46.5, BARR[0] + 7.5, BARR[1] + 3.85, 60],
 ]);
 
 // villagers at the grove
@@ -94,17 +96,18 @@ const bluePaths = Array.from({ length: N_BLUE }, (_, i) => {
   const col = i % 4;
   const row = Math.floor(i / 4);
   const door = [BARR[0] + 1.6, BARR[1] + 2.0];
-  const form = [BARR[0] + 1.2 + col * 0.95, BARR[1] + 3.2 + row * 1.0 - col * 0.3];
+  const form = [BARR[0] + 2.9 + col * 0.92, BARR[1] + 1.2 + row * 1.0 - col * 0.3];
   const mouth = onWay(2.4 - row * 0.9, (col - 1.5) * 0.7);
   const gate = onWay(CL - 0.5 - row, (col - 1.5) * 0.6);
   const tgt1 = i < 4 ? [HOUSE_A[0] - 0.6 + col * 0.75, HOUSE_A[1] + 2.5 + (col % 2) * 0.5] : [HOUSE_C[0] - 3.4 + col * 0.7, HOUSE_C[1] + 0.2 + (col % 2) * 0.5];
   const tgt2 = [HOUSE_B[0] - 1.6 + col * 0.8, HOUSE_B[1] + 2.6 + row * 0.8];
-  const t0 = T_BARRACKS + 0.25 + i * 0.05;
+  const t0 = T_BARRACKS + 0.12 + i * 0.03;
   return walker([
     [t0, door[0], door[1]],
-    [t0 + 0.35, form[0], form[1]],
-    [38.7, form[0] + 1.6, form[1] - 1.2],
-    [T_FIGHT + row * 0.1, mouth[0], mouth[1]],
+    [t0 + 0.25, form[0], form[1]],
+    [38.62, form[0] + 0.5, form[1] - 0.2],
+    [39.4, form[0] + 2.4, form[1] - 2.2],
+    [T_FIGHT + row * 0.04, mouth[0], mouth[1]],
     [T_WRECK, mouth[0], mouth[1], 60],
     [40.25 + row * 0.15, gate[0], gate[1]],
     [40.85 + col * 0.06, tgt1[0], tgt1[1]],
@@ -116,22 +119,25 @@ const bluePaths = Array.from({ length: N_BLUE }, (_, i) => {
 
 const camTrack = track([
   ...scCam([
-    [T0, [19.4, -4.9, 42, 41]],
-    [33.2, [17.5, -3.2, 42, 41], 'inout'],
-    [33.45, [17.3, -3.3, 42, 41]],
-    [34.0, [10.5, -4.1, 42, 41], 'inout'],
-    [34.99, [10.2, -3.8, 42, 41]],
-    [35.0, [6.7, 10.4, 42, 41]],
-    [35.7, [6.9, 10.2, 42, 41]],
-    [36.25, [10.0, 6.7, 42, 41], 'inout'],
-    [36.8, [10.0, 6.5, 42, 41]],
-    [37.15, [8.3, 4.7, 42, 41], 'inout'],
-    [38.35, [8.3, 4.5, 42, 41]],
-    [38.85, [15.1, -4.0, 45, 41], 'inout'],
-    [39.25, [15.7, -4.8, 52, 41]],
+    [T0, [9.2, 9.4, 42, 41]],
+    [32.3, [13.6, 3.4, 42, 41]],
+    [32.47, [19.4, -4.9, 42, 41], 'out'],
+    [33.0, [17.8, -3.4, 42, 41], 'inout'],
+    [33.3, [14.6, -3.5, 42, 41]],
+    [33.8, [10.5, -4.1, 42, 41], 'out'],
+    [34.96, [10.2, -3.8, 42, 41]],
+    [35.1, [7.45, 10.25, 42, 41]],
+    [35.7, [7.45, 10.25, 42, 41]],
+    [36.02, [9.7, 7.3, 42, 41], 'inout'],
+    [36.8, [9.8, 7.1, 42, 41]],
+    [37.15, [8.3, 4.1, 42, 41], 'inout'],
+    [38.3, [8.3, 4.0, 42, 41]],
+    [38.62, [12.5, -2.85, 47, 41], 'inout'],
+    [39.0, [12.8, -2.85, 47, 41]],
+    [39.4, [15.0, -5.6, 47, 41]],
   ]),
-  [40.3, [CAMP[0] - 3.8, CAMP[1] + 0.6, 50, 41], 'inout'],
-  [41.0, [CAMP[0] + 0.6, CAMP[1] + 0.2, 50, 41], 'inout'],
+  [40.35, [CAMP[0] - 3.8, CAMP[1] + 0.6, 50, 41], 'inout'],
+  [40.75, [CAMP[0] + 0.6, CAMP[1] + 0.2, 50, 41], 'inout'],
   [43.0, [CAMP[0] + 0.8, CAMP[1] + 0.1, 49, 41]],
   ...scCam([
     [43.35, [3.0, 5.6, 51, 41], 'inout'],
@@ -389,7 +395,7 @@ function build() {
   near.add(twr);
 
   grove = SPOT.grove.map((p, i) => {
-    const s = stake(6.2 + (i % 3) * 0.8, i + 11, 0.43);
+    const s = stake(5.3 + (i % 3) * 0.6, i + 11, 0.37);
     s.position.set(p[0], 0, p[1]);
     near.add(s);
     return s;
@@ -452,7 +458,7 @@ function build() {
   });
   blues = bluePaths.map(() => {
     const b = blueSoldier();
-    b.scale.setScalar(1.15);
+    b.scale.setScalar(1.3);
     near.add(b);
     return b;
   });
@@ -482,6 +488,7 @@ function build() {
     scared2: bubble('😱', 2.2),
     ghost: label('👻', { size: 1.3, stroke: 'rgba(0,0,0,0)' }),
     angry: bubble('😡', 2.4),
+    wow: bubble('😮', 2.5),
   };
   near.add(...Object.values(sprites));
 
@@ -565,7 +572,7 @@ function update(t, env) {
 
   // king
   const h = heroPath(t);
-  hero.visible = t >= 35.0;
+  hero.visible = t < 32.6 || t >= 34.95;
   hero.position.set(h.x, 0, h.z);
   hero.rotation.y = h.angle;
   hero.pose({ walk: h.dist, moving: h.moving, t });
@@ -583,6 +590,8 @@ function update(t, env) {
   if (dead1) v1.use(false, { t, lie: 1 });
   else v1.use(!panic, panic ? { t, cheer: 1 } : { t, swing: t / 0.54 });
   v2.use(!panic, panic ? { t, cheer: 1 } : { t, swing: t / 0.54 + 0.5 });
+  sprites.wow.position.set(h.x, 2.7, h.z);
+  sprites.wow.show(t, 31.6, 32.34);
   sprites.scared1.position.set(V1[0], 2.5, V1[1]);
   sprites.scared1.show(t, 33.65, 34.5);
   sprites.scared2.position.set(v2.position.x, 2.5, V2[1]);

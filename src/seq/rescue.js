@@ -16,8 +16,8 @@ const T1_START = 18.9;
 const T1_CLOSE = 21.22;
 const T1_LAND = 21.3;
 const T2_START = 28.35;
-const T2_CLOSE = 30.6;
-const T2_LAND = 30.72;
+const T2_CLOSE = 30.4;
+const T2_LAND = 30.55;
 const T_YARD = 24.95;
 
 const B1 = L1C[0];
@@ -26,10 +26,12 @@ const J2 = L1C[L1C.length - 1];
 const J3 = L2C[L2C.length - 1];
 const LC1 = sc([11.5, -1.5]);
 
-// The second ride (27.27 – 30.77) is a different take in the reference: the outcrop sits a little nearer the
-// grove, still half under water, and the loop hugs it. The cut at 30.77 returns to the shared layout.
-const T_CUT2 = 30.77;
-const RIDE_D = [-0.9, -0.7];
+// For the second ride the outcrop sits a little nearer the grove, still half under water, and the loop hugs
+// it; once the land has filled in (T_CUT2) everything eases back onto the shared layout while the camera glides.
+const T_SNAP = 25.59;
+const T_CUT2 = 30.56;
+const T_SETTLE = 30.98;
+const RIDE_D = [0, 0];
 const J3R = ISLE.reduce((b, p) => (Math.hypot(p[0] - 5.6, p[1] - 13.2) < Math.hypot(b[0] - 5.6, b[1] - 13.2) ? p : b));
 const L2R = [B2, [12.9, 7.0], [13.3, 9.3], [13.8, 11.7], [13.5, 14.0], [12.1, 16.0], [9.7, 16.7], [7.3, 15.6], J3R];
 const L2RPOLY = [...resample(L2R, 0.5), sc([8.0, 10.5]), sc([10.4, 4.6])];
@@ -40,7 +42,7 @@ function ride2Keys() {
   const cum = [0];
   for (let i = 1; i < p.length; i++) cum.push(cum[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
   const total = cum[cum.length - 1];
-  const map = [[0, T2_START], [0.24, 28.8], [0.5, 29.3], [0.75, 29.8], [0.92, 30.3], [1, T2_CLOSE]];
+  const map = [[0, T2_START], [0.24, 28.8], [0.5, 29.3], [0.75, 29.8], [0.92, 30.15], [1, T2_CLOSE]];
   return p.map((q, i) => {
     const u = cum[i] / total;
     let j = 1;
@@ -68,14 +70,14 @@ const heroPath = walker([
     [23.4, 10.6, -2.3],
     [24.5, 10.6, -2.3, 20],
     [25.3, 8.7, -3.9],
-    [27.26, 8.7, -3.9, 20],
+    [26.9, 8.7, -3.9, 20],
   ]),
-  [27.27, B2[0] - 0.5, B2[1] - 0.9],
+  [27.72, B2[0] - 0.5, B2[1] - 0.9],
   [T2_START, B2[0] - 0.5, B2[1] - 0.9, 0],
   ...ride2Keys(),
-  [30.76, J3R[0] + 0.5, J3R[1] + 0.3],
+  [T_CUT2, J3R[0] + 0.5, J3R[1] + 0.3],
   ...scKeys([
-    [30.77, 5.8, 10.3],
+    [30.95, 5.8, 10.3],
     [32.2, 5.8, 10.3, 90],
   ]),
 ]);
@@ -101,14 +103,14 @@ const v2Path = walker(scKeys([
 const G = SPOT.gold;
 const g1Path = walker([
   [0, G[0] + 0.1, G[1] - 0.5],
-  [30.75, G[0] + 0.1, G[1] - 0.5, 0],
-  [30.77, SPOT.pad2[0], SPOT.pad2[1]],
+  [T_CUT2, G[0] + 0.1, G[1] - 0.5, 0],
+  [T_CUT2 + 0.4, SPOT.pad2[0], SPOT.pad2[1]],
   [40, SPOT.pad2[0], SPOT.pad2[1], 160],
 ]);
 const g2Path = walker([
   [0, G[0] - 2.5, G[1] + 0.5],
-  [30.75, G[0] - 2.5, G[1] + 0.5, -30],
-  [30.77, ...sc([7.3, 11.7])],
+  [T_CUT2, G[0] - 2.5, G[1] + 0.5, -30],
+  [T_CUT2 + 0.4, ...sc([7.3, 11.7])],
   [40, ...sc([7.3, 11.7]), 90],
 ]);
 
@@ -127,13 +129,15 @@ const camTrack = track(scCam([
   [21.5, [11.4, -0.75, 42, 41], 'inout'],
   [21.9, [11.4, -0.75, 42, 41]],
   [22.6, [11.4, -3.0, 42, 41], 'inout'],
-  [25.46, [11.6, -3.1, 42, 41]],
-  [25.47, [8.4, -5.6, 40, 41]],
-  [27.26, [8.5, -5.5, 40, 41]],
-  [27.27, [0, 0, 38, 41]],
-  [30.76, [0, 0, 38, 41]],
-  [30.77, [8.5, 9.4, 42, 41]],
-  [32.17, [8.6, 9.6, 42, 41]],
+  [T_SNAP - 0.01, [11.6, -3.1, 42, 41]],
+  [T_SNAP, [8.4, -5.6, 40, 41]],
+  [26.9, [8.5, -5.5, 40, 41]],
+  [27.45, [8.5, -5.5, 38, 41], 'inout'],
+  [T_CUT2 - 0.02, [8.5, -5.5, 38, 41]],
+  [T_CUT2 - 0.01, [8.5, 9.4, 38, 41]],
+  [T_SETTLE, [8.5, 9.4, 42, 41], 'inout'],
+  [32.1, [8.6, 9.6, 42, 41]],
+  [32.17, [9.2, 9.4, 42, 41], 'in'],
 ]));
 
 const woodHud = counter([
@@ -244,7 +248,7 @@ function build() {
   root.add(stk);
 
   grove = SPOT.grove.map((p, i) => {
-    const s = stake(6.2 + (i % 3) * 0.8, i + 11, 0.43);
+    const s = stake(5.3 + (i % 3) * 0.6, i + 11, 0.37);
     s.position.set(p[0], 0, p[1]);
     root.add(s);
     return s;
@@ -314,13 +318,13 @@ function build() {
 function camAt(t, h) {
   const c = camTrack(t);
   const ride1 = t >= 18.5 && t < 21.9;
-  const riding = ride1 || (t >= 27.27 && t < 30.77);
-  if (!riding) return c;
-  // the camera rides with the king, then lets go of him once the first yard has filled in
-  const k = ride1 ? seg(t, 18.5, 19.2) * (1 - smooth(seg(t, 21.4, 21.9))) : 1;
+  const ride2 = t >= 26.9 && t < T_SETTLE;
+  if (!ride1 && !ride2) return c;
+  // the camera rides with the king, and lets go of him once the new land has filled in
+  const k = ride1 ? seg(t, 18.5, 19.2) * (1 - smooth(seg(t, 21.4, 21.9))) : smooth(seg(t, 26.9, 27.45)) * (1 - smooth(seg(t, T_CUT2, T_SETTLE)));
   const oz = ride1 ? -0.6 : -0.8 - 0.9 * seg(t, 28.4, 28.9);
   const ox = ride1 ? 0 : -0.8 * seg(t, 28.4, 29.3);
-  return [lerp(ride1 ? c[0] : h.x, h.x + ox, k), lerp(ride1 ? c[1] : h.z, h.z + oz, k), c[2], c[3]];
+  return [lerp(c[0], h.x + ox, k), lerp(c[1], h.z + oz, k), c[2], c[3]];
 }
 
 function update(t, env) {
@@ -334,7 +338,8 @@ function update(t, env) {
 
   // land + fences
   land1.reveal(seg(t, T1_LAND, T1_LAND + 0.15));
-  const take2 = t >= 27.27 && t < T_CUT2;
+  const take2 = t >= T_SNAP && t < T_CUT2;
+  const shift = t < T_SNAP ? 0 : 1 - smooth(seg(t, T_CUT2, T_SETTLE));
   land2.reveal(t >= T_CUT2 ? 1 : 0);
   land2r.visible = t < T_CUT2;
   land2r.reveal(seg(t, T2_LAND, T2_LAND + 0.15));
@@ -457,15 +462,13 @@ function update(t, env) {
 
   // gold outcrop + the two stuck on it
   const landed2 = t >= T2_LAND;
-  gold.position.set(G[0] + (take2 ? RIDE_D[0] : 0), landed2 ? 0 : take2 ? -0.95 : -0.12, G[1] + (take2 ? RIDE_D[1] : 0));
+  gold.position.set(G[0] + RIDE_D[0] * shift, landed2 ? 0 : take2 ? -0.95 : -0.12, G[1] + RIDE_D[1] * shift);
   const q1 = g1Path(t);
   const q2 = g2Path(t);
-  if (take2) {
-    q1.x += RIDE_D[0];
-    q1.z += RIDE_D[1];
-    q2.x += RIDE_D[0] + 0.5;
-    q2.z += RIDE_D[1];
-  }
+  q1.x += RIDE_D[0] * shift;
+  q1.z += RIDE_D[1] * shift;
+  q2.x += (RIDE_D[0] + 0.5) * shift;
+  q2.z += RIDE_D[1] * shift;
   if (!landed2) {
     g1.position.set(q1.x, take2 ? 0.7 : 1.5, q1.z);
     g1.rotation.y = Math.sin(t * 3) * 0.3;
@@ -485,7 +488,7 @@ function update(t, env) {
   sprites.sos3.show(t, 27.3, T2_LAND, 1 + Math.sin(t * 9) * 0.05);
 
   padSwords.visible = padEmpty.visible = landed2;
-  const p2s = pop(t, T2_LAND + 0.05, 0.25);
+  const p2s = pop(t, T2_LAND + 0.15, 0.25);
   padSwords.scale.set(p2s, 1, p2s);
   padEmpty.scale.set(p2s, 1, p2s);
 

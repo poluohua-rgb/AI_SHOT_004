@@ -124,14 +124,23 @@ const coinHud = counter([
   [71.0, 96],
   [71.5, 100],
   [72.0, 105],
-  [72.5, 111],
-  [72.75, 114],
+  [72.6, 111],
+  [72.7, 112],
+  [72.8, 114],
+  [72.9, 115],
   [73.0, 115],
+  [73.1, 117],
   [73.3, 118],
+  [73.4, 120],
+  [73.5, 119],
   [73.6, 111],
-  [73.7, 102],
+  [73.7, 100],
+  [73.8, 94],
   [73.9, 86],
+  [74.0, 75],
+  [74.1, 70],
   [74.2, 71],
+  [74.4, 72],
   [74.5, 72],
   [74.8, 74],
   [75.1, 76],
@@ -417,16 +426,24 @@ function updSite(t, s, h) {
   s.pad.state(t > lerp(s.pay0, s.pay1, 0.5) ? 'blue' : 'idle');
   s.stream.play(t, { t0: s.pay0, t1: s.pay1, from: [h.x, 1.6, h.z], to: [s.at[0], 0.15, s.at[1]], arc: 1.8, dur: 0.34 });
   const c = s.bAt || s.at;
-  s.dust.play(t, s.dustAt ?? s.up - 0.05, c[0], c[1], { spread: s.r, size: s.r * 0.85, dur: 0.8, y: 0.5 });
+  // plain buildings appear at once inside a white flash and shed a few chips; gold ones rise in a light pillar
+  const plain = !s.gold && !s.flat;
+  if (plain) s.pad.visible = s.pad.visible && t < s.up;
+  s.dust.play(t, s.dustAt ?? (plain ? s.up + 0.3 : s.up - 0.05), c[0], c[1], plain ? { spread: s.r * 1.2, size: s.r * 0.4, dur: 0.5, y: 0.7 } : { spread: s.r, size: s.r * 0.85, dur: 0.8, y: 0.5 });
   s.flash.play(t, s.gold ? s.up - 0.08 : 1e9, c[0], c[1], { w: 3.6, h: 7.5, dur: 0.75 });
-  const k = pop(t, s.up, 0.4);
+  s.white.play(t, plain ? s.up - 0.04 : 1e9, c[0], 1.3, c[1], { size: s.r * 2.5, dur: 0.5, spin: 0 });
+  if (plain && s.white.visible) {
+    const u = (t - s.up + 0.04) / 0.5;
+    s.white.scale.setScalar(s.r * 2.5);
+    s.white.material.opacity = 1 - Math.max(0, u - 0.35) / 0.65;
+  }
+  const k = pop(t, s.up, plain ? 0.14 : 0.4);
   s.b.visible = k > 0;
-  if (k > 0) s.b.scale.set(k, k * (1 + bump(t, s.up, s.up + 0.5) * 0.14), k);
-  const fall = s.gold || s.flat ? 0 : 1 - smooth(seg(t, s.up, s.up + 0.42));
+  if (k > 0) s.b.scale.set(k, k * (1 + bump(t, s.up, s.up + (plain ? 0.3 : 0.5)) * (plain ? 0.08 : 0.14)), k);
   if (s.b.model) {
-    s.b.model.rotation.x = -fall * 1.0;
-    s.b.model.rotation.z = fall * 0.35;
-    s.b.model.position.y = fall * 1.6;
+    s.b.model.rotation.x = 0;
+    s.b.model.rotation.z = 0;
+    s.b.model.position.y = 0;
   }
 }
 
@@ -438,7 +455,7 @@ const MINERS = [
 
 // ---------------- the wall between the base and the sheep meadow ----------------
 const WHACK = [66.25, 66.6, 66.95];
-const T_BREAK = 67.22;
+const T_BREAK = 67.03;
 const BAA = [
   [0.9, 26.6],
   [-1.6, 27.6],
@@ -660,7 +677,8 @@ function build() {
     s.stream = stream(12, proto ? { proto } : {});
     s.dust = dust(10, 0xffffff);
     s.flash = pillar(s.gold ? 0xffd35a : 0xdcefff);
-    root.add(s.stream, s.dust, s.flash);
+    s.white = spark(0xffffff, 'glow');
+    root.add(s.stream, s.dust, s.flash, s.white);
   };
   site('house', sitePad('house', 50, 2.5, 'meat'), W.house1, meatProto());
   site('barracks', sitePad('swords', 50, 2.6), W.barracks);
@@ -897,9 +915,9 @@ function update(t, env) {
   W.wall.commit();
   const bm = POS.breachMid;
   F.whack.forEach((s, i) => s.play(t, WHACK[i], bm[0] - 0.5, 1.1, bm[1] - 0.7, { size: 2.2, dur: 0.22 }));
-  F.rubble.play(t, { t0: T_BREAK - 0.03, x: bm[0], z: bm[1], y: 0.9, spread: 2.7, up: 4, gone: 68.9, scale: 1.2 });
-  F.breachDust[0].play(t, T_BREAK - 0.05, bm[0] - 0.9, bm[1] + 0.8, { spread: 1.8, size: 1.7, dur: 0.8, y: 0.5 });
-  F.breachDust[1].play(t, T_BREAK + 0.02, bm[0] + 0.9, bm[1] - 0.6, { spread: 1.8, size: 1.7, dur: 0.8, y: 0.5, seed: 4 });
+  F.rubble.play(t, { t0: T_BREAK - 0.03, x: bm[0], z: bm[1], y: 0.9, spread: 2.5, up: 3.2, gone: T_BREAK + 0.5, scale: 1.1 });
+  F.breachDust[0].play(t, T_BREAK - 0.05, bm[0] - 0.9, bm[1] + 0.8, { spread: 1.3, size: 0.9, dur: 0.38, y: 0.5 });
+  F.breachDust[1].play(t, T_BREAK + 0.02, bm[0] + 0.9, bm[1] - 0.6, { spread: 1.3, size: 0.9, dur: 0.38, y: 0.5, seed: 4 });
 
   // ---- sheep ----
   A.sheep.forEach((s, i) => {
@@ -1021,7 +1039,7 @@ function update(t, env) {
   over(B.party, 54.6, 55.75);
   over(B.gold, 59.15, 60.05);
   over(B.what2, 64.95, 65.65, hx, hz, 3.3);
-  over(B.love, 68.0, 69.35);
+  over(B.love, 67.58, 69.35);
   over(B.scream, 70.0, 71.35);
   over(B.angry, 71.4, 72.7);
   over(B.grin1, 79.35, 80.65);

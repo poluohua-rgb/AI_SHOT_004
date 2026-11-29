@@ -38,16 +38,15 @@ export const L1POLY = [...resample(L1C, 0.5), sc([9.0, 3.0]), sc([6.5, 0.5])];
 // gold lobe: from the grove's bottom fence (B2) round the outcrop to the island's lower right (J3)
 export const L2C = [
   [12.6, 5.2],
-  [14.4, 6.6],
-  [16.3, 9.5],
-  [16.7, 13.6],
-  [15.4, 16.8],
-  [12.2, 18.5],
-  [8.6, 17.9],
-  [5.9, 16.6],
-  [4.4, 14.5],
+  [12.9, 7.0],
+  [13.3, 9.3],
+  [13.8, 11.7],
+  [13.5, 14.0],
+  [12.1, 16.0],
+  [9.7, 16.7],
+  [7.3, 15.6],
 ].map(sc);
-L2C.push(ISLE.reduce((b, p) => (Math.hypot(p[0] - 3.9, p[1] - 13.6) < Math.hypot(b[0] - 3.9, b[1] - 13.6) ? p : b)));
+L2C.push(ISLE.reduce((b, p) => (Math.hypot(p[0] - 5.6, p[1] - 13.2) < Math.hypot(b[0] - 5.6, b[1] - 13.2) ? p : b)));
 export const L2POLY = [...resample(L2C, 0.5), sc([8.0, 10.5]), sc([10.4, 4.6])];
 
 export const SPOT = {
@@ -58,7 +57,7 @@ export const SPOT = {
     [11.3, -4.3],
     [10.4, -3.7],
   ].map(sc),
-  gold: sc([10.9, 14.2]),
+  gold: sc([10.0, 13.5]),
   barracks: sc([8.4, 2.2]),
   pad2: sc([11.3, 7.0]),
 };
