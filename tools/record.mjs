@@ -43,7 +43,7 @@ async function worker(k) {
   await page.waitForFunction('window.__ready === true', { timeout: 60000 });
   for (let i = k; i < total; i += jobs) {
     await page.evaluate((t) => window.__seek(t), from + i / fps);
-    await page.screenshot({ path: `${tmp}/f${String(i).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 92 });
+    await page.screenshot({ path: `${tmp}/f${String(i).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 92, optimizeForSpeed: true });
     done++;
     if (done % 100 === 0) console.log(`${done}/${total} frames, ${((Date.now() - started) / 1000).toFixed(0)}s`);
   }

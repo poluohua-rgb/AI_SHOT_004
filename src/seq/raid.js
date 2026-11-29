@@ -186,7 +186,11 @@ function buildFar() {
   // seen from this high the sea is hazy and pale
   const farSea = water({ color: 0x8fc7ad, deep: 0x84bda3, light: 0x9fd2ba, foam: 0.12 });
   farSea.position.y = 0.01;
-  far.add(farSea);
+  // dusk: the sea goes dark while the lit town keeps its colour
+  const dusk = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), new THREE.MeshBasicMaterial({ color: 0x0b1840, transparent: true, opacity: 0, depthWrite: false }));
+  dusk.rotation.x = -Math.PI / 2;
+  dusk.position.y = 0.02;
+  far.add(farSea, dusk);
   const disc = (cx, cz, r, y) => land(arc(cx, cz, r, 0, 360, 48), SAND, { ...SAND_O, y });
   const town = new THREE.Group();
   town.add(disc(0, 0, 14, 0.03));
@@ -260,10 +264,10 @@ function buildFar() {
   const seg0 = bake(group(box(2.0, 2.4, 1.5, 0xd3d8e1, { y: 1.2 }), box(0.6, 0.6, 1.7, 0xeef1f5, { x: -0.6, y: 2.7 }), box(0.6, 0.6, 1.7, 0xeef1f5, { x: 0.6, y: 2.7 })));
   const ringPts = [...arc(0, 0, 14.4, 0, 360, 50).slice(0, -1), ...arc(15.5, -7.5, 5.4, -150, 110, 16)];
   const wall = instances(seg0, ringPts.length);
-  const glows = Array.from({ length: 14 }, () => fxSprite('glow', 0xffb45a));
+  const glows = Array.from({ length: 14 }, () => fxSprite('glow', 0xff8a2a));
   glows.forEach((gl) => far.add(gl));
   far.add(wall);
-  farBits = { town, spur, spurHouses, wall, ringPts, glows, spots, farSea };
+  farBits = { town, spur, spurHouses, wall, ringPts, glows, spots, farSea, dusk };
   return far;
 }
 
@@ -459,12 +463,13 @@ function updateFar(t) {
   });
   F.wall.commit();
   const night = seg(t, 45.4, 46.3);
+  F.dusk.material.opacity = night * 0.66;
   F.glows.forEach((gl, i) => {
     const p = i < 11 ? F.spots[(i * 2) % F.spots.length] : [3.2 + (i - 11) * 1.4, -24.6 + (i - 12) * 0.9];
     gl.visible = night > 0.1;
     gl.position.set(p[0], 1.6, p[1] + 1.2);
-    gl.scale.setScalar(5 * night * (0.9 + Math.sin(t * 7 + i) * 0.1));
-    gl.material.opacity = 0.75 * night;
+    gl.scale.setScalar(5.5 * night * (0.9 + Math.sin(t * 7 + i) * 0.1));
+    gl.material.opacity = 0.5 * night;
   });
 }
 
@@ -485,7 +490,7 @@ function update(t, env) {
   far.visible = isFar;
   if (isFar) {
     updateFar(t);
-    env.dim(seg(t, 45.4, 46.3) * 0.6, '#0a1238');
+    env.dim(seg(t, 45.4, 46.3) * 0.42, '#0a1238');
     return;
   }
 
