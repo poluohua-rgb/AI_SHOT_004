@@ -95,9 +95,9 @@ const camTrack = track(scCam([
   [16.2, [0.9, 2.0, 42, 41], 'inout'],
   [17.2, [7.2, 1.4, 42, 41], 'inout'],
   [17.7, [7.2, 1.2, 41, 41]],
-  [18.5, [6.6, -0.9, 37, 41], 'inout'],
-  [19.2, [6.6, -0.9, 34, 41]],
-  [20.76, [6.6, -0.9, 34, 41]],
+  [18.5, [6.6, -0.9, 40, 41], 'inout'],
+  [19.2, [6.6, -0.9, 41, 41]],
+  [20.76, [6.6, -0.9, 41, 41]],
   [20.77, [12.6, 0.4, 49, 47]],
   [21.06, [12.6, 0.8, 48, 47]],
   [21.07, [12.0, 1.4, 44, 44]],
@@ -109,11 +109,11 @@ const camTrack = track(scCam([
   [25.47, [8.4, -5.6, 36, 41]],
   [27.26, [8.5, -5.5, 36, 41]],
   [27.27, [0, 0, 42, 41]],
-  [28.2, [0, 0, 36, 41]],
-  [28.8, [0, 0, 31, 41]],
-  [29.6, [0, 0, 31, 41]],
-  [30.3, [0, 0, 33, 41]],
-  [30.76, [0, 0, 34, 41]],
+  [28.2, [0, 0, 42, 41]],
+  [28.8, [0, 0, 41, 41]],
+  [29.6, [0, 0, 41, 41]],
+  [30.3, [0, 0, 41, 41]],
+  [30.76, [0, 0, 42, 41]],
   [30.77, [8.5, 9.4, 42, 41]],
   [32.17, [8.6, 9.6, 42, 41]],
 ]));
@@ -212,7 +212,7 @@ function build() {
 
   twr = tower();
   twr.position.set(TOWER2[0], 0, TOWER2[1]);
-  twr.scale.set(1.9, 1.5, 1.9);
+  twr.scale.set(1.45, 1.3, 1.45);
   twr.archer.rotation.y = 2.6;
   root.add(twr);
 
@@ -260,7 +260,7 @@ function build() {
   sprites = {
     sos1: shout('救命!', 2.5),
     sos2: shout('救命!', 2.5),
-    sos3: shout('救命!', 2.8),
+    sos3: shout('救命!', 2.1),
     plus: Array.from({ length: 4 }, () => label('+100', { color: '#46e04f', stroke: '#0c3d12', size: 0.46, font: 'num' })),
     smile: bubble('😊', 1.35),
     wow: bubble('😮', 1.35),
@@ -446,7 +446,7 @@ function update(t, env) {
     g2.rotation.y = q2.angle;
     g2.use(true, { t, swing: t / 0.5 + 0.4 });
   }
-  sprites.sos3.position.set(q1.x, 3.3, q1.z);
+  sprites.sos3.position.set(q1.x, 2.6, q1.z);
   sprites.sos3.show(t, 27.3, T2_LAND, 1 + Math.sin(t * 9) * 0.05);
 
   padSwords.visible = padEmpty.visible = landed2;

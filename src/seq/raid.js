@@ -318,7 +318,7 @@ function build() {
 
   twr = tower();
   twr.position.set(TOWER2[0], 0, TOWER2[1]);
-  twr.scale.set(1.9, 1.5, 1.9);
+  twr.scale.set(1.45, 1.3, 1.45);
   twr.archer.rotation.y = 2.6;
   near.add(twr);
 
