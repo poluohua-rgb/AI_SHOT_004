@@ -54,6 +54,8 @@ let buildPad;
 let bubbles;
 let fx;
 let stk;
+let farCactus;
+let farMesa;
 
 const heroKeys = [
   [0.6, 5.3, 6.3],
@@ -68,6 +70,7 @@ const heroKeys = [
   [9.3, 4.2, 0.4],
   [9.9, 4.2, 0.4, 250],
   [10.5, 1.2, 1.4],
+  [11.85, 1.2, 1.4, 195],
   [14.8, 1.2, 1.4, 20],
 ];
 
@@ -96,8 +99,9 @@ const crocKeys = [
   [7.85, [-1.9, -4.0, 385]],
   [8.25, [-3.6, -5.6, 330], 'out'],
   [9.6, [-4.6, -6.2, 335]],
-  [10.35, [-2.1, -5.6, 390], 'out'],
-  [12.5, [-2.1, -5.6, 390]],
+  [10.35, [-1.4, -5.3, 380], 'out'],
+  [11.2, [-1.2, -5.2, 374], 'inout'],
+  [12.7, [-1.2, -5.5, 366], 'inout'],
 ];
 
 const camKeys = [
@@ -131,7 +135,7 @@ const crocHpTrack = track([
   [11.2, 0.78],
   [11.7, 0.5],
   [12.1, 0.14],
-  [12.4, 0],
+  [12.35, 0],
 ]);
 const SHOTS = [10.75, 11.15, 11.55, 11.95, 12.3];
 // The layout above was measured for a 55° camera; the shots really sit at ~45°, so stretch depth to match.
@@ -153,7 +157,7 @@ const manPath = walker(manKeys);
 const T_CLOSE = 7.9;
 const T_LAND = 8.42;
 const T_TOWER = 9.85;
-const T_DIE = 12.42;
+const T_DIE = 12.78;
 const T_COLLECT = 13.5;
 
 function build() {
@@ -176,7 +180,7 @@ function build() {
 
   // scenery
   const deco = [
-    [cactus(2.2), -1.6, -5.3, 1.4],
+    [(farCactus = cactus(2.2)), -1.6, -5.3, 1.4],
     [cactus(1.3), -4.6, -0.6, 1],
     [cactus(1.2), 7.5, -6.5, 1],
     [cactus(1.5), 13, 2, 1],
@@ -185,7 +189,7 @@ function build() {
     [boulder(0.6, 0x86b8ac, 5), -5.5, 6.5, 1],
     [boulder(0.8, 0x86b8ac, 7), 11.5, -4.5, 1],
     [boulder(0.5, 0x86b8ac, 8), -1.2, -8.4, 1],
-    [mesa(5, 2.4, 4, 3), -6.5, -9.5, 1],
+    [(farMesa = mesa(5, 2.4, 4, 3)), -6.5, -9.5, 1],
   ];
   for (const [m, x, z, s] of deco) {
     m.position.set(x, -0.15, z);
@@ -254,7 +258,7 @@ function build() {
     flash: pillar(0xffffff),
     bolts: SHOTS.map(() => bolt(0xffffff)),
     hits: SHOTS.map(() => spark(0xffffff)),
-    coins: burst(34, { seed: 4 }),
+    coins: burst(46, { seed: 4 }),
     boom: dust(12, 0xffc46b),
     bite: [spark(0xff5a4a, 'glow'), spark(0xff5a4a, 'glow')],
   };
@@ -305,26 +309,32 @@ function update(t, env) {
   who.rotation.y = m.angle;
   who.pose({ walk: m.dist, moving: m.moving, t, wave: onRaft ? 1 : 0 });
 
+  // the tower shots are a different take of the same bay: its cactus and mesa stand further out
+  const take2 = t >= 8.0;
+  farCactus.position.set(take2 ? 4.4 : -1.6, -0.15, take2 ? -12.6 : -5.3);
+  farMesa.position.set(take2 ? -6.2 : -6.5, -0.15, take2 ? -17.5 : -9.5);
+
   // crocodile
   const k = crocTrack(t);
   const dead = t >= T_DIE;
   croc.visible = !dead;
   croc.position.set(k[0], 0, k[1]);
-  croc.scale.setScalar(t < 0.67 ? 1.2 : 1.1);
+  croc.scale.setScalar(t < 0.67 ? 1.2 : t < 8.0 ? 1.1 : 1.25);
   croc.rotation.y = k[2] * (Math.PI / 180);
   const biting1 = t > 6.5 && t < T_CLOSE;
-  const biting2 = t > 10.4 && t < T_DIE;
+  const biting2 = t > 10.4 && t < 11.95;
   const roar = bump(t, 9.75, 10.45);
   let jaw = t < 0.67 ? 0.55 + Math.sin(t * 9) * 0.2 : 0.12;
   if (biting1 || biting2) jaw = 0.25 + Math.abs(Math.sin(t * 10)) * 0.6;
-  jaw = Math.max(jaw, roar * 0.95);
+  const rear = seg(t, 11.95, 12.3) * (1 - seg(t, 12.42, 12.55));
+  jaw = Math.max(jaw, roar * 0.95, rear);
   let flash = 0;
   for (const s of SHOTS) flash = Math.max(flash, bump(t, s + 0.16, s + 0.36));
   flash = Math.max(flash, bump(t, T_CLOSE, T_CLOSE + 0.3) * 0.5);
   const lunge = biting1 || biting2 ? Math.abs(Math.sin(t * 10)) * 0.25 : 0;
   croc.translateZ(lunge);
-  croc.pose({ t, jaw, swim: biting1 || biting2 ? 1 : 0.6, flash: flash * 0.75, sink: t < 0.67 ? -0.3 : 0.2, pitch: -roar * 0.25 - (t < 0.67 ? 0.22 : 0), curl: t > 0.67 && t < 5.5 ? 1.3 : 0 });
-  const hpOn = t > 10.7 && !dead;
+  croc.pose({ t, jaw, swim: biting1 || biting2 ? 1 : 0.6, flash: flash * 0.75, sink: t < 0.67 ? -0.3 : 0.2 + seg(t, 12.42, T_DIE) * 0.5, pitch: -roar * 0.25 - rear * 0.42 - (t < 0.67 ? 0.22 : 0), curl: t > 0.67 && t < 5.5 ? 1.3 : 0 });
+  const hpOn = t > 10.7 && t < 12.42;
   crocHp.visible = hpOn;
   if (hpOn) {
     crocHp.position.set(k[0] + 0.8, 2.6, k[1] + 1.4);
@@ -373,7 +383,7 @@ function update(t, env) {
   B.happy.position.set(h.x, 2.9, h.z);
   B.happy.show(t, 8.4, 9.45);
   B.rich.position.set(h.x, 2.9, h.z);
-  B.rich.show(t, 12.0, 13.75);
+  B.rich.show(t, 12.0, 13.75, 0.62);
   B.bang3.position.set(m.x - 0.2, 2.5, m.z);
   B.bang3.show(t, 14.3, 14.85);
 
@@ -401,9 +411,9 @@ function update(t, env) {
   F.bite[0].visible = F.bite[0].visible && biting2;
   F.bite[1].visible = false;
   // death burst → coins
-  F.boom.play(t, T_DIE, -1.4, -5.6, { spread: 2.4, size: 2.2, dur: 0.55, y: 0.8 });
+  F.boom.play(t, 12.45, k[0], k[1] + 0.6, { spread: 2.6, size: 2.6, dur: 0.6, y: 1.0 });
   v3.set(h.x, 1.2, h.z);
-  F.coins.play(t, { t0: T_DIE, x: -1.4, z: -5.6, y: 1, spread: 2.6, up: 7, ground: 0.06, collect: T_COLLECT, collectSpan: 0.4, to: [h.x, 1.1, h.z] });
+  F.coins.play(t, { t0: T_DIE, x: k[0], z: k[1] + 0.4, y: 1.2, spread: 3.3, up: 10, ground: 0.06, scale: 1.9, stagger: 0.14, collect: T_COLLECT, collectSpan: 0.4, to: [h.x, 1.1, h.z] });
 }
 
 export default { name: 'croc', start: 0, end: 14.8, build, update };

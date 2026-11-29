@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { bake, ball, box, cone, cyl, decal, group, pyramid, rock, roof } from '../core/build.js';
+import { bake, ball, box, cone, cyl, decal, extrude, group, pyramid, rock, roof } from '../core/build.js';
 import { padTex } from '../core/sprites.js';
 import { biped } from './chars.js';
 import { hash, rng, TAU } from '../core/util.js';
@@ -142,16 +142,33 @@ export function goldRock(size = 1.6, seed = 1) {
   return bake(g, { flat: true });
 }
 
-/** Neat stack of sawn planks (lumber yard on a pad). levels of planks; s ≈ footprint. */
+/** Neat stack of round logs (lumber yard on a pad). levels of logs lying along X; w × d ≈ footprint. */
 export function plankStack(levels = 4, w = 1.7, d = 1.5) {
   const g = new THREE.Group();
+  const cnt = Math.max(3, Math.round(d / 0.4));
+  const dia = d / cnt;
   for (let l = 0; l < levels; l++) {
-    const along = l % 2 === 0;
-    const cnt = 4;
-    for (let i = 0; i < cnt; i++) {
-      const off = (i - (cnt - 1) / 2) * ((along ? d : w) / cnt);
-      g.add(along ? box(w, 0.2, d / cnt - 0.05, i % 2 ? 0xc48e58 : 0xd3a26e, { y: 0.1 + l * 0.2, z: off, k: 0.02 }) : box(w / cnt - 0.05, 0.2, d, i % 2 ? 0xc48e58 : 0xd3a26e, { y: 0.1 + l * 0.2, x: off, k: 0.02 }));
+    const n = l % 2 ? cnt - 1 : cnt;
+    for (let i = 0; i < n; i++) {
+      const z = (i - (n - 1) / 2) * dia;
+      const y = dia / 2 + l * dia * 0.86;
+      const len = w * (0.94 + hash(i + l * 9, 3) * 0.08);
+      g.add(cyl(dia / 2, dia / 2, len, (i + l) % 2 ? 0xc48e58 : 0xd3a26e, { y, z, rz: Math.PI / 2, seg: 8, k: 0.02 }));
+      for (const sx of [-1, 1]) g.add(cyl(dia * 0.36, dia * 0.36, 0.03, 0xecc998, { x: (sx * len) / 2, y, z, rz: Math.PI / 2, seg: 8, outline: false }));
     }
+  }
+  return bake(g);
+}
+
+/** Wall of logs stacked one on top of another between two posts (the barricade thrown up in a breach). */
+export function logWall(rows = 9, len = 2.0) {
+  const g = new THREE.Group();
+  const dia = 0.36;
+  for (let r = 0; r < rows; r++) {
+    const l = len * (0.9 + hash(r, 7) * 0.16);
+    const y = dia / 2 + r * dia * 0.95;
+    g.add(cyl(dia / 2, dia / 2, l, r % 2 ? 0xc48e58 : 0xd3a26e, { y, x: (hash(r, 2) - 0.5) * 0.12, rz: Math.PI / 2, seg: 8, k: 0.02 }));
+    for (const sx of [-1, 1]) g.add(cyl(dia * 0.36, dia * 0.36, 0.03, 0xecc998, { x: (sx * l) / 2 + (hash(r, 2) - 0.5) * 0.12, y, rz: Math.PI / 2, seg: 8, outline: false }));
   }
   return bake(g);
 }
@@ -224,6 +241,82 @@ export function house(o = {}) {
     g.add(cyl(0.04, 0.04, 1.3, WOOD_D, { x: -w * 0.35, y: h + 1.5, seg: 6 }));
     g.add(box(0.5, 0.3, 0.04, o.flag, { x: -w * 0.35 + 0.28, y: h + 1.95 }));
   }
+  return bake(g);
+}
+
+const tint = (c, dl) => new THREE.Color(c).offsetHSL(0, 0, dl).getHex();
+
+/**
+ * Barracks: stone-white walls, big tiled roof and a timber-framed gable sign with crossed swords.
+ * Front (door, sign) faces +Z; ≈4.2 × 3.8 footprint, ≈3.2 tall. o: { roof: colour }
+ */
+export function barracks(o = {}) {
+  const roofC = o.roof ?? ROOF_BLUE;
+  const dark = tint(roofC, -0.07);
+  const light = tint(roofC, 0.07);
+  const w = 3.6;
+  const d = 3.0;
+  const h = 1.15;
+  const rh = 1.55;
+  const y0 = 0.3 + h;
+  const half = (d + 0.8) / 2;
+  const span = w + 0.6;
+  const g = new THREE.Group();
+  g.add(box(w + 0.25, 0.3, d + 0.25, STONE_D, { y: 0.15 }));
+  g.add(box(w, h, d, 0xe9e4d8, { y: 0.3 + h / 2 }));
+  for (const sx of [-1, 1]) g.add(box(0.22, h + 0.1, 0.22, STONE, { x: sx * (w / 2), y: 0.3 + h / 2, z: d / 2 }));
+  g.add(box(0.74, 0.92, 0.1, WOOD_D, { y: 0.76, z: d / 2 + 0.03 }));
+  g.add(box(1.1, 0.16, 0.45, STONE, { y: 0.08, z: d / 2 + 0.32 }));
+  g.add(box(0.36, 0.36, 0.08, 0x4f6f96, { x: -w * 0.3, y: 0.3 + h * 0.55, z: d / 2 + 0.02 }));
+  g.add(box(0.36, 0.36, 0.08, 0x4f6f96, { x: w * 0.3, y: 0.3 + h * 0.55, z: d / 2 + 0.02 }));
+
+  g.add(roof(d + 0.8, rh, span, roofC, { y: y0, ry: Math.PI / 2 }));
+  const slope = Math.atan2(rh, half);
+  const run = Math.hypot(rh, half);
+  const ROWS = 4;
+  const COLS = 7;
+  for (const side of [-1, 1]) {
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const u = (r + 0.5) / ROWS;
+        const tile = box(span / COLS - 0.05, 0.12, run / ROWS + 0.08, (r + c) % 2 ? light : dark, { outline: false });
+        tile.position.set((c - (COLS - 1) / 2) * (span / COLS) + (r % 2 ? 0.12 : -0.12), y0 + rh * u + 0.03 - r * 0.012, side * half * (1 - u));
+        tile.rotation.x = side * slope;
+        g.add(tile);
+      }
+    }
+  }
+  g.add(box(span + 0.1, 0.16, 0.2, 0xd9a05b, { y: y0 + rh + 0.04 }));
+
+  // dormer behind the sign + the leaning gable sign itself
+  g.add(roof(2.3, 1.75, 1.5, roofC, { y: y0 + 0.02, z: 0.75 }));
+  const sign = new THREE.Group();
+  const SW = 2.7;
+  const SH = 2.0;
+  sign.add(
+    extrude(
+      [
+        [-SW / 2, 0],
+        [SW / 2, 0],
+        [0, SH],
+      ],
+      0.14,
+      roofC,
+      {},
+    ),
+  );
+  const beam = Math.hypot(SW / 2, SH);
+  const ang = Math.atan2(SH, SW / 2);
+  for (const sx of [-1, 1]) sign.add(box(beam + 0.25, 0.2, 0.22, 0xd9a05b, { x: (sx * SW) / 4, y: SH / 2, z: 0.06, rz: -sx * ang }));
+  sign.add(box(SW + 0.3, 0.2, 0.22, 0xd9a05b, { y: 0.02, z: 0.06 }));
+  const em = emblemSwords(0xffffff);
+  em.scale.setScalar(1.05);
+  em.position.set(0, 0.72, 0.12);
+  sign.add(em);
+  for (const sx of [-1, 1]) sign.add(box(0.34, 0.12, 0.08, 0xf6c22a, { x: sx * 0.3, y: 0.42, z: 0.14, rz: sx * 0.78, outline: false }));
+  sign.position.set(0, y0 + 0.02, half + 0.2);
+  sign.rotation.x = -0.62;
+  g.add(sign);
   return bake(g);
 }
 

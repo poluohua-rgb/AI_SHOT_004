@@ -154,7 +154,7 @@ function tool(kind) {
 
 export const villager = (o = {}) => biped({ shirt: 0x5b7fa8, pants: 0x4a4038, beard: 0x8a4f2e, ...o });
 export const worker = (o = {}) => biped({ shirt: 0xb98a5a, pants: 0x5a4636, hair: 0x5a3a24, skin: 0xe9b48f, ...o });
-export const blueSoldier = (o = {}) => biped({ shirt: 0x2b62d9, pants: 0x23386e, hood: 0x2f6be6, cape: 0x2456c4, skin: 0x3b3040, tool: 'sword', ...o });
+export const blueSoldier = (o = {}) => biped({ shirt: 0x3c78ee, pants: 0x2c4ea6, hood: 0x4686f4, cape: 0x346ee0, skin: 0x3b3040, tool: 'sword', ...o });
 export const redSoldier = (o = {}) => biped({ shirt: 0xd9392b, pants: 0x6e2323, hood: 0xe6402f, cape: 0xb92a20, skin: 0x40302e, tool: 'sword', ...o });
 
 /**
@@ -268,9 +268,9 @@ export function king(o = {}) {
  */
 export function crocodile() {
   const g = new THREE.Group();
-  const C1 = 0x837450;
-  const C2 = 0xa3946a;
-  const C3 = 0x6c5e43;
+  const C1 = 0x857c5c;
+  const C2 = 0xa39a76;
+  const C3 = 0x6b624a;
   const BELLY = 0xb7a57a;
 
   const bodyG = group(ball(1, C1, { sx: 1.5, sy: 0.82, sz: 2.2, y: 0.25, seg: 16 }));

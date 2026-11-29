@@ -146,5 +146,6 @@ window.__resume = () => {
 for (const s of sequences) ensure(s);
 fit();
 renderDemo(time);
+if (params.has('play')) enterPlay();
 requestAnimationFrame(frame);
 window.__ready = true;

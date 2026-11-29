@@ -3,12 +3,12 @@
 // over the finished kingdom as night falls.
 import * as THREE from 'three';
 import { bake, box, group, instances } from '../core/build.js';
-import { blobShadow, land } from '../core/ground.js';
+import { blobShadow, land, water } from '../core/ground.js';
 import { Fence, RED, BLUE } from '../core/fence.js';
 import { bubble, fxSprite, label } from '../core/sprites.js';
 import { dust, floatUp, pillar, spark, stream } from '../core/fx.js';
 import { blueSoldier, king, redSoldier } from '../models/chars.js';
-import { coinStacks, goldRock, house, keep, mesa, pad, plankStack, ROOF_BLUE, ROOF_RED, stake, tower, townHall } from '../models/props.js';
+import { barracks as barracksModel, coinStacks, goldRock, house, keep, logWall, mesa, pad, plankStack, ROOF_BLUE, ROOF_RED, stake, tower, townHall } from '../models/props.js';
 import { arc, bump, clamp, counter, hash, inPoly, lerp, pop, seg, smooth, track, walker } from '../core/util.js';
 import { LOOKS, person } from './kit.js';
 import { ISLE, ISLE_C, L1C, L1POLY, L2C, L2POLY, SAND, SAND_O, sc, scCam, scKeys, seaWorld, SPOT, TOWER2 } from './world1.js';
@@ -16,11 +16,13 @@ import { ISLE, ISLE_C, L1C, L1POLY, L2C, L2POLY, SAND, SAND_O, sc, scCam, scKeys
 const T0 = 32.17;
 const T_BREAK = 33.0;
 const T_PAID = 37.6;
-const T_BARRACKS = 38.0;
+const T_BARRACKS = 37.85;
+const T_FIGHT = 39.62;
+const T_WRECK = 39.9;
 const T_FLIP_A = 41.85;
 const T_FLIP_C = 41.97;
 const T_SHELL = 43.5;
-const T_HALL = 44.05;
+const T_HALL = 43.88;
 const T_FAR = 44.73;
 
 // causeway from the red camp (E1) to our grove fence (E0)
@@ -36,7 +38,7 @@ const CAMP_R = 6.9;
 const HOUSE_A = [CAMP[0] - 3.8, CAMP[1] - 3.2];
 const HOUSE_B = [CAMP[0] + 2.9, CAMP[1] - 2.8];
 const HOUSE_C = [CAMP[0] + 1.1, CAMP[1] + 3.3];
-const HALL = sc([3.0, 7.6]);
+const HALL = sc([2.8, 8.4]);
 const BARR = SPOT.barracks;
 const COINPAD = SPOT.pad2;
 const G = SPOT.gold;
@@ -48,15 +50,9 @@ const heroPath = walker([
     [36.1, 9.7, 7.8],
     [36.9, 9.7, 7.8, 80],
     [37.2, 8.9, 3.9],
-    [38.19, 8.9, 3.9, 0],
-    [38.2, 13.0, 3.3],
-    [38.5, 13.0, 3.3, -60],
-    [39.39, 14.6, -0.6],
-    [39.4, 9.6, 6.2],
-    [40.4, 12.0, 4.0],
-    [43.02, 12.0, 4.0, 60],
-    [43.03, 12.6, 9.4],
-    [46.5, 12.6, 9.4, 200],
+    [38.3, 8.9, 3.9, 0],
+    [39.25, 14.8, -0.7],
+    [46.5, 14.8, -0.7, 60],
   ]),
 ]);
 
@@ -84,9 +80,9 @@ const redPaths = RED_SPOTS.map((sp, i) => {
     [T_BREAK - 0.05, b[0], b[1]],
     [T_BREAK + 0.2 + i * 0.03, c[0], c[1]],
     [33.75 + i * 0.05, sp[0], sp[1]],
-    [38.19, sp[0], sp[1], i % 2 ? 250 : 120],
-    [38.2, ...onWay(1.2 + (i % 2) * 0.9, (i % 3) - 1)],
-    [41, ...onWay(1.2 + (i % 2) * 0.9, (i % 3) - 1), 235],
+    [38.3, sp[0], sp[1], i % 2 ? 250 : 120],
+    [38.31, ...onWay(4.6 + (i % 2) * 0.9, (i % 3) - 1)],
+    [41, ...onWay(4.6 + (i % 2) * 0.9, (i % 3) - 1), 235],
   ]);
 });
 
@@ -97,7 +93,7 @@ const bluePaths = Array.from({ length: N_BLUE }, (_, i) => {
   const row = Math.floor(i / 4);
   const door = [BARR[0] + 1.6, BARR[1] + 2.0];
   const form = [BARR[0] + 1.2 + col * 0.95, BARR[1] + 3.2 + row * 1.0 - col * 0.3];
-  const mouth = onWay(-1.4 - row * 0.9, (col - 1.5) * 0.7);
+  const mouth = onWay(2.4 - row * 0.9, (col - 1.5) * 0.7);
   const gate = onWay(CL - 0.5 - row, (col - 1.5) * 0.6);
   const tgt1 = i < 4 ? [HOUSE_A[0] - 0.6 + col * 0.75, HOUSE_A[1] + 2.5 + (col % 2) * 0.5] : [HOUSE_C[0] - 3.4 + col * 0.7, HOUSE_C[1] + 0.2 + (col % 2) * 0.5];
   const tgt2 = [HOUSE_B[0] - 1.6 + col * 0.8, HOUSE_B[1] + 2.6 + row * 0.8];
@@ -105,11 +101,11 @@ const bluePaths = Array.from({ length: N_BLUE }, (_, i) => {
   return walker([
     [t0, door[0], door[1]],
     [t0 + 0.35, form[0], form[1]],
-    [38.85, form[0] + 1.6, form[1] - 1.2],
-    [39.5 + row * 0.1, mouth[0], mouth[1]],
-    [40.1, mouth[0], mouth[1], 60],
-    [40.5 + row * 0.15, gate[0], gate[1]],
-    [41.0 + col * 0.06, tgt1[0], tgt1[1]],
+    [38.7, form[0] + 1.6, form[1] - 1.2],
+    [T_FIGHT + row * 0.1, mouth[0], mouth[1]],
+    [T_WRECK, mouth[0], mouth[1], 60],
+    [40.25 + row * 0.15, gate[0], gate[1]],
+    [40.85 + col * 0.06, tgt1[0], tgt1[1]],
     [42.0, tgt1[0], tgt1[1], i < 4 ? 180 : 80],
     [42.45, tgt2[0], tgt2[1]],
     [43.1, tgt2[0], tgt2[1], 180],
@@ -128,22 +124,20 @@ const camTrack = track([
     [36.25, [10.0, 6.7, 42, 41], 'inout'],
     [36.8, [10.0, 6.5, 42, 41]],
     [37.15, [8.3, 4.7, 42, 41], 'inout'],
-    [38.19, [8.3, 4.5, 42, 41]],
-    [38.2, [11.4, 1.7, 42, 41]],
-    [38.5, [11.5, 1.4, 42, 41]],
-    [39.1, [12.9, -4.8, 42, 41], 'inout'],
-    [39.39, [13.4, -5.6, 42, 41]],
-    [39.4, [14.7, -3.3, 42, 41]],
-    [40.0, [15.2, -3.6, 42, 41]],
+    [38.35, [8.3, 4.5, 42, 41]],
+    [38.85, [15.1, -4.0, 42, 41], 'inout'],
+    [39.25, [15.7, -4.8, 42, 41]],
   ]),
-  [40.5, [CAMP[0] + 0.6, CAMP[1] + 0.2, 50, 41], 'inout'],
-  [43.02, [CAMP[0] + 0.8, CAMP[1] + 0.1, 49, 41]],
+  [40.3, [CAMP[0] + 0.6, CAMP[1] + 0.2, 50, 41], 'inout'],
+  [43.0, [CAMP[0] + 0.8, CAMP[1] + 0.1, 49, 41]],
   ...scCam([
-    [43.03, [5.4, 5.6, 58, 41]],
-    [44.72, [5.6, 5.5, 56, 41]],
+    [43.35, [3.0, 5.6, 51, 41], 'inout'],
+    [44.72, [3.2, 5.5, 50, 41]],
   ]),
-  [T_FAR, [1, -6, 205, 50]],
-  [46.5, [1, -4, 172, 52], 'out'],
+  [T_FAR, [-0.5, 0.5, 44, 43]],
+  [44.95, [1.6, -6.0, 146, 50], 'out'],
+  [45.1, [2.1, -6.4, 153, 50]],
+  [46.5, [2.1, -6.2, 150, 50]],
 ]);
 
 const coinHud = counter([
@@ -189,57 +183,87 @@ let farBits;
 
 function buildFar() {
   far = new THREE.Group();
+  // seen from this high the sea is hazy and pale
+  const farSea = water({ color: 0x8fc7ad, deep: 0x84bda3, light: 0x9fd2ba, foam: 0.12 });
+  farSea.position.y = 0.01;
+  far.add(farSea);
   const disc = (cx, cz, r, y) => land(arc(cx, cz, r, 0, 360, 48), SAND, { ...SAND_O, y });
-  far.add(disc(0, 0, 14, 0.03), disc(15.5, -7.5, 5.2, 0.035), disc(3, -24, 5, 0.03));
-  const kFence = new Fence(arc(0, 0, 14.3, 0, 360, 60), { closed: true, seed: 3 });
-  const oFence = new Fence(arc(3, -24, 5.2, 0, 360, 30), { closed: true, band: RED, seed: 5 });
-  kFence.update(0);
+  const town = new THREE.Group();
+  town.add(disc(0, 0, 14, 0.03));
+  for (const [r0, r1] of [
+    [3.6, 4.5],
+    [7.6, 8.6],
+    [11.2, 12.0],
+  ]) {
+    const path = new THREE.Mesh(new THREE.RingGeometry(r0, r1, 48), new THREE.MeshLambertMaterial({ color: 0xb87645 }));
+    path.rotation.x = -Math.PI / 2;
+    path.position.y = 0.06;
+    path.receiveShadow = true;
+    town.add(path);
+  }
+  const spur = disc(15.5, -7.5, 5.2, 0.035);
+  far.add(town, spur, disc(4.6, -24, 5.4, 0.03));
+  const oFence = new Fence(arc(4.6, -24, 5.6, 0, 360, 32), { closed: true, band: RED, seed: 5 });
   oFence.update(0);
-  far.add(kFence.group, oFence.group);
+  far.add(oFence.group);
 
   const hb = house({ roof: ROOF_BLUE });
   const spots = [];
-  for (let i = 0; i < 5; i++) spots.push([Math.cos(i * 1.257 + 0.3) * 4.6, Math.sin(i * 1.257 + 0.3) * 4.6]);
-  for (let i = 0; i < 9; i++) spots.push([Math.cos(i * 0.698 + 0.2) * 8.0, Math.sin(i * 0.698 + 0.2) * 8.0]);
-  for (let i = 0; i < 13; i++) spots.push([Math.cos(i * 0.483) * 11.6, Math.sin(i * 0.483) * 11.6]);
-  spots.push([14.5, -8.5], [17.2, -6.2]);
+  for (let i = 0; i < 6; i++) spots.push([Math.cos(i * 1.047 + 0.3) * 6.0, Math.sin(i * 1.047 + 0.3) * 6.0]);
+  for (let i = 0; i < 11; i++) spots.push([Math.cos(i * 0.571 + 0.2) * 9.9, Math.sin(i * 0.571 + 0.2) * 9.9]);
+  for (let i = 0; i < 8; i++) spots.push([Math.cos(i * 0.785 + 0.5) * 12.9, Math.sin(i * 0.785 + 0.5) * 12.9]);
   const houses = instances(hb, spots.length);
-  spots.forEach((p, i) => houses.set(i, p[0], 0, p[1], hash(i, 4) * 6.28, 0.85 + hash(i, 9) * 0.3));
+  spots.forEach((p, i) => houses.set(i, p[0], 0, p[1], hash(i, 4) * 6.28, 0.72 + hash(i, 9) * 0.3));
   houses.commit();
   const hallFar = townHall();
-  hallFar.scale.setScalar(1.2);
-  far.add(houses, hallFar);
+  hallFar.scale.setScalar(1.5);
+  town.add(houses, hallFar);
+  const spurHouses = instances(hb, 2);
+  spurHouses.set(0, 14.5, 0, -8.5, 0.4, 0.8);
+  spurHouses.set(1, 17.2, 0, -6.2, 2.0, 0.8);
+  spurHouses.commit();
+  far.add(spurHouses);
   const hr = house({ roof: ROOF_RED });
-  const rh = instances(hr, 3);
-  rh.set(0, 1.2, 0, -25.2, 0.4, 0.9);
-  rh.set(1, 4.8, 0, -24.6, -0.6, 0.9);
-  rh.set(2, 3.2, 0, -21.8, 2.2, 0.85);
+  const rh = instances(hr, 4);
+  rh.set(0, 2.6, 0, -25.4, 0.4, 0.85);
+  rh.set(1, 6.6, 0, -24.8, -0.6, 0.85);
+  rh.set(2, 4.8, 0, -21.6, 2.2, 0.8);
+  rh.set(3, 4.4, 0, -26.6, 1.2, 0.7);
   rh.commit();
   far.add(rh);
 
-  for (const [x, z, s, seed] of [
-    [-24, -24, 2.2, 1],
-    [-15, -31, 1.6, 2],
-    [21, -30, 2.0, 3],
-    [31, -15, 1.7, 4],
-    [-30, 4, 1.8, 5],
-    [28, 14, 1.5, 6],
-    [-22, 22, 1.6, 7],
+  // sandstone mesas, washed out by the haze
+  for (const [x, z, sx, sz, seed] of [
+    [-20, -30, 13, 9, 1],
+    [-6, -34, 7, 5, 2],
+    [21, -31, 8, 6, 3],
+    [27, -17, 5, 4, 4],
+    [-26, -9, 7, 6, 5],
+    [27, 12, 4, 4, 6],
+    [-23, 20, 6, 5, 7],
+    [20, 5, 2.2, 2, 8],
+    [-3, 23, 2.4, 2.2, 9],
+    [8, -38, 5, 4, 10],
   ]) {
-    const m = mesa(6, 2.6, 5, seed);
-    m.scale.setScalar(s);
+    const m = bake(
+      group(
+        box(sx * 1.2, 1.0, sz * 1.2, 0xb98470, { y: 0.5, ry: hash(seed, 1) * 0.5 }),
+        box(sx, 2.6, sz, 0xc99683, { y: 1.3, ry: hash(seed, 2) * 0.4 }),
+        box(sx * 0.62, 1.6, sz * 0.6, 0xd6a691, { y: 3.3, x: (hash(seed, 3) - 0.5) * sx * 0.3, z: (hash(seed, 5) - 0.5) * sz * 0.2, ry: hash(seed, 4) }),
+      ),
+    );
     m.position.set(x, -0.2, z);
     far.add(m);
   }
 
-  // stone ring that replaces the log fence at the end
-  const seg0 = bake(group(box(2.0, 2.4, 1.5, 0xaab2c0, { y: 1.2 }), box(0.6, 0.6, 1.7, 0xc9d0dc, { x: -0.6, y: 2.7 }), box(0.6, 0.6, 1.7, 0xc9d0dc, { x: 0.6, y: 2.7 })));
+  // stone ring that goes up round the finished kingdom
+  const seg0 = bake(group(box(2.0, 2.4, 1.5, 0xd3d8e1, { y: 1.2 }), box(0.6, 0.6, 1.7, 0xeef1f5, { x: -0.6, y: 2.7 }), box(0.6, 0.6, 1.7, 0xeef1f5, { x: 0.6, y: 2.7 })));
   const ringPts = [...arc(0, 0, 14.4, 0, 360, 50).slice(0, -1), ...arc(15.5, -7.5, 5.4, -150, 110, 16)];
   const wall = instances(seg0, ringPts.length);
-  const glows = Array.from({ length: 12 }, () => fxSprite('glow', 0xffc56a));
+  const glows = Array.from({ length: 14 }, () => fxSprite('glow', 0xffb45a));
   glows.forEach((gl) => far.add(gl));
   far.add(wall);
-  farBits = { kFence, wall, ringPts, glows, spots };
+  farBits = { town, spur, spurHouses, wall, ringPts, glows, spots, farSea };
   return far;
 }
 
@@ -312,11 +336,17 @@ function build() {
   yardStack.rotation.y = 0.3;
   near.add(yardPad, yardStack);
 
-  const boards = new THREE.Group();
-  for (let i = 0; i < 7; i++) boards.add(box(0.5, 3.2 + hash(i, 3) * 0.6, 0.16, i % 2 ? 0xc48e58 : 0xd3a26e, { x: (i - 3) * 0.52, y: 1.6, rz: (hash(i, 5) - 0.5) * 0.08 }));
-  boards.add(box(3.8, 0.2, 0.2, 0xa9713f, { y: 1.0, z: 0.14 }), box(3.8, 0.2, 0.2, 0xa9713f, { y: 2.3, z: 0.14 }));
-  barricade = bake(boards);
-  barricade.position.set(...[onWay(0.2)[0], 0, onWay(0.2)[1]]);
+  barricade = new THREE.Group();
+  for (const [x, ry] of [
+    [-1.05, 0.22],
+    [1.05, -0.3],
+  ]) {
+    const wall = logWall(9, 2.0);
+    wall.position.x = x;
+    wall.rotation.y = ry;
+    barricade.add(wall);
+  }
+  barricade.position.set(onWay(3.6)[0], 0, onWay(3.6)[1]);
   barricade.rotation.y = Math.atan2(D[0], D[1]);
   near.add(barricade);
 
@@ -336,7 +366,7 @@ function build() {
   coinPile.rotation.y = 0.3;
   near.add(padSwords, coinPad, coinPile);
 
-  barracks = house({ roof: ROOF_BLUE, emblem: 'swords', w: 3.4, d: 2.8, h: 1.3, roofH: 1.5 });
+  barracks = barracksModel({ roof: ROOF_BLUE });
   barracks.position.set(BARR[0], 0, BARR[1]);
   barracks.rotation.y = 0.45;
   near.add(barracks);
@@ -362,17 +392,17 @@ function build() {
   });
 
   const mkHouse = (roofC, pos, ry, kind) => {
-    const h = kind === 'keep' ? keep({ roof: roofC }) : house({ roof: roofC, emblem: 'swords', w: 2.8, d: 2.3, h: 1.1, roofH: 1.3 });
+    const h = kind === 'keep' ? keep({ roof: roofC }) : barracksModel({ roof: roofC });
     h.position.set(pos[0], 0, pos[1]);
     h.rotation.y = ry;
-    h.scale.setScalar(kind === 'keep' ? 1.45 : 1.05);
+    h.scale.setScalar(kind === 'keep' ? 1.45 : 0.85);
     near.add(h);
     return h;
   };
   redHouses = [mkHouse(ROOF_RED, HOUSE_A, 0.5), mkHouse(ROOF_RED, HOUSE_B, -0.3, 'keep'), mkHouse(ROOF_RED, HOUSE_C, -0.6)];
-  blueHouses = [mkHouse(ROOF_BLUE, HOUSE_A, 0.5), null, mkHouse(ROOF_BLUE, HOUSE_C, -0.6)];
+  blueHouses = [mkHouse(ROOF_BLUE, HOUSE_A, 0.5), mkHouse(ROOF_BLUE, HOUSE_B, -0.3, 'keep'), mkHouse(ROOF_BLUE, HOUSE_C, -0.6)];
 
-  hallHouse = house({ roof: ROOF_BLUE, flag: 0x2b62d9, w: 2.6, d: 2.2 });
+  hallHouse = keep({ roof: ROOF_BLUE });
   hallShell = townHall({ shell: true });
   hall = townHall();
   for (const h of [hallHouse, hallShell, hall]) {
@@ -413,22 +443,28 @@ function build() {
 
 function updateFar(t) {
   const F = farBits;
-  const u = seg(t, 45.45, 45.95);
-  F.kFence.group.visible = u < 0.5;
+  F.farSea.tick(t);
+  // the kingdom spreads to its full size, then the stone wall rises round it
+  const g = lerp(0.62, 1, smooth(seg(t, 44.85, 45.08)));
+  F.town.scale.set(g, 1, g);
+  const spurIn = pop(t, 45.0, 0.2);
+  F.spur.visible = F.spurHouses.visible = spurIn > 0;
+  F.spur.scale.set(spurIn, 1, spurIn);
+  F.spur.position.set(15.5 * (1 - spurIn), 0, -7.5 * (1 - spurIn));
   F.ringPts.forEach((p, i) => {
     const n = F.ringPts.length;
-    const k = pop(t, 45.45 + (i / n) * 0.4, 0.2);
+    const k = pop(t, 44.98 + (i / n) * 0.14, 0.18);
     const ry = i < 50 ? -Math.atan2(p[1], p[0]) + Math.PI / 2 : -Math.atan2(p[1] + 7.5, p[0] - 15.5) + Math.PI / 2;
     F.wall.set(i, p[0], 0, p[1], ry, k);
   });
   F.wall.commit();
-  const night = seg(t, 45.2, 46.3);
+  const night = seg(t, 45.4, 46.3);
   F.glows.forEach((gl, i) => {
-    const p = F.spots[(i * 3) % F.spots.length];
-    gl.visible = night > 0.2;
+    const p = i < 11 ? F.spots[(i * 2) % F.spots.length] : [3.2 + (i - 11) * 1.4, -24.6 + (i - 12) * 0.9];
+    gl.visible = night > 0.1;
     gl.position.set(p[0], 1.6, p[1] + 1.2);
     gl.scale.setScalar(5 * night * (0.9 + Math.sin(t * 7 + i) * 0.1));
-    gl.material.opacity = 0.55 * night;
+    gl.material.opacity = 0.75 * night;
   });
 }
 
@@ -449,7 +485,7 @@ function update(t, env) {
   far.visible = isFar;
   if (isFar) {
     updateFar(t);
-    env.dim(seg(t, 45.1, 46.4) * 0.46, '#081030');
+    env.dim(seg(t, 45.4, 46.3) * 0.6, '#0a1238');
     return;
   }
 
@@ -465,7 +501,7 @@ function update(t, env) {
   // woodcutters under attack
   const panic = t >= 33.6;
   const dead1 = t >= 34.5;
-  const gone = t >= 38.2;
+  const gone = t >= 38.3;
   v1.visible = !gone;
   v2.visible = !gone;
   v1.position.set(V1[0], 0, V1[1]);
@@ -492,25 +528,25 @@ function update(t, env) {
   g2.use(true, { t, swing: t / 0.5 + 0.4 });
 
   // raiders
-  const fighting = t >= 39.45 && t < 40.1;
+  const fighting = t >= T_FIGHT && t < T_WRECK;
   reds.forEach((r, i) => {
     const p = redPaths[i](t);
-    const atGate = t >= 38.2;
-    r.visible = atGate ? i < 3 && t < 40.05 : true;
+    const atGate = t >= 38.31;
+    r.visible = atGate ? i < 3 && t < T_WRECK + 0.05 : true;
     r.position.set(p.x, 0, p.z);
     r.rotation.y = p.angle;
     const striking = !p.moving && t > 33.7;
     r.pose(striking ? { t, swing: t / 0.45 + i * 0.37 } : { walk: p.dist, moving: p.moving, t });
   });
-  yardStack.rotation.z = t > 33.9 && t < 38.2 ? Math.sin(t * 31) * 0.012 : 0;
-  barricade.visible = t >= 38.2 && t < 40.05;
+  yardStack.rotation.z = t > 33.9 && t < 38.3 ? Math.sin(t * 31) * 0.012 : 0;
+  barricade.visible = t >= 38.3 && t < T_WRECK;
   barricade.rotation.z = Math.sin(t * 37) * 0.02;
   fx.breach.play(t, T_BREAK, E0[0], E0[1], { spread: 1.6, size: 2, dur: 0.5, y: 0.6 });
   fx.hits.forEach((s, i) => {
     const sp = RED_SPOTS[i];
     const beat = 33.9 + Math.floor((t - 33.9) / 0.45) * 0.45 + i * 0.15;
     s.play(t, beat, sp[0] + (i === 0 ? -0.6 : 0.3), 1.2, sp[1] - 0.7, { size: 1.6, dur: 0.2 });
-    if (t < 33.9 || t >= 38.2) s.visible = false;
+    if (t < 33.9 || t >= 38.3) s.visible = false;
   });
 
   // income pile → king → barracks pad
@@ -524,7 +560,7 @@ function update(t, env) {
   padSwords.state(t >= T_PAID ? 'paid' : 'idle');
   const pp = 1 + (t >= T_PAID ? Math.sin((t - T_PAID) * 16) * 0.04 + bump(t, T_PAID, T_PAID + 0.25) * 0.15 : 0);
   padSwords.scale.set(pp, 1, pp);
-  const bs = pop(t, T_BARRACKS, 0.3) * 1.45;
+  const bs = pop(t, T_BARRACKS, 0.3) * 1.25;
   barracks.visible = built;
   barracks.scale.set(bs, bs * (1 + bump(t, T_BARRACKS, T_BARRACKS + 0.35) * 0.15), bs);
   fx.barracksFlash.play(t, T_BARRACKS - 0.05, BARR[0], BARR[1], { w: 4, h: 7, dur: 0.6 });
@@ -538,28 +574,28 @@ function update(t, env) {
     b.visible = t >= bluePaths[i].keys[0][0];
     b.position.set(p.x, 0, p.z);
     b.rotation.y = p.angle;
-    const striking = !p.moving && ((t > 39.5 && t < 40.1) || t > 41.0);
+    const striking = !p.moving && ((t > T_FIGHT && t < T_WRECK) || t > 40.85);
     b.pose(striking ? { t, swing: t / 0.4 + i * 0.3 } : { walk: p.dist, moving: p.moving, t });
     b.scale.setScalar(1.15 * pop(t, bluePaths[i].keys[0][0], 0.2));
   });
-  const mouth = onWay(0.2);
-  fx.fight.forEach((d, i) => d.play(t, 39.45 + i * 0.2 + Math.floor(clamp(t - 39.45 - i * 0.2, 0, 0.5) / 0.3) * 0.3, mouth[0] - 0.4 + i * 0.5, mouth[1] + (i - 1) * 0.6, { spread: 1.4, size: 1.8, dur: 0.45, y: 0.7 }));
+  const mouth = onWay(3.4);
+  fx.fight.forEach((d, i) => d.play(t, T_FIGHT + i * 0.1 + Math.floor(clamp(t - T_FIGHT - i * 0.1, 0, 0.3) / 0.2) * 0.2, mouth[0] - 0.4 + i * 0.5, mouth[1] + (i - 1) * 0.6, { spread: 1.4, size: 1.8, dur: 0.45, y: 0.7 }));
   fx.clash.forEach((s, i) => {
-    s.play(t, 39.5 + i * 0.13 + Math.floor(Math.max(0, t - 39.5) / 0.4) * 0.4, mouth[0] + (i - 1) * 0.7, 1.3, mouth[1] + (i - 1) * 0.4, { size: 1.8, dur: 0.2 });
+    s.play(t, T_FIGHT + i * 0.1 + Math.floor(Math.max(0, t - T_FIGHT) / 0.25) * 0.25, mouth[0] + (i - 1) * 0.7, 1.3, mouth[1] + (i - 1) * 0.4, { size: 1.8, dur: 0.2 });
     if (!fighting) s.visible = false;
   });
-  fx.wreck.play(t, 40.05, mouth[0], mouth[1], { spread: 2, size: 2.4, dur: 0.6, y: 1.2 });
+  fx.wreck.play(t, T_WRECK, mouth[0], mouth[1], { spread: 2, size: 2.4, dur: 0.6, y: 1.2 });
 
   // red camp captured house by house
-  const flips = [T_FLIP_A, 1e9, T_FLIP_C];
+  const flips = [T_FLIP_A, 42.92, T_FLIP_C];
   redHouses.forEach((hs, i) => {
     const flipped = t >= flips[i];
     hs.visible = !flipped;
-    const hit = t > 41.05 && !flipped && (i !== 1 || t > 42.5);
+    const hit = t > 40.9 && !flipped && (i !== 1 || t > 42.5);
     hs.rotation.z = hit ? Math.sin(t * 40) * 0.012 : 0;
     if (blueHouses[i]) {
       blueHouses[i].visible = flipped;
-      const s = 1.05 * (1 + bump(t, flips[i], flips[i] + 0.3) * 0.12);
+      const s = (i === 1 ? 1.45 : 0.85) * (1 + bump(t, flips[i], flips[i] + 0.3) * 0.12);
       blueHouses[i].scale.set(s, s, s);
     }
   });
@@ -569,15 +605,15 @@ function update(t, env) {
   fx.flipPuff[1].play(t, T_FLIP_C, HOUSE_C[0], HOUSE_C[1], { spread: 2, size: 2, dur: 0.5, y: 0.5 });
 
   // town hall
-  const home = t >= 43.03;
-  hallHouse.visible = home && t < T_SHELL;
-  hallHouse.scale.setScalar(1.45);
+  const home = t >= 43.12;
+  hallHouse.visible = t >= 38.6 && t < T_SHELL;
+  hallHouse.scale.setScalar(1.75);
   hallShell.visible = t >= T_SHELL && t < T_HALL;
   const ss = pop(t, T_SHELL, 0.3) * 1.55;
-  hallShell.scale.set(ss, ss * (0.75 + 0.25 * seg(t, T_SHELL, T_HALL)), ss);
+  hallShell.scale.set(ss, ss * 1.2 * (0.75 + 0.25 * seg(t, T_SHELL, T_HALL)), ss);
   hall.visible = t >= T_HALL;
   const hs2 = 1.55 * (1 + bump(t, T_HALL, T_HALL + 0.35) * 0.12);
-  hall.scale.set(hs2, hs2, hs2);
+  hall.scale.set(hs2, hs2 * 1.25, hs2);
   fx.shellFlash.play(t, T_SHELL - 0.05, HALL[0], HALL[1], { w: 4.5, h: 6, dur: 0.5 });
   fx.shellPuff.forEach((d, i) => d.play(t, T_SHELL + i * 0.17, HALL[0] + (i - 1) * 1.9, HALL[1] + 1.4, { spread: 1.2, size: 1.8, dur: 0.5, y: 0.5 }));
   fx.hallFlash.play(t, T_HALL - 0.05, HALL[0], HALL[1], { w: 5, h: 8, dur: 0.6 });
