@@ -6,7 +6,7 @@ const server = spawn('node', ['server.js', String(port)], { stdio: 'ignore' });
 await new Promise((r) => setTimeout(r, 400));
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome-stable', headless: 'new', args: ['--no-sandbox', '--use-angle=swiftshader', '--use-gl=angle', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage();
-await page.setViewport({ width: 440, height: 960 });
+await page.setViewport({ width: 440, height: 866 });
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e.stack || e)));
 await page.goto(`http://localhost:${port}/?t=0`, { waitUntil: 'load' });

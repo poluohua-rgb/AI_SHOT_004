@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
-const opt = { scale: 1, url: null, ref: null, sheet: null, clean: false, width: 264, out: join(root, 'out'), per: 4 };
+const opt = { q: '', scale: 1, url: null, ref: null, sheet: null, clean: false, width: 264, out: join(root, 'out'), per: 4 };
 const times = [];
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
@@ -22,6 +22,7 @@ for (let i = 0; i < args.length; i++) {
   else if (a === '--ref') opt.ref = args[++i];
   else if (a === '--sheet') opt.sheet = args[++i];
   else if (a === '--clean') opt.clean = true;
+  else if (a === '--q') opt.q = '&' + args[++i];
   else if (a === '--width') opt.width = Number(args[++i]);
   else if (a === '--per') opt.per = Number(args[++i]);
   else if (a === '--out') opt.out = args[++i];
@@ -51,13 +52,13 @@ if (!url) {
 
 const browser = await launch();
 const page = await browser.newPage();
-await page.setViewport({ width: 440, height: 960, deviceScaleFactor: opt.scale });
+await page.setViewport({ width: 440, height: 866, deviceScaleFactor: opt.scale });
 const errors = [];
 page.on('pageerror', (e) => errors.push(String(e.stack || e)));
 page.on('console', (m) => {
   if (m.type() === 'error' || m.type() === 'warning') errors.push(m.text());
 });
-await page.goto(`${url}?capture=1${opt.clean ? '&clean=1' : ''}`, { waitUntil: 'load' });
+await page.goto(`${url}?capture=1${opt.clean ? '&clean=1' : ''}${opt.q}`, { waitUntil: 'load' });
 try {
   await page.waitForFunction('window.__ready === true', { timeout: 20000 });
 } catch (e) {
@@ -73,7 +74,7 @@ for (const t of times) {
   await page.screenshot({ path: file });
   if (opt.ref) {
     const ref = join(opt.out, `ref_${t.toFixed(2)}.png`);
-    if (!existsSync(ref)) execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-ss', String(t), '-i', opt.ref, '-frames:v', '1', ref]);
+    if (!existsSync(ref)) execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-ss', String(t), '-i', opt.ref, '-frames:v', '1', '-update', '1', '-vf', 'crop=440:866:0:0', ref]);
     pairs.push([t, ref, file]);
   }
 }
@@ -83,7 +84,7 @@ if (server) server.kill();
 
 if (opt.sheet && pairs.length) {
   const w = opt.width;
-  const h = Math.round((w * 960) / 440);
+  const h = Math.round((w * 866) / 440);
   const rows = [];
   for (let i = 0; i < pairs.length; i += opt.per) rows.push(pairs.slice(i, i + opt.per));
   const tmp = [];

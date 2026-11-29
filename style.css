@@ -11,13 +11,13 @@ body {
   font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', 'WenQuanYi Micro Hei', sans-serif;
 }
 
-/* Logical 440x960 stage (same as the reference recording); scaled to fit by main.js */
+/* Logical 440x866 stage: the game picture of the reference recording, without the feed bar under it */
 #frame {
   position: absolute;
   left: 0;
   top: 0;
   width: 440px;
-  height: 960px;
+  height: 866px;
   transform-origin: 0 0;
   background: #000;
   overflow: hidden;
@@ -226,103 +226,6 @@ body {
   height: 2px;
   border-radius: 1px;
   background: #fff;
-}
-
-#caption {
-  position: absolute;
-  left: 16px;
-  top: 835px;
-  font-size: 16.5px;
-  line-height: 22px;
-  color: #fff;
-  text-shadow: 0 0 3px rgba(0, 0, 0, 0.35);
-  white-space: nowrap;
-}
-
-#bar {
-  position: absolute;
-  left: 0;
-  top: 866px;
-  width: 440px;
-  height: 94px;
-  background: #000;
-}
-
-#bar .avatar {
-  position: absolute;
-  left: 16px;
-  top: 9px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background-size: cover;
-}
-
-#bar .name {
-  position: absolute;
-  left: 68px;
-  top: 9px;
-  width: 110px;
-  font-size: 16.500px;
-  line-height: 23px;
-  letter-spacing: 0.6px;
-  color: #fff;
-}
-
-#bar .follow {
-  position: absolute;
-  left: 182px;
-  top: 21px;
-  width: 50px;
-  height: 22px;
-  border-radius: 4px;
-  background: #1aad3c;
-  color: #fff;
-  font-size: 12.500px;
-  font-weight: 700;
-  line-height: 22px;
-  text-align: center;
-}
-
-#bar .act {
-  position: absolute;
-  top: 10px;
-  width: 44px;
-  transform: translateX(-50%);
-  text-align: center;
-  color: #e6e6e6;
-}
-
-#bar .act svg {
-  width: 30px;
-  height: 30px;
-  display: block;
-  margin: 0 auto;
-}
-
-#bar .act i {
-  display: block;
-  font-style: normal;
-  font-size: 12.500px;
-  line-height: 18px;
-  margin-top: 1px;
-  color: #cfcfcf;
-}
-
-#bar .like {
-  left: 266px;
-}
-
-#bar .share {
-  left: 316px;
-}
-
-#bar .heart {
-  left: 363px;
-}
-
-#bar .cmt {
-  left: 411px;
 }
 
 body.clean #chrome {

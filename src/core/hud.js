@@ -273,10 +273,4 @@ export function initHud() {
   paint();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(paint);
 
-  // feed avatar: cartoon king
-  const av = document.querySelector('#bar .avatar');
-  if (av) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><rect width="44" height="44" fill="#3d8fe0"/><path d="M6 44c1-9 7-13 16-13s15 4 16 13z" fill="#2a57b8"/><ellipse cx="22" cy="24" rx="11" ry="11.5" fill="#f1c09a"/><path d="M11 25c0 9 5 14 11 14s11-5 11-14c-3 3-7 4-11 4s-8-1-11-4z" fill="#d9a441"/><path d="M15 30c2 3 4.5 4.5 7 4.500s5-1.5 7-4.500c-2 .8-4.5 1.2-7 1.200s-5-.4-7-1.200z" fill="#7a2f1b"/><path d="M10 17 9 6l6 4.500L22 3l7 7.500L35 6l-1 11z" fill="#ffd23a" stroke="#b57b0d" stroke-width="1"/><rect x="10" y="15" width="24" height="4" rx="1" fill="#e9a91a"/><circle cx="22" cy="12" r="1.8" fill="#e2483d"/><circle cx="17.5" cy="23" r="1.5" fill="#2b1a12"/><circle cx="26.5" cy="23" r="1.5" fill="#2b1a12"/><path d="M14.5 20.500l5 1M29.5 20.500l-5 1" stroke="#7a4a1e" stroke-width="1.6" stroke-linecap="round"/></svg>`;
-    av.style.backgroundImage = `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
-  }
 }

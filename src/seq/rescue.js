@@ -8,14 +8,14 @@ import { bubble, label, shout } from '../core/sprites.js';
 import { dust, floatUp, pillar, spark, stream } from '../core/fx.js';
 import { king } from '../models/chars.js';
 import { goldRock, pad, plankStack, stake, tower } from '../models/props.js';
-import { bump, clamp, counter, inPoly, lerp, pop, seg, track, walker } from '../core/util.js';
+import { bump, clamp, counter, inPoly, lerp, pop, resample, seg, track, walker } from '../core/util.js';
 import { alongKeys, LOOKS, person, trail } from './kit.js';
 import { ISLE, ISLE_C, L1C, L1POLY, L2C, L2POLY, SAND, SAND_O, sc, scCam, scKeys, seaWorld, SPOT, STK, TOWER2 } from './world1.js';
 
 const T1_START = 18.9;
 const T1_CLOSE = 21.45;
 const T1_LAND = 21.55;
-const T2_START = 28.3;
+const T2_START = 28.35;
 const T2_CLOSE = 30.6;
 const T2_LAND = 30.72;
 const T_YARD = 24.95;
@@ -25,6 +25,31 @@ const B2 = L2C[0];
 const J2 = L1C[L1C.length - 1];
 const J3 = L2C[L2C.length - 1];
 const LC1 = sc([11.5, -1.5]);
+
+// The second ride (27.27 – 30.77) is a different take in the reference: the outcrop sits a little nearer the
+// grove, still half under water, and the loop hugs it. The cut at 30.77 returns to the shared layout.
+const T_CUT2 = 30.77;
+const RIDE_D = [-0.9, -0.7];
+const J3R = ISLE.reduce((b, p) => (Math.hypot(p[0] - 5.6, p[1] - 13.2) < Math.hypot(b[0] - 5.6, b[1] - 13.2) ? p : b));
+const L2R = [B2, [12.9, 7.0], [13.3, 9.3], [13.8, 11.7], [13.5, 14.0], [12.1, 16.0], [9.7, 16.7], [7.3, 15.6], J3R];
+const L2RPOLY = [...resample(L2R, 0.5), sc([8.0, 10.5]), sc([10.4, 4.6])];
+
+// second ride: slower down the east side, faster round the bottom (arc length → time measured on the reference)
+function ride2Keys() {
+  const p = resample(L2R, 0.6);
+  const cum = [0];
+  for (let i = 1; i < p.length; i++) cum.push(cum[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+  const total = cum[cum.length - 1];
+  const map = [[0, T2_START], [0.24, 28.8], [0.5, 29.3], [0.75, 29.8], [0.92, 30.3], [1, T2_CLOSE]];
+  return p.map((q, i) => {
+    const u = cum[i] / total;
+    let j = 1;
+    while (j < map.length - 1 && u > map[j][0]) j++;
+    const [u0, t0] = map[j - 1];
+    const [u1, t1] = map[j];
+    return [t0 + ((u - u0) / (u1 - u0)) * (t1 - t0), q[0], q[1]];
+  });
+}
 
 const heroPath = walker([
   ...scKeys([
@@ -43,12 +68,12 @@ const heroPath = walker([
     [23.4, 10.6, -2.3],
     [24.5, 10.6, -2.3, 20],
     [25.3, 8.7, -3.9],
-    [27.3, 8.7, -3.9, 20],
+    [27.26, 8.7, -3.9, 20],
   ]),
-  [28.05, B2[0] - 0.5, B2[1] - 0.9],
+  [27.27, B2[0] - 0.5, B2[1] - 0.9],
   [T2_START, B2[0] - 0.5, B2[1] - 0.9, 0],
-  ...alongKeys(L2C, T2_START, T2_CLOSE, 0.6),
-  [30.76, J3[0] - 0.6, J3[1] - 0.8],
+  ...ride2Keys(),
+  [30.76, J3R[0] + 0.5, J3R[1] + 0.3],
   ...scKeys([
     [30.77, 5.8, 10.3],
     [32.2, 5.8, 10.3, 90],
@@ -108,12 +133,8 @@ const camTrack = track(scCam([
   [25.46, [11.6, -3.1, 42, 41]],
   [25.47, [8.4, -5.6, 36, 41]],
   [27.26, [8.5, -5.5, 36, 41]],
-  [27.27, [0, 0, 42, 41]],
-  [28.2, [0, 0, 42, 41]],
-  [28.8, [0, 0, 41, 41]],
-  [29.6, [0, 0, 41, 41]],
-  [30.3, [0, 0, 41, 41]],
-  [30.76, [0, 0, 42, 41]],
+  [27.27, [0, 0, 38, 41]],
+  [30.76, [0, 0, 38, 41]],
   [30.77, [8.5, 9.4, 42, 41]],
   [32.17, [8.6, 9.6, 42, 41]],
 ]));
@@ -126,8 +147,8 @@ const woodHud = counter([
   [18.8, 0],
   [25.7, 0],
   [26.75, 600],
-  [27.5, 600],
-  [28.55, 0],
+  [27.35, 600],
+  [28.4, 0],
 ]);
 const carryTrack = track([
   [16.95, 0],
@@ -137,8 +158,8 @@ const carryTrack = track([
   [18.8, 0],
   [25.7, 0],
   [26.75, 18],
-  [27.5, 18],
-  [28.55, 0],
+  [27.35, 18],
+  [28.4, 0],
 ]);
 
 const CHOPS = [];
@@ -154,6 +175,8 @@ let fHead;
 let land0;
 let land1;
 let land2;
+let land2r;
+let f2r;
 let hero;
 let carry;
 let twr;
@@ -179,21 +202,24 @@ function build() {
   land0 = land(ISLE, SAND, SAND_O);
   land1 = land(L1POLY, SAND, { ...SAND_O, y: 0.026 });
   land2 = land(L2POLY, SAND, { ...SAND_O, y: 0.032 });
-  root.add(land0, land1, land2);
+  land2r = land(L2RPOLY, SAND, { ...SAND_O, y: 0.032 });
+  root.add(land0, land1, land2, land2r);
 
   fIsle = new Fence(ISLE_C, { closed: true, seed: 11 });
   f1 = new Fence(L1C, { sink: 0.2, seed: 21 });
   f2 = new Fence(L2C, { sink: 0.2, seed: 31 });
   trail(f1, heroPath, T1_START - 0.05, T1_CLOSE, 0.1);
-  trail(f2, heroPath, T2_START - 0.05, T2_CLOSE, 0.1);
+  f2r = new Fence(L2R, { sink: 0.2, seed: 33 });
+  trail(f2r, heroPath, T2_START - 0.05, T2_CLOSE, 0.1);
   for (let i = 0; i < fIsle.n; i++) {
     const [x, z] = fIsle.pts[i];
     if (inPoly(x, z, L1POLY)) fIsle.gone[i] = T1_LAND;
-    else if (inPoly(x, z, L2POLY)) fIsle.gone[i] = T2_LAND;
+    else if (inPoly(x, z, L2RPOLY)) fIsle.gone[i] = T2_LAND;
+    else if (inPoly(x, z, L2POLY)) fIsle.gone[i] = T_CUT2;
   }
-  for (let i = 0; i < f1.n; i++) if (inPoly(f1.pts[i][0], f1.pts[i][1], L2POLY) && i > 3) f1.gone[i] = T2_LAND;
+  for (let i = 0; i < f1.n; i++) if (inPoly(f1.pts[i][0], f1.pts[i][1], L2POLY) && i > 3) f1.gone[i] = inPoly(f1.pts[i][0], f1.pts[i][1], L2RPOLY) ? T2_LAND : T_CUT2;
   fHead = new Fence(clusterPts(0, 0, 1, 0.5), { raw: true, sink: 0.2, seed: 7 });
-  root.add(fIsle.group, f1.group, f2.group, fHead.group);
+  root.add(fIsle.group, f1.group, f2.group, f2r.group, fHead.group);
 
   hero = king({ scale: 1.12 });
   hero.scale.set(1.55, 1.1, 0.95);
@@ -296,8 +322,9 @@ function camAt(t, h) {
   if (t < 19.2) k = seg(t, 18.5, 19.2);
   const fx0 = t < 20.77 ? c[0] : h.x;
   const fz0 = t < 20.77 ? c[1] : h.z;
-  const oz = t < 20.77 ? -0.6 : 0.9;
-  return [lerp(fx0, h.x, k), lerp(fz0, h.z + oz, k), c[2], c[3]];
+  const oz = t < 20.77 ? -0.6 : -0.8 - 0.9 * seg(t, 28.4, 28.9);
+  const ox = t < 20.77 ? 0 : -0.8 * seg(t, 28.4, 29.3);
+  return [lerp(fx0, h.x + ox, k), lerp(fz0, h.z + oz, k), c[2], c[3]];
 }
 
 function update(t, env) {
@@ -311,19 +338,25 @@ function update(t, env) {
 
   // land + fences
   land1.reveal(seg(t, T1_LAND, T1_LAND + 0.15));
-  land2.reveal(seg(t, T2_LAND, T2_LAND + 0.15));
+  const take2 = t >= 27.27 && t < T_CUT2;
+  land2.reveal(t >= T_CUT2 ? 1 : 0);
+  land2r.visible = t < T_CUT2;
+  land2r.reveal(seg(t, T2_LAND, T2_LAND + 0.15));
   f1.sink = t >= T1_LAND ? 0 : 0.2;
-  f2.sink = t >= T2_LAND ? 0 : 0.2;
+  f2.group.visible = t >= T_CUT2;
+  f2r.group.visible = t < T_CUT2;
+  f2r.sink = t >= T2_LAND ? 0 : 0.2;
   fIsle.update(t);
   f1.update(t);
   f2.update(t);
+  f2r.update(t);
 
   // the travelling fence head (bundle of posts the king drags along)
   const laying1 = t >= 18.45 && t < T1_CLOSE + 0.05;
-  const laying2 = t >= 28.0 && t < T2_CLOSE + 0.05;
+  const laying2 = t >= 27.8 && t < T2_CLOSE + 0.05;
   fHead.group.visible = laying1 || laying2;
   if (laying1 || laying2) {
-    const t0 = laying1 ? 18.45 : 28.0;
+    const t0 = laying1 ? 18.45 : 27.8;
     const ts = laying1 ? T1_START : T2_START;
     const start = laying1 ? B1 : B2;
     const k = seg(t, ts, ts + 0.25);
@@ -338,7 +371,7 @@ function update(t, env) {
     fx.headGlow.play(t, t0, hx, 0.9, hz, { size: 3.4, dur: 0.75, spin: 0 });
   } else fx.headGlow.visible = false;
   fx.headFlash1.play(t, 18.45, B1[0], B1[1] - 0.5, { w: 2.2, h: 5, dur: 0.5 });
-  fx.headFlash2.play(t, 28.0, B2[0], B2[1] + 0.5, { w: 2.2, h: 5, dur: 0.5 });
+  fx.headFlash2.play(t, 27.8, B2[0], B2[1] + 0.5, { w: 2.2, h: 5, dur: 0.5 });
   fx.land1.play(t, T1_LAND, LC1[0], LC1[1], { spread: 3.4, size: 3, dur: 0.5, y: 0.3 });
   fx.land2.play(t, T2_LAND, G[0], G[1], { spread: 3, size: 3, dur: 0.5, y: 0.3 });
 
@@ -411,7 +444,7 @@ function update(t, env) {
   fx.planksIn1.play(t, { t0: 16.98, t1: 17.35, from: [STK[0], 1.6, STK[1]], to: back, arc: 1.2, dur: 0.3 });
   fx.planksIn2.play(t, { t0: 25.7, t1: 26.7, from: [SPOT.grove[1][0], 2.2, SPOT.grove[1][1]], to: back, arc: 1.6, dur: 0.35 });
   fx.planksOut1.play(t, { t0: 18.25, t1: 18.75, from: back, to: [B1[0], 0.8, B1[1] - 0.5], arc: 1.4, dur: 0.3 });
-  fx.planksOut2.play(t, { t0: 27.55, t1: 28.5, from: back, to: [B2[0], 0.8, B2[1] + 0.5], arc: 1.4, dur: 0.3 });
+  fx.planksOut2.play(t, { t0: 27.4, t1: 28.4, from: back, to: [B2[0], 0.8, B2[1] + 0.5], arc: 1.4, dur: 0.3 });
 
   // lumber yard
   const landed1 = t >= T1_LAND;
@@ -428,14 +461,20 @@ function update(t, env) {
 
   // gold outcrop + the two stuck on it
   const landed2 = t >= T2_LAND;
-  gold.position.y = landed2 ? 0 : -0.12;
+  gold.position.set(G[0] + (take2 ? RIDE_D[0] : 0), landed2 ? 0 : take2 ? -0.95 : -0.12, G[1] + (take2 ? RIDE_D[1] : 0));
   const q1 = g1Path(t);
   const q2 = g2Path(t);
+  if (take2) {
+    q1.x += RIDE_D[0];
+    q1.z += RIDE_D[1];
+    q2.x += RIDE_D[0] + 0.5;
+    q2.z += RIDE_D[1];
+  }
   if (!landed2) {
-    g1.position.set(q1.x, 1.5, q1.z);
+    g1.position.set(q1.x, take2 ? 0.7 : 1.5, q1.z);
     g1.rotation.y = Math.sin(t * 3) * 0.3;
     g1.use(false, { t, wave: 1 });
-    g2.position.set(q2.x, 0.1, q2.z);
+    g2.position.set(q2.x, take2 ? -0.35 : 0.1, q2.z);
     g2.rotation.y = -0.5;
     g2.use(false, { t: t + 1, wave: 1 });
   } else {
@@ -446,7 +485,7 @@ function update(t, env) {
     g2.rotation.y = q2.angle;
     g2.use(true, { t, swing: t / 0.5 + 0.4 });
   }
-  sprites.sos3.position.set(q1.x, 2.6, q1.z);
+  sprites.sos3.position.set(q1.x, take2 ? 1.9 : 2.6, q1.z);
   sprites.sos3.show(t, 27.3, T2_LAND, 1 + Math.sin(t * 9) * 0.05);
 
   padSwords.visible = padEmpty.visible = landed2;

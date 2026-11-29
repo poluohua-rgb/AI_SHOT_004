@@ -20,9 +20,9 @@ const alarmEl = document.getElementById('alarm');
 let scale = 1;
 
 export function fit() {
-  const s = Math.min(window.innerWidth / W, window.innerHeight / 960);
+  const s = Math.min(window.innerWidth / W, window.innerHeight / H);
   scale = s;
-  frame.style.transform = `translate(${Math.round((window.innerWidth - W * s) / 2)}px, ${Math.round((window.innerHeight - 960 * s) / 2)}px) scale(${s})`;
+  frame.style.transform = `translate(${Math.round((window.innerWidth - W * s) / 2)}px, ${Math.round((window.innerHeight - H * s) / 2)}px) scale(${s})`;
   const pr = Math.min(Math.max(s * (window.devicePixelRatio || 1), 1), 2.5);
   renderer.setPixelRatio(pr);
   renderer.setSize(W, H, false);

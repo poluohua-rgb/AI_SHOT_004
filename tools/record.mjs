@@ -37,7 +37,7 @@ let done = 0;
 const started = Date.now();
 async function worker(k) {
   const page = await browser.newPage();
-  await page.setViewport({ width: 440, height: 960 });
+  await page.setViewport({ width: 440, height: 866 });
   page.on('pageerror', (e) => errors.push(String(e.stack || e)));
   await page.goto(`http://localhost:${port}/?capture=1${clean ? '&clean=1' : ''}`, { waitUntil: 'load' });
   await page.waitForFunction('window.__ready === true', { timeout: 60000 });
