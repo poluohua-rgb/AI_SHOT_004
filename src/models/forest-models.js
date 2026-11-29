@@ -15,7 +15,7 @@ const CREAM = 0xe6dcc6;
 
 /** Unit-height hexagonal stone pillar (origin at the base, flat-to-flat ≈ 1.3). Instance it and scale Y. */
 export function hexPillar() {
-  const g = group(cyl(0.76, 0.78, 0.9, 0x7f8ba6, { y: 0.45, seg: 6, outline: false }), cyl(0.68, 0.76, 0.1, 0xa3aec8, { y: 0.95, seg: 6, outline: false }));
+  const g = group(cyl(0.7, 0.72, 0.9, 0x7f8ba6, { y: 0.45, seg: 6, outline: false }), cyl(0.62, 0.7, 0.1, 0xa3aec8, { y: 0.95, seg: 6, outline: false }));
   return bake(g, { flat: true, outline: false });
 }
 

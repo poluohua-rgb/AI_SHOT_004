@@ -1,5 +1,7 @@
 // Small helpers shared by the choreographed sequences.
+import * as THREE from 'three';
 import { resample } from '../core/util.js';
+import { biped } from '../models/chars.js';
 
 /**
  * Walker keys that travel along a polyline at constant speed between t0 and t1.
@@ -47,3 +49,27 @@ export function at(cam, fx, fy) {
   const h = (w * 866) / 440 / Math.sin((cam[3] * Math.PI) / 180);
   return [cam[0] + (fx - 0.5) * w, cam[1] + (fy - 0.5) * h];
 }
+
+/**
+ * A villager that can pick up a tool: two bipeds in one group.
+ *   v.use(withTool, poseArgs)
+ */
+export function person(opts, tool) {
+  const plain = biped(opts);
+  const tooled = biped({ ...opts, tool });
+  const g = new THREE.Group();
+  g.add(plain, tooled);
+  g.use = (withTool, p) => {
+    plain.visible = !withTool;
+    tooled.visible = withTool;
+    (withTool ? tooled : plain).pose(p);
+  };
+  return g;
+}
+
+export const LOOKS = {
+  blond: { shirt: 0xcfa46a, pants: 0x6a4b33, hair: 0xe3c27e, skin: 0xf0c9a0 },
+  dark: { shirt: 0xe8e2d6, pants: 0x3a3a44, hair: 0x2a2422 },
+  brown: { shirt: 0xe8e2d6, pants: 0x4a4038, hair: 0x6a4026, beard: 0x6a4026 },
+  white: { shirt: 0xd8d2c6, pants: 0x4a4038, hair: 0xf2f0ea, beard: 0xf2f0ea, skin: 0xe9b48f },
+};

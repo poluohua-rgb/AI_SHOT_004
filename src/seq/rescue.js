@@ -6,10 +6,10 @@ import { blobShadow, land } from '../core/ground.js';
 import { clusterPts, Fence } from '../core/fence.js';
 import { bubble, label, shout } from '../core/sprites.js';
 import { dust, floatUp, pillar, spark, stream } from '../core/fx.js';
-import { biped, king } from '../models/chars.js';
+import { king } from '../models/chars.js';
 import { goldRock, pad, plankStack, stake, tower } from '../models/props.js';
 import { bump, clamp, counter, inPoly, lerp, pop, seg, track, walker } from '../core/util.js';
-import { alongKeys, trail } from './kit.js';
+import { alongKeys, LOOKS, person, trail } from './kit.js';
 import { ISLE, ISLE_C, L1C, L1POLY, L2C, L2POLY, SAND, SAND_O, sc, scCam, scKeys, seaWorld, SPOT, STK, TOWER2 } from './world1.js';
 
 const T1_START = 18.9;
@@ -172,21 +172,6 @@ let g2;
 let sprites;
 let fx;
 
-function person(opts, tool) {
-  const plain = biped(opts);
-  const tooled = biped({ ...opts, tool });
-  const g = new THREE.Group();
-  g.add(plain, tooled);
-  g.plain = plain;
-  g.tooled = tooled;
-  g.use = (withTool, p) => {
-    plain.visible = !withTool;
-    tooled.visible = withTool;
-    (withTool ? tooled : plain).pose(p);
-  };
-  return g;
-}
-
 function build() {
   root = new THREE.Group();
   w = seaWorld(root);
@@ -211,7 +196,7 @@ function build() {
   root.add(fIsle.group, f1.group, f2.group, fHead.group);
 
   hero = king({ scale: 1.12 });
-  hero.scale.set(1.65, 1.3, 1.2);
+  hero.scale.set(1.55, 1.1, 0.95);
   hero.add(blobShadow(0.8, 0.25));
   carry = new THREE.Group();
   carry.planks = [];
@@ -265,10 +250,10 @@ function build() {
   padEmpty.rotation.y = 0.3;
   root.add(padSwords, padEmpty);
 
-  v1 = person({ shirt: 0xcfa46a, pants: 0x6a4b33, hair: 0xe3c27e, skin: 0xf0c9a0 }, 'axe');
-  v2 = person({ shirt: 0xe8e2d6, pants: 0x3a3a44, hair: 0x2a2422 }, 'axe');
-  g1 = person({ shirt: 0xe8e2d6, pants: 0x4a4038, hair: 0x6a4026, beard: 0x6a4026 }, 'hammer');
-  g2 = person({ shirt: 0xd8d2c6, pants: 0x4a4038, hair: 0xf2f0ea, beard: 0xf2f0ea, skin: 0xe9b48f }, 'pick');
+  v1 = person(LOOKS.blond, 'axe');
+  v2 = person(LOOKS.dark, 'axe');
+  g1 = person(LOOKS.brown, 'hammer');
+  g2 = person(LOOKS.white, 'pick');
   for (const v of [v1, v2, g1, g2]) v.scale.setScalar(1.15);
   root.add(v1, v2, g1, g2);
 

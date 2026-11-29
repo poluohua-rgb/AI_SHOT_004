@@ -86,37 +86,37 @@ const manKeys = [
 
 // crocodile: [t, [x, z, headingDeg]]
 const crocKeys = [
-  [0, [8.7, -0.3, 262]],
-  [0.66, [8.2, -0.3, 262]],
-  [0.67, [3.4, -2.5, 213]],
-  [3.0, [2.4, -3.2, 225], 'inout'],
-  [5.2, [2.6, -3.6, 215], 'inout'],
-  [6.3, [-0.9, -5.4, 378], 'inout'],
-  [6.6, [-1.2, -4.6, 380]],
-  [7.85, [-1.2, -4.6, 380]],
-  [8.25, [-1.5, -9.5, 300], 'out'],
-  [9.5, [-6.5, -12.5, 300]],
-  [9.51, [-5.0, -11.0, 400]],
-  [10.35, [0.7, -6.9, 357], 'out'],
-  [12.5, [0.7, -6.9, 357]],
+  [0, [4.5, -4.3, 330]],
+  [0.66, [4.3, -4.2, 330]],
+  [0.67, [2.2, -5.2, 345]],
+  [3.0, [1.5, -4.75, 345], 'inout'],
+  [5.2, [1.6, -4.9, 348], 'inout'],
+  [6.3, [-1.7, -4.6, 385], 'inout'],
+  [6.6, [-1.9, -4.0, 385]],
+  [7.85, [-1.9, -4.0, 385]],
+  [8.25, [-3.6, -5.6, 330], 'out'],
+  [9.6, [-4.6, -6.2, 335]],
+  [10.35, [-2.1, -5.6, 390], 'out'],
+  [12.5, [-2.1, -5.6, 390]],
 ];
 
 const camKeys = [
   [0, [0.5, -0.4, 30, 37]],
   [0.66, [0.4, -0.4, 30, 37]],
-  [0.67, [4.0, 5.85, 38.8, 55]],
-  [1.5, [3.2, 5.0, 39, 55], 'inout'],
-  [2.3, [0.2, 3.2, 42, 55], 'inout'],
-  [3.0, [-0.25, 3.2, 44, 55], 'inout'],
-  [5.5, [-0.25, 3.2, 44, 55]],
+  [0.67, [4.0, 5.85, 33, 55]],
+  [1.5, [3.2, 5.0, 33.5, 55], 'inout'],
+  [2.3, [0.2, 3.2, 36, 55], 'inout'],
+  [3.0, [-0.25, 3.2, 37.5, 55], 'inout'],
+  [5.5, [-0.25, 3.2, 37.5, 55]],
   [6.4, [-0.6, 0.2, 28, 55], 'inout'],
   [7.8, [-0.6, 0.2, 28, 55]],
-  [8.35, [4.4, 0.1, 25.5, 41], 'inout'],
-  [9.5, [4.3, 0.1, 25.5, 41], 'inout'],
-  [10.0, [2.0, 0.1, 25.5, 41], 'inout'],
-  [10.6, [1.4, -2.0, 25.5, 41], 'inout'],
-  [12.5, [1.4, -2.0, 25.5, 41]],
-  [14.8, [1.6, -1.7, 25.5, 41], 'inout'],
+  [8.35, [4.6, -0.86, 42, 41], 'inout'],
+  [9.5, [3.6, -1.2, 42, 41], 'inout'],
+  [10.0, [3.6, -0.8, 41, 41], 'inout'],
+  [10.6, [1.2, -1.64, 40, 41], 'inout'],
+  [12.5, [0.9, -2.76, 37, 41], 'inout'],
+  [13.5, [1.4, -2.76, 37, 41], 'inout'],
+  [14.8, [2.25, -1.47, 37, 41], 'inout'],
 ];
 
 const coinHud = counter([
@@ -206,6 +206,7 @@ function build() {
   root.add(fRest.group, fTop.group, fRaft.group);
 
   hero = king({ scale: 1.12 });
+  hero.scale.set(1.55, 1.1, 0.95);
   root.add(hero);
   hero.add(blobShadow(0.8, 0.25));
   man = villager();
@@ -222,24 +223,24 @@ function build() {
   twr = tower();
   twr.position.set(TOWER[0], 0, TOWER[1]);
   root.add(twr);
-  buildPad = pad('tower', 20, 1.9);
+  buildPad = pad('tower', 20, 3.3);
   buildPad.position.set(PAD[0], 0.03, PAD[1]);
   buildPad.rotation.y = 0.25;
   root.add(buildPad);
 
-  stk = stake(3.4, 4);
+  stk = stake(5.5, 4, 0.42);
   stk.position.set(6.5, 0, 2.8);
   root.add(stk);
 
   bubbles = {
-    cry: bubble('😭', 2.1),
-    shake: bubble('🤝', 2.1),
-    pain: bubble('😣', 2.0),
-    happy: bubble('😃', 2.0),
-    rich: bubble('🤑', 2.0),
-    bang1: bang('!!', 2.6),
-    bang2: bang('!!', 2.3),
-    bang3: bang('!!', 2.0),
+    cry: bubble('😭', 2.6),
+    shake: bubble('🤝', 2.6),
+    pain: bubble('😣', 2.6),
+    happy: bubble('😃', 2.6),
+    rich: bubble('🤑', 2.6),
+    bang1: bang('!!', 2.8),
+    bang2: bang('!!', 2.6),
+    bang3: bang('!!', 2.4),
   };
   for (const b of Object.values(bubbles)) root.add(b);
 
@@ -309,6 +310,7 @@ function update(t, env) {
   const dead = t >= T_DIE;
   croc.visible = !dead;
   croc.position.set(k[0], 0, k[1]);
+  croc.scale.setScalar(t < 0.67 ? 1.2 : 1.1);
   croc.rotation.y = k[2] * (Math.PI / 180);
   const biting1 = t > 6.5 && t < T_CLOSE;
   const biting2 = t > 10.4 && t < T_DIE;
@@ -321,11 +323,11 @@ function update(t, env) {
   flash = Math.max(flash, bump(t, T_CLOSE, T_CLOSE + 0.3) * 0.5);
   const lunge = biting1 || biting2 ? Math.abs(Math.sin(t * 10)) * 0.25 : 0;
   croc.translateZ(lunge);
-  croc.pose({ t, jaw, swim: biting1 || biting2 ? 1 : 0.6, flash: flash * 0.75, sink: t < 0.67 ? -0.25 : 0.2, pitch: -roar * 0.25 - (t < 0.67 ? 0.12 : 0), curl: t > 0.67 && t < 5.5 ? 1.3 : 0 });
+  croc.pose({ t, jaw, swim: biting1 || biting2 ? 1 : 0.6, flash: flash * 0.75, sink: t < 0.67 ? -0.3 : 0.2, pitch: -roar * 0.25 - (t < 0.67 ? 0.22 : 0), curl: t > 0.67 && t < 5.5 ? 1.3 : 0 });
   const hpOn = t > 10.7 && !dead;
   crocHp.visible = hpOn;
   if (hpOn) {
-    crocHp.position.set(k[0], 2.6, k[1] + 1.5);
+    crocHp.position.set(k[0] + 0.8, 2.6, k[1] + 1.4);
     crocHp.set(crocHpTrack(t));
   }
 
@@ -334,7 +336,7 @@ function update(t, env) {
   fRaft.clearShake();
   if (biting1) for (let i = 0; i < fRaft.n; i++) fRaft.shake(i, 0.5);
   for (let i = 0; i < fTop.n; i++) {
-    const near = biting2 && Math.abs(fTop.pts[i][0] - 0.6) < 1.1;
+    const near = biting2 && Math.abs(fTop.pts[i][0] - 0.3) < 1.1;
     if (near) fTop.shake(i, 0.7);
     fTop.bandColorAt(i, near && Math.sin(t * 20) > -0.3 ? RED : 0x2b62d9);
   }
@@ -350,7 +352,7 @@ function update(t, env) {
   buildPad.scale.set(padIn, 1, padIn);
   const ts = pop(t, T_TOWER, 0.3);
   twr.visible = ts > 0;
-  twr.scale.set(ts * 1.35, ts * 1.35 * (1 + bump(t, T_TOWER, T_TOWER + 0.35) * 0.15), ts * 1.35);
+  twr.scale.set(ts * 1.2, ts * 1.2 * (1 + bump(t, T_TOWER, T_TOWER + 0.35) * 0.15), ts * 1.2);
   const aim = Math.atan2(k[0] - TOWER[0], k[1] - TOWER[1]);
   twr.archer.rotation.y = dead ? lerp(aim, 2.6, smooth(seg(t, T_DIE, T_DIE + 0.6))) : t > 10.3 ? aim : 2.6;
   stk.visible = onLand;
@@ -366,11 +368,11 @@ function update(t, env) {
   B.shake.show(t, 3.55, 4.75);
   B.bang2.position.set(h.x, 2.9, h.z - 0.3);
   B.bang2.show(t, 5.9, 6.35);
-  B.pain.position.set(h.x, 2.6, h.z);
+  B.pain.position.set(h.x, 2.9, h.z);
   B.pain.show(t, 6.4, 8.25);
-  B.happy.position.set(h.x, 2.6, h.z);
+  B.happy.position.set(h.x, 2.9, h.z);
   B.happy.show(t, 8.4, 9.45);
-  B.rich.position.set(h.x, 2.6, h.z);
+  B.rich.position.set(h.x, 2.9, h.z);
   B.rich.show(t, 12.0, 13.75);
   B.bang3.position.set(m.x - 0.2, 2.5, m.z);
   B.bang3.show(t, 14.3, 14.85);
@@ -390,18 +392,18 @@ function update(t, env) {
   F.flash.play(t, T_TOWER - 0.05, TOWER[0], TOWER[1], { w: 2.6, h: 6, dur: 0.6 });
   // tower shots
   SHOTS.forEach((s, i) => {
-    const from = [TOWER[0], 4.1, TOWER[1]];
-    const to = [k[0], 0.9, k[1] + 2.5];
+    const from = [TOWER[0], 3.6, TOWER[1]];
+    const to = [k[0] + 1.2, 0.8, k[1] + 2.2];
     F.bolts[i].play(t, s, from, to, { dur: 0.16, len: 2.2, w: 0.09 });
     F.hits[i].play(t, s + 0.16, to[0], to[1], to[2], { size: 2.2, dur: 0.25 });
   });
-  F.bite[0].play(t, 10.5 + Math.floor((t - 10.5) / 0.3) * 0.3, 0.6, 0.6, -1.6, { size: 2.2, dur: 0.3, spin: 0 });
+  F.bite[0].play(t, 10.5 + Math.floor((t - 10.5) / 0.3) * 0.3, 0.3, 0.6, -1.9, { size: 2.2, dur: 0.3, spin: 0 });
   F.bite[0].visible = F.bite[0].visible && biting2;
   F.bite[1].visible = false;
   // death burst → coins
-  F.boom.play(t, T_DIE, 0.7, -6.6, { spread: 2.4, size: 2.2, dur: 0.55, y: 0.8 });
+  F.boom.play(t, T_DIE, -1.4, -5.6, { spread: 2.4, size: 2.2, dur: 0.55, y: 0.8 });
   v3.set(h.x, 1.2, h.z);
-  F.coins.play(t, { t0: T_DIE, x: 0.7, z: -6.6, y: 1, spread: 2.6, up: 7, ground: 0.06, collect: T_COLLECT, collectSpan: 0.4, to: [h.x, 1.1, h.z] });
+  F.coins.play(t, { t0: T_DIE, x: -1.4, z: -5.6, y: 1, spread: 2.6, up: 7, ground: 0.06, collect: T_COLLECT, collectSpan: 0.4, to: [h.x, 1.1, h.z] });
 }
 
 export default { name: 'croc', start: 0, end: 14.8, build, update };
