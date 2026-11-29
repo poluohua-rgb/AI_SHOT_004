@@ -66,12 +66,20 @@ const woodHud = counter([
   [105.5, 638],
   [105.6, 375],
   [105.8, 0],
-  [110.2, 0],
+  [110.25, 0],
   [110.3, 80],
-  [110.5, 286],
+  [110.4, 160],
+  [110.48, 200],
+  [110.62, 200],
+  [110.7, 286],
   [110.8, 400],
-  [111.2, 600],
-  [111.5, 800],
+  [110.92, 400],
+  [111.0, 600],
+  [111.22, 600],
+  [111.3, 700],
+  [111.4, 800],
+  [111.52, 800],
+  [111.6, 873],
   [111.8, 1000],
   [112.1, 1203],
   [112.5, 1220],
@@ -80,10 +88,15 @@ const woodHud = counter([
   [113.8, 1274],
   [114.3, 1299],
   [114.6, 1314],
+  [114.7, 1319],
   [114.8, 1320],
-  [115.0, 856],
+  [114.9, 1073],
+  [115.0, 880],
+  [115.1, 732],
+  [115.2, 454],
   [115.3, 237],
-  [115.5, 30],
+  [115.4, 113],
+  [115.5, 23],
   [115.6, 26],
   [115.8, 37],
   [116.0, 44],
@@ -636,7 +649,7 @@ function build() {
   props.mill.position.set(L.SAW.pos[0], 0, L.SAW.pos[1]);
   props.mill.rotation.y = L.SAW.ry;
   props.heap.position.set(L.GOLD[0], 0, L.GOLD[1]);
-  props.heap.scale.setScalar(1.3);
+  props.heap.scale.setScalar(1.62);
   for (const k of ['cartWood', 'cartRed', 'cartBlue']) {
     props[k].position.set(L.CART[0], 0, L.CART[1]);
     props[k].rotation.y = -0.35;
@@ -694,8 +707,7 @@ function build() {
     help: shout('救救我!', 1.5),
     alarm: [M.redMark(1.25), M.redMark(1.25)],
     hungry: [M.needBubble('hungry', 1.7), M.needBubble('hungry', 1.7)],
-    eat: [M.needBubble('eat', 1.7), M.needBubble('eat', 1.7)],
-    done: [M.needBubble('done', 1.7), M.needBubble('done', 1.7)],
+    fed: [1, 1, 2, 2, 3, 3].map((k) => M.needBubble(`fill${k}`, 1.7)),
     dots: M.dotsBubble(0.55),
     upg: [0, 0.34, 0.67, 1].map((f) => M.upgradeBubble(f, 1.9)),
     check: M.checkBubble(1.7),
@@ -772,9 +784,10 @@ function update(t, env) {
   land.tick(t);
   land.dusk(dusk(t));
   town.update(t);
-  const hud = [['wood', woodHud(t)]];
-  if (t >= 99.8) hud.push(['meat', meatHud(t)]);
-  if (t >= 120.25) hud.push(['gold', goldHud(t)]);
+  const lag = t > 116 ? 0.03 : 0;
+  const hud = [['wood', woodHud(t - lag)]];
+  if (t >= 99.8) hud.push(['meat', meatHud(t - lag)]);
+  if (t >= 120.25) hud.push(['gold', goldHud(t - lag)]);
   env.hud(hud);
 
   const shotA = t < T_CUT1;
@@ -1036,11 +1049,15 @@ function update(t, env) {
     const z = L.LYING[i][1] - 0.5;
     const y = 0.9 + Math.sin(t * 3 + i) * 0.05;
     S.hungry[i].position.set(x, y, z);
-    S.hungry[i].show(t, 103.0 + i * 0.05, 108.45);
-    S.eat[i].position.set(x, y, z);
-    S.eat[i].show(t, 108.45, 109.0);
-    S.done[i].position.set(x, y, z);
-    S.done[i].show(t, 109.0, 109.4);
+    S.hungry[i].show(t, 103.0 + i * 0.05, 1e9);
+    S.hungry[i].visible = t >= 103.0 + i * 0.05 && t < 108.42;
+    const level = t < 108.42 ? -1 : t < 108.62 ? 0 : t < 108.82 ? 1 : 2;
+    for (let k = 0; k < 3; k++) {
+      const b = S.fed[k * 2 + i];
+      b.position.set(x, y, z);
+      b.size(k === 2 ? 1 + bump(t, 108.82, 109.05) * 0.12 : 1);
+      b.visible = k === level && t < 109.2;
+    }
   });
   S.dots.position.set(W[1].x + 1.1, 2.3, W[1].z);
   S.dots.show(t, 112.85, 113.4);

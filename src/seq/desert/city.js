@@ -160,9 +160,10 @@ function houseSpots() {
   const out = [];
   const rnd = rng(41);
   const rings = [
-    [4.7, 7, 0.3],
-    [8.2, 11, 0.1],
-    [11.5, 15, 0.25],
+    [4.3, 8, 0.3],
+    [7.0, 12, 0.1],
+    [9.7, 17, 0.25],
+    [12.2, 22, 0.6],
   ];
   for (const [r, n, off] of rings) {
     for (let i = 0; i < n; i++) {
@@ -171,7 +172,7 @@ function houseSpots() {
       const x = CX + Math.cos(a) * rr;
       const z = CZ + Math.sin(a) * rr * 0.96;
       const turn = Math.floor(rnd() * 4) * (Math.PI / 2) + (rnd() - 0.5) * 0.5;
-      if (SPECIAL.some((s) => Math.hypot(x - s[0], z - s[1]) < s[2])) continue;
+      if (SPECIAL.some((s) => Math.hypot(x - s[0], z - s[1]) < s[2] - 0.3)) continue;
       out.push({ x, z, ry: turn, s: 0.92 + rnd() * 0.18, t: T_TOWN + ((rr - 4) / 8.5) * 0.3 + rnd() * 0.04 });
     }
   }
@@ -230,7 +231,7 @@ export function buildCity() {
     if (town) {
       spots.forEach((h, i) => {
         const k = t < h.t ? 0 : easeOutBack(clamp((t - h.t) / 0.22));
-        homes.set(i, h.x, 0, h.z, h.ry, h.s * k * 0.8);
+        homes.set(i, h.x, 0, h.z, h.ry, h.s * k * 0.86);
       });
       homes.commit();
     }

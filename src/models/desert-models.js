@@ -278,15 +278,15 @@ export function sawmill() {
   t.add(box(0.16, 1.3, 0.16, WOOD_D, { x: 0.45, y: 0.65, z: 0.55 }));
   g.add(bake(t));
   const b = new THREE.Group();
-  b.add(cyl(1.05, 1.05, 0.07, 0x4b4e59, { rx: Math.PI / 2, seg: 20 }));
+  b.add(cyl(1.3, 1.3, 0.08, 0x4b4e59, { rx: Math.PI / 2, seg: 20 }));
   b.add(cyl(0.3, 0.3, 0.16, 0xaab0ba, { rx: Math.PI / 2, seg: 10 }));
   b.add(cyl(0.1, 0.1, 0.24, 0x5b606b, { rx: Math.PI / 2, seg: 8 }));
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * TAU;
-    b.add(box(0.42, 0.26, 0.06, 0xd5d9df, { x: Math.cos(a) * 1.14, y: Math.sin(a) * 1.14, rz: a + 0.75, k: 0.02 }));
+    b.add(box(0.5, 0.3, 0.07, 0xd5d9df, { x: Math.cos(a) * 1.4, y: Math.sin(a) * 1.4, rz: a + 0.75, k: 0.02 }));
   }
   const blade = bake(b);
-  blade.position.set(-0.5, 1.22, 0.62);
+  blade.position.set(-0.5, 1.32, 0.62);
   g.add(blade);
   g.blade = blade;
   const r = new THREE.Group();
@@ -314,7 +314,7 @@ export function deadTree(h = 3, seed = 1) {
   const r = rng(seed);
   const g = new THREE.Group();
   const C = 0xa9744f;
-  g.add(cyl(0.05, 0.2, h, C, { y: h / 2, seg: 6, rz: (r() - 0.5) * 0.12, rx: (r() - 0.5) * 0.12 }));
+  g.add(cyl(0.05, 0.27, h, C, { y: h / 2, seg: 6, rz: (r() - 0.5) * 0.12, rx: (r() - 0.5) * 0.12 }));
   const n = 4 + Math.floor(r() * 3);
   for (let i = 0; i < n; i++) {
     const a = r() * TAU;
@@ -738,19 +738,29 @@ function redBang(g, x, y, s) {
 
 /** Hungry worker speech bubble. state: 'hungry' (stomach + !), 'eat' (steak + green ring), 'done' (stomach + check). */
 export function needBubble(state = 'hungry', size = 1.15) {
+  const fill = state.startsWith('fill') ? Number(state.slice(4)) / 3 : 0;
   const tex = canvasTex(`dz-need|${state}`, 180, 200, (g) => {
     g.translate(0, 8);
     g.lineJoin = 'round';
     bubblePath(g);
     g.fillStyle = '#fff';
     g.fill();
-    g.lineWidth = state === 'hungry' ? 4 : 9;
-    g.strokeStyle = state === 'hungry' ? '#cfd6da' : '#35d24c';
+    if (fill > 0) {
+      g.save();
+      bubblePath(g);
+      g.clip();
+      g.fillStyle = '#3fd655';
+      g.fillRect(0, 150 - 150 * fill, 180, 200);
+      g.restore();
+    }
+    bubblePath(g);
+    g.lineWidth = state === 'hungry' ? 4 : 7;
+    g.strokeStyle = state === 'hungry' ? '#cfd6da' : fill >= 1 ? '#27b83d' : '#dfe6e2';
     g.stroke();
     if (state === 'eat') drawSteak(g, 80, 78, 40);
     else drawStomach(g, 80, 80, 42);
     if (state === 'done') drawCheck(g, 96, 62, 34);
-    if (state === 'hungry') redBang(g, 140, 34, 30);
+    if (state === 'hungry' || fill > 0) redBang(g, 140, 34, 30);
   });
   return sprite(tex, (size * 180) / 200, size, 0);
 }

@@ -31,7 +31,7 @@ const _d = new THREE.Object3D();
 export class DFence {
   constructor(pts, o = {}) {
     protos();
-    this.pts = o.raw ? pts.map((p) => [p[0], p[1]]) : resample(pts, o.spacing ?? 0.56, !!o.closed);
+    this.pts = o.raw ? pts.map((p) => [p[0], p[1]]) : resample(pts, o.spacing ?? 0.47, !!o.closed);
     if (o.closed && !o.raw) this.pts.pop();
     const n = this.pts.length;
     this.n = n;
@@ -46,8 +46,8 @@ export class DFence {
     for (let i = 0; i < n; i++) {
       const fat = o.fat === false ? false : o.fatAll || i === next;
       if (i === next) next += 5 + Math.floor(hash(i, seed + 9) * 5);
-      this.w[i] = fat ? 0.68 + hash(i, seed + 2) * 0.06 : 0.46 + hash(i, seed + 2) * 0.05;
-      this.h[i] = (fat ? 1.3 + hash(i, seed + 4) * 0.08 : 1.04 + hash(i, seed + 4) * 0.1) * (o.height ?? 1);
+      this.w[i] = fat ? 0.6 + hash(i, seed + 2) * 0.05 : 0.41 + hash(i, seed + 2) * 0.04;
+      this.h[i] = (fat ? 1.28 + hash(i, seed + 4) * 0.08 : 1.02 + hash(i, seed + 4) * 0.1) * (o.height ?? 1);
     }
     this.group = new THREE.Group();
     this.posts = instances(proto, n);
