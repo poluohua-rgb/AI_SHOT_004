@@ -60,6 +60,7 @@ body {
   position: absolute;
   left: 8px;
   top: 83px;
+  transform-origin: 0 0;
   pointer-events: none;
 }
 
@@ -67,7 +68,7 @@ body {
   position: relative;
   width: 101px;
   height: 35px;
-  margin-bottom: 3px;
+  margin-bottom: var(--gap, 19px);
   border: 2px solid #c9c9c9;
   border-radius: 9px;
   background: rgba(58, 58, 60, 0.9);

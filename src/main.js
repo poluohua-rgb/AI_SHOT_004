@@ -28,6 +28,16 @@ function seqAt(t) {
   return sequences[sequences.length - 1];
 }
 
+// The counters sit and scale differently in each world of the reference clip: [top px, scale, row gap px].
+const HUD_LAYOUT = { forest: [61, 0.85, 11.5], desert: [39, 0.87, 17.5] };
+const hudEl = document.getElementById('hud');
+function layoutHud(name) {
+  const [top, scale, gap] = HUD_LAYOUT[name] ?? [83, 1, 19];
+  hudEl.style.top = `${top}px`;
+  hudEl.style.transform = `scale(${scale})`;
+  hudEl.style.setProperty('--gap', `${gap}px`);
+}
+
 function renderDemo(t) {
   const seq = seqAt(t);
   if (seq !== current) {
@@ -35,6 +45,7 @@ function renderDemo(t) {
     current = seq;
     ensure(seq).visible = true;
     play.hide();
+    layoutHud(seq.name);
   }
   env.alarm(0);
   env.dim(0);
@@ -73,6 +84,7 @@ function enterPlay() {
   if (current) built.get(current).visible = false;
   current = null;
   play.show(env);
+  layoutHud('play');
   audio.setMode('play');
   document.getElementById('playbar').classList.add('on');
 }
