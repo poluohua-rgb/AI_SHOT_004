@@ -159,7 +159,7 @@ const manPath = walker(manKeys);
 const T_CLOSE = 7.9;
 const T_LAND = 8.42;
 const T_TOWER = 9.85;
-const T_DIE = 12.78;
+const T_DIE = 12.68;
 const T_COLLECT = 13.5;
 
 function build() {
@@ -240,7 +240,7 @@ function build() {
 
   bubbles = {
     cry: bubble('😭', 2.6),
-    shake: emoji('🤝', 2.9),
+    shake: emoji('🤝', 3.5),
     pain: bubble('😣', 2.6),
     happy: bubble('😃', 2.6),
     rich: bubble('🤑', 2.6),
@@ -303,7 +303,8 @@ function update(t, env) {
   const m = manPath(t);
   const turned = t >= 4.75;
   man.visible = !turned;
-  soldier.visible = turned;
+  soldier.visible = turned && t < 10.72;
+  twr.archerMan.visible = t >= 10.72;
   const who = turned ? soldier : man;
   const onRaft = t < 2.35;
   const hop = bump(t, 2.35, 2.75);
@@ -336,7 +337,7 @@ function update(t, env) {
   flash = Math.max(flash, bump(t, T_CLOSE, T_CLOSE + 0.3) * 0.5);
   const lunge = biting1 || biting2 ? Math.abs(Math.sin(t * 10)) * 0.25 : 0;
   croc.translateZ(biting1 ? -lunge : lunge);
-  croc.pose({ t, jaw, swim: biting1 || biting2 ? 1 : 0.6, flash: flash * 0.75, sink: t < 0.67 ? -0.3 : 0.2 + seg(t, 12.42, T_DIE) * 0.5, pitch: -roar * 0.25 - rear * 0.42 - (t < 0.67 ? 0.22 : 0), curl: t > 0.67 && t < 8.3 ? 0.25 - seg(t, 5.7, 6.4) * (1.9 + Math.sin(t * 9) * 0.7) : 0 });
+  croc.pose({ t, jaw, swim: biting1 || biting2 ? 1 : 0.6, flash: flash * (t > 12.4 ? 0.25 : 0.75), sink: t < 0.67 ? -0.3 : 0.2 + seg(t, 12.42, T_DIE) * 0.5, pitch: -roar * 0.25 - rear * 0.42 - (t < 0.67 ? 0.22 : 0), curl: t > 0.67 && t < 8.3 ? 0.25 - seg(t, 5.7, 6.4) * (1.9 + Math.sin(t * 9) * 0.7) : 0 });
   const hpOn = t > 10.7 && t < 12.42;
   crocHp.visible = hpOn;
   if (hpOn) {
@@ -387,7 +388,7 @@ function update(t, env) {
   B.happy.show(t, 8.45, 9.22);
   B.rich.position.set(h.x, 2.9, h.z);
   B.rich.show(t, 12.0, 13.75, 0.62);
-  B.bang3.position.set(m.x - 0.2, 2.5, m.z);
+  B.bang3.position.set(h.x, 3.0, h.z);
   B.bang3.show(t, 14.3, 14.85);
 
   // FX
@@ -415,7 +416,7 @@ function update(t, env) {
   F.bite[0].visible = F.bite[0].visible && biting2;
   F.bite[1].visible = false;
   // death burst → coins
-  F.boom.play(t, 12.45, k[0], k[1] + 0.6, { spread: 2.6, size: 2.6, dur: 0.6, y: 1.0 });
+  F.boom.play(t, 12.56, k[0], k[1] + 0.6, { spread: 1.0, size: 1.3, dur: 0.3, y: 1.2 });
   v3.set(h.x, 1.2, h.z);
   F.coins.play(t, { t0: T_DIE, x: k[0], z: k[1] + 0.4, y: 1.2, spread: 3.3, up: 10, ground: 0.06, scale: 1.9, stagger: 0.14, collect: T_COLLECT, collectSpan: 0.4, to: [h.x, 1.1, h.z] });
 }

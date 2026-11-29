@@ -90,6 +90,7 @@ export function tower(o = {}) {
   archer.add(manB, bow);
   archer.position.y = 2.39;
   g.add(archer);
+  g.archerMan = manB;
   g.archer = archer;
   g.bow = bow;
   if (o.scale) g.scale.setScalar(o.scale);

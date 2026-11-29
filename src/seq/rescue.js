@@ -8,13 +8,13 @@ import { bubble, label, shout } from '../core/sprites.js';
 import { dust, floatUp, pillar, spark, stream } from '../core/fx.js';
 import { king } from '../models/chars.js';
 import { goldRock, pad, plankStack, stake, tower } from '../models/props.js';
-import { bump, clamp, counter, inPoly, lerp, pop, resample, seg, track, walker } from '../core/util.js';
+import { bump, clamp, counter, inPoly, lerp, pop, resample, seg, smooth, track, walker } from '../core/util.js';
 import { alongKeys, LOOKS, person, trail } from './kit.js';
 import { ISLE, ISLE_C, L1C, L1POLY, L2C, L2POLY, SAND, SAND_O, sc, scCam, scKeys, seaWorld, SPOT, STK, TOWER2 } from './world1.js';
 
 const T1_START = 18.9;
-const T1_CLOSE = 21.45;
-const T1_LAND = 21.55;
+const T1_CLOSE = 21.22;
+const T1_LAND = 21.3;
 const T2_START = 28.35;
 const T2_CLOSE = 30.6;
 const T2_LAND = 30.72;
@@ -121,18 +121,15 @@ const camTrack = track(scCam([
   [17.2, [7.2, 1.4, 42, 41], 'inout'],
   [17.7, [7.2, 1.2, 41, 41]],
   [18.5, [6.6, -0.9, 40, 41], 'inout'],
-  [19.2, [6.6, -0.9, 41, 41]],
-  [20.76, [6.6, -0.9, 41, 41]],
-  [20.77, [12.6, 0.4, 49, 47]],
-  [21.06, [12.6, 0.8, 48, 47]],
-  [21.07, [12.0, 1.4, 44, 44]],
-  [21.69, [11.9, 1.8, 43, 44]],
-  [21.7, [11.4, -0.2, 42, 41]],
+  [19.2, [6.6, -0.9, 46, 41]],
+  [19.8, [6.6, -0.9, 49, 41]],
+  [21.22, [11.4, -0.75, 48, 41]],
+  [21.5, [11.4, -0.75, 42, 41], 'inout'],
   [21.9, [11.4, -0.75, 42, 41]],
   [22.6, [11.4, -3.0, 42, 41], 'inout'],
   [25.46, [11.6, -3.1, 42, 41]],
-  [25.47, [8.4, -5.6, 36, 41]],
-  [27.26, [8.5, -5.5, 36, 41]],
+  [25.47, [8.4, -5.6, 40, 41]],
+  [27.26, [8.5, -5.5, 40, 41]],
   [27.27, [0, 0, 38, 41]],
   [30.76, [0, 0, 38, 41]],
   [30.77, [8.5, 9.4, 42, 41]],
@@ -284,9 +281,9 @@ function build() {
   root.add(v1, v2, g1, g2);
 
   sprites = {
-    sos1: shout('救命!', 2.5),
-    sos2: shout('救命!', 2.5),
-    sos3: shout('救命!', 2.1),
+    sos1: shout('救命!', 1.9),
+    sos2: shout('救命!', 1.9),
+    sos3: shout('救命!', 1.9),
     plus: Array.from({ length: 4 }, () => label('+100', { color: '#46e04f', stroke: '#0c3d12', size: 0.46, font: 'num' })),
     smile: bubble('😊', 2.5),
     wow: bubble('😮', 2.5),
@@ -316,15 +313,14 @@ function build() {
 
 function camAt(t, h) {
   const c = camTrack(t);
-  const riding = (t >= 18.5 && t < 20.77) || (t >= 27.27 && t < 30.77);
+  const ride1 = t >= 18.5 && t < 21.9;
+  const riding = ride1 || (t >= 27.27 && t < 30.77);
   if (!riding) return c;
-  let k = 1;
-  if (t < 19.2) k = seg(t, 18.5, 19.2);
-  const fx0 = t < 20.77 ? c[0] : h.x;
-  const fz0 = t < 20.77 ? c[1] : h.z;
-  const oz = t < 20.77 ? -0.6 : -0.8 - 0.9 * seg(t, 28.4, 28.9);
-  const ox = t < 20.77 ? 0 : -0.8 * seg(t, 28.4, 29.3);
-  return [lerp(fx0, h.x + ox, k), lerp(fz0, h.z + oz, k), c[2], c[3]];
+  // the camera rides with the king, then lets go of him once the first yard has filled in
+  const k = ride1 ? seg(t, 18.5, 19.2) * (1 - smooth(seg(t, 21.4, 21.9))) : 1;
+  const oz = ride1 ? -0.6 : -0.8 - 0.9 * seg(t, 28.4, 28.9);
+  const ox = ride1 ? 0 : -0.8 * seg(t, 28.4, 29.3);
+  return [lerp(ride1 ? c[0] : h.x, h.x + ox, k), lerp(ride1 ? c[1] : h.z, h.z + oz, k), c[2], c[3]];
 }
 
 function update(t, env) {
