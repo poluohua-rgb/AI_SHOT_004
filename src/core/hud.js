@@ -50,42 +50,201 @@ export function drawLogo(cv, text = '奔奔王国') {
   const w = cv.width;
   const h = cv.height;
   g.clearRect(0, 0, w, h);
+  // Hand-built block glyphs on a 100×100 grid (y down); every stroke is one polygon.
+  const rect = (x0, y0, x1, y1) => [
+    [x0, y0],
+    [x1, y0],
+    [x1, y1],
+    [x0, y1],
+  ];
+  const SHAPES = {
+    奔: {
+      split: 0.5,
+      polys: [
+        [
+          [39, 1],
+          [62, 0],
+          [63, 13],
+          [39, 13],
+        ],
+        rect(4, 10, 98, 28),
+        [
+          [40, 26],
+          [1, 41.5],
+          [3, 51.5],
+          [18, 52.5],
+          [30, 46],
+          [37.6, 38],
+          [53.5, 29.6],
+          [53.5, 26],
+        ],
+        [
+          [60, 26],
+          [99, 45],
+          [98, 51],
+          [84, 55],
+          [74, 47],
+          [69.3, 38],
+          [53.5, 29.6],
+          [53.5, 26],
+        ],
+        rect(28.7, 38, 76.2, 55),
+        rect(1.5, 63.5, 99, 81.5),
+        [
+          [39, 50],
+          [57, 50],
+          [57, 64],
+          [41, 82],
+          [39, 99],
+          [15, 99],
+          [20, 82],
+          [39, 64],
+        ],
+        rect(64.5, 50, 84, 99),
+      ],
+    },
+    王: {
+      split: 0.5,
+      polys: [rect(1, 0, 100, 21), rect(7, 42, 92, 59), rect(0, 77, 100, 100), rect(36.5, 0, 66, 100)],
+    },
+    国: {
+      split: 0.37,
+      polys: [
+        rect(0, 0, 100, 16),
+        rect(0, 83, 100, 100),
+        rect(0, 0, 17, 100),
+        rect(81, 0, 100, 100),
+        rect(25, 23, 74.5, 34.5),
+        rect(27.5, 43.5, 72, 52.5),
+        rect(22, 65.5, 77, 77),
+        rect(41.5, 23, 58, 77),
+        rect(61, 56, 70, 66),
+        [
+          [51, 2],
+          [57, -22],
+          [68, -9],
+          [88, -22],
+          [105, -6],
+          [100, 10],
+        ],
+      ],
+    },
+  };
+  const FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","WenQuanYi Micro Hei",sans-serif';
+  const layer = (cw, ch) => {
+    const c = document.createElement('canvas');
+    c.width = cw;
+    c.height = ch;
+    return c;
+  };
+  const tint = (mask, style) => {
+    const c = layer(mask.width, mask.height);
+    const x = c.getContext('2d');
+    x.drawImage(mask, 0, 0);
+    x.globalCompositeOperation = 'source-in';
+    x.fillStyle = typeof style === 'function' ? style(x) : style;
+    x.fillRect(0, 0, c.width, c.height);
+    return c;
+  };
+  // One glyph whose golden face fills the box (bx, by, bw, bh); bevel and outline spill outside it.
+  const glyph = (ch, bx, by, bw, bh) => {
+    const S = Math.max(bw, bh);
+    const ex = Math.max(1.5, S * 0.075);
+    const ol = Math.max(1.2, S * 0.032);
+    const pad = Math.ceil(S * 0.26 + ex + ol + 2);
+    const mw = Math.ceil(bw) + pad * 2;
+    const mh = Math.ceil(bh) + pad * 2;
+    const mask = layer(mw, mh);
+    const m = mask.getContext('2d');
+    m.fillStyle = '#fff';
+    m.strokeStyle = '#fff';
+    m.lineJoin = 'round';
+    const def = SHAPES[ch];
+    if (def) {
+      m.lineWidth = S * 0.042;
+      for (const poly of def.polys) {
+        m.beginPath();
+        poly.forEach((p, i) => {
+          const x = pad + (p[0] / 100) * bw;
+          const y = pad + (p[1] / 100) * bh;
+          if (i) m.lineTo(x, y);
+          else m.moveTo(x, y);
+        });
+        m.closePath();
+        m.fill();
+        m.stroke();
+      }
+    } else {
+      m.font = `900 ${bh * 0.94}px ${FONT}`;
+      m.textAlign = 'center';
+      m.textBaseline = 'middle';
+      m.lineWidth = S * 0.085;
+      m.save();
+      m.translate(pad + bw / 2, pad + bh * 0.52);
+      m.scale(bw / bh, 1);
+      m.strokeText(ch, 0, 0);
+      m.fillText(ch, 0, 0);
+      m.restore();
+    }
+    const X = Math.round(bx) - pad;
+    const Y = Math.round(by) - pad;
+    const sx = 0.32;
+    const body = layer(mw, mh);
+    const b = body.getContext('2d');
+    for (let k = 0; k <= ex; k += 0.5) b.drawImage(mask, k * sx, k);
+    const rim = layer(mw, mh);
+    const r = rim.getContext('2d');
+    for (let i = 0; i < 20; i++) r.drawImage(body, Math.cos((i / 20) * Math.PI * 2) * ol, Math.sin((i / 20) * Math.PI * 2) * ol);
+    r.drawImage(body, 0, ol * 0.6);
+    g.drawImage(tint(rim, '#3a1606'), X, Y);
+    const low = tint(mask, '#a5440f');
+    const mid = tint(mask, '#e98a1e');
+    for (let k = ex; k > 0; k -= 0.5) g.drawImage(k > ex * 0.5 ? low : mid, X + k * sx, Y + k);
+    const face = tint(mask, (x) => {
+      const gr = x.createLinearGradient(0, pad - bh * 0.05, 0, pad + bh);
+      const s = (def ? def.split : 0.5) * 0.95 + 0.05;
+      gr.addColorStop(0, '#fff9c4');
+      gr.addColorStop(Math.max(0.01, s - 0.02), '#ffe77c');
+      gr.addColorStop(s + 0.015, '#f7b22c');
+      gr.addColorStop(1, '#fdd052');
+      return gr;
+    });
+    g.drawImage(face, X, Y);
+    const edge = (dx, dy, color, alpha) => {
+      const c = layer(mw, mh);
+      const x = c.getContext('2d');
+      x.drawImage(mask, 0, 0);
+      x.globalCompositeOperation = 'destination-out';
+      x.drawImage(mask, dx, dy);
+      g.globalAlpha = alpha;
+      g.drawImage(tint(c, color), X, Y);
+      g.globalAlpha = 1;
+    };
+    const e = Math.max(0.8, S * 0.022);
+    edge(-e * 0.3, -e * 0.8, '#ef951f', 0.75);
+    edge(e * 0.3, e, '#fffde8', 0.95);
+  };
   const n = text.length;
-  const size = Math.min(h * 0.78, (w * 0.96) / n);
-  g.font = `900 ${size}px "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC","WenQuanYi Micro Hei",sans-serif`;
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.lineJoin = 'round';
-  const step = (w * 0.97) / n;
+  if (text === '奔奔王国') {
+    // face boxes measured on the reference title, in a 354×110 design frame; later entries overlap earlier ones
+    const k = Math.min((w * 0.97) / 354, (h * 0.94) / 110);
+    const x0 = (w - 354 * k) / 2;
+    const y0 = (h - 110 * k) / 2;
+    const boxes = [
+      ['王', 192, 13, 73, 75],
+      ['奔', 105, 16, 83, 85],
+      ['奔', 2, 4.4, 99, 95.6],
+      ['国', 268.4, 19, 78.6, 81],
+    ];
+    for (const [ch, x, y, bw, bh] of boxes) glyph(ch, x0 + x * k, y0 + y * k, bw * k, bh * k);
+    return;
+  }
+  // any other text (or a single glyph): equal cells, face = 66 % of the cell, centred at 53 % of the height
+  const cell = w / n;
+  const S = Math.min(cell, h) * 0.66;
   for (let i = 0; i < n; i++) {
-    const cx = w * 0.015 + step * (i + 0.5);
-    const cy = h * 0.5 + (i % 2 ? -1 : 1) * h * 0.01;
-    const ch = text[i];
-    g.save();
-    g.translate(cx, cy);
-    g.transform(1, 0, 0, 1.06, 0, 0);
-    // drop block
-    g.lineWidth = size * 0.3;
-    g.strokeStyle = '#3a1c06';
-    g.strokeText(ch, 0, size * 0.09);
-    g.lineWidth = size * 0.2;
-    g.strokeStyle = '#8a4a0d';
-    g.strokeText(ch, 0, size * 0.05);
-    g.lineWidth = size * 0.19;
-    g.strokeStyle = '#a45f12';
-    g.strokeText(ch, 0, 0);
-    // face: fatten glyph with a stroke of the same gradient
-    const grad = g.createLinearGradient(0, -size * 0.5, 0, size * 0.5);
-    grad.addColorStop(0, '#fff3a8');
-    grad.addColorStop(0.45, '#ffd23a');
-    grad.addColorStop(0.55, '#f6b21c');
-    grad.addColorStop(1, '#e58a0c');
-    g.lineWidth = size * 0.09;
-    g.strokeStyle = grad;
-    g.strokeText(ch, 0, -size * 0.02);
-    g.fillStyle = grad;
-    g.fillText(ch, 0, -size * 0.02);
-    g.restore();
+    const cy = h * 0.53 + (n > 1 ? (i % 2 ? -1 : 1) * h * 0.012 : 0);
+    glyph(text[i], cell * (i + 0.5) - S / 2, cy - S / 2, S, S);
   }
 }
 

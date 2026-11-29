@@ -269,55 +269,64 @@ export function king(o = {}) {
 export function crocodile() {
   const g = new THREE.Group();
   const C1 = 0x837450;
-  const C2 = 0x9c8d63;
+  const C2 = 0xa3946a;
   const C3 = 0x6c5e43;
   const BELLY = 0xb7a57a;
 
-  const bodyG = group(ball(1, C1, { sx: 1.45, sy: 0.78, sz: 2.1, y: 0.25, seg: 14 }), ball(1, BELLY, { sx: 1.05, sy: 0.5, sz: 1.9, y: 0.02, seg: 12, outline: false }));
-  for (let r = 0; r < 3; r++) {
-    for (let i = 0; i < 7; i++) {
-      const z = -1.5 + i * 0.5;
-      const w = Math.cos((z / 2.1) * 1.3);
-      bodyG.add(box(0.3, 0.2, 0.36, C2, { x: (r - 1) * 0.5 * w, y: 0.82 + w * 0.12 - Math.abs(r - 1) * 0.12, z, rx: 0.2, k: 0.02 }));
+  const bodyG = group(ball(1, C1, { sx: 1.5, sy: 0.82, sz: 2.2, y: 0.25, seg: 16 }));
+  for (let r = 0; r < 4; r++) {
+    for (let i = 0; i < 8; i++) {
+      const z = -1.6 + i * 0.46;
+      const w = Math.cos((z / 2.2) * 1.25);
+      const x = (r - 1.5) * 0.44 * w;
+      bodyG.add(ball(0.2, C2, { x, y: 0.98 + w * 0.08 - Math.abs(r - 1.5) * 0.16 * (1.2 - w * 0.4) - 0.1, z, sx: 0.85, sy: 0.5, sz: 1.0, seg: 6, k: 0.02 }));
     }
   }
   const body = bake(bodyG);
 
   const upperG = group(
-    box(1.25, 0.5, 0.9, C1, { y: 0.2, z: 0.25 }),
-    box(1.0, 0.36, 1.3, C1, { y: 0.1, z: 1.15 }),
-    box(0.86, 0.3, 0.5, C1, { y: 0.07, z: 1.95 }),
-    box(0.3, 0.26, 0.34, C2, { x: -0.42, y: 0.5, z: 0.45 }),
-    box(0.3, 0.26, 0.34, C2, { x: 0.42, y: 0.5, z: 0.45 }),
-    box(0.1, 0.16, 0.2, 0xf2d23a, { x: -0.58, y: 0.5, z: 0.5, outline: false, cast: false }),
-    box(0.1, 0.16, 0.2, 0xf2d23a, { x: 0.58, y: 0.5, z: 0.5, outline: false, cast: false }),
-    box(0.11, 0.17, 0.07, 0x1a1a1a, { x: -0.59, y: 0.5, z: 0.52, outline: false, cast: false }),
-    box(0.11, 0.17, 0.07, 0x1a1a1a, { x: 0.59, y: 0.5, z: 0.52, outline: false, cast: false }),
-    box(0.16, 0.12, 0.16, C2, { x: -0.22, y: 0.26, z: 2.1, outline: false }),
-    box(0.16, 0.12, 0.16, C2, { x: 0.22, y: 0.26, z: 2.1, outline: false }),
+    ball(1, C1, { sx: 0.78, sy: 0.42, sz: 0.8, y: 0.2, z: 0.3, seg: 12 }),
+    ball(1, C1, { sx: 0.56, sy: 0.27, sz: 1.25, y: 0.1, z: 1.25, seg: 12 }),
+    ball(0.3, C1, { sx: 1.4, sy: 0.75, sz: 1, y: 0.14, z: 2.3, seg: 8 }),
+    ball(0.24, C3, { x: -0.44, y: 0.5, z: 0.5, sz: 1.3, seg: 8 }),
+    ball(0.24, C3, { x: 0.44, y: 0.5, z: 0.5, sz: 1.3, seg: 8 }),
+    ball(0.13, 0xf2d23a, { x: -0.58, y: 0.48, z: 0.62, outline: false, cast: false, seg: 8 }),
+    ball(0.13, 0xf2d23a, { x: 0.58, y: 0.48, z: 0.62, outline: false, cast: false, seg: 8 }),
+    box(0.05, 0.2, 0.07, 0x1a1a1a, { x: -0.7, y: 0.48, z: 0.64, outline: false, cast: false }),
+    box(0.05, 0.2, 0.07, 0x1a1a1a, { x: 0.7, y: 0.48, z: 0.64, outline: false, cast: false }),
+    ball(0.09, C3, { x: -0.18, y: 0.32, z: 2.45, outline: false, seg: 6 }),
+    ball(0.09, C3, { x: 0.18, y: 0.32, z: 2.45, outline: false, seg: 6 }),
   );
-  for (let i = 0; i < 7; i++) {
-    for (const s of [-1, 1]) upperG.add(cone(0.07, 0.2, 0xf7f2e0, { x: s * (0.47 - (i > 4 ? 0.06 : 0)), y: -0.14, z: 0.75 + i * 0.2, rx: Math.PI, seg: 4, outline: false, cast: false }));
+  for (let i = 0; i < 5; i++) upperG.add(ball(0.13, C2, { y: 0.36 - i * 0.02, z: 0.95 + i * 0.3, sx: 1.2, sy: 0.4, seg: 6, outline: false }));
+  for (let i = 0; i < 8; i++) {
+    for (const s of [-1, 1]) upperG.add(cone(0.07, 0.2, 0xf7f2e0, { x: s * (0.47 - i * 0.012), y: -0.12, z: 0.8 + i * 0.2, rx: Math.PI, seg: 4, outline: false, cast: false }));
   }
   const upper = bake(upperG);
   const upperP = pivot(0, 0.42, 1.75, upper);
 
-  const lowerG = group(box(1.1, 0.24, 0.8, BELLY, { y: -0.08, z: 0.25 }), box(0.92, 0.2, 1.3, BELLY, { y: -0.08, z: 1.1 }), box(0.78, 0.18, 0.46, BELLY, { y: -0.08, z: 1.9 }), box(0.8, 0.04, 1.6, 0xc9565a, { y: 0.04, z: 1.2, outline: false, cast: false }));
-  for (let i = 0; i < 6; i++) {
-    for (const s of [-1, 1]) lowerG.add(cone(0.06, 0.16, 0xf7f2e0, { x: s * 0.42, y: 0.1, z: 0.8 + i * 0.21, seg: 4, outline: false, cast: false }));
+  const lowerG = group(ball(1, BELLY, { sx: 0.7, sy: 0.2, sz: 0.8, y: -0.06, z: 0.35, seg: 10 }), ball(1, BELLY, { sx: 0.5, sy: 0.16, sz: 1.3, y: -0.06, z: 1.2, seg: 10 }), box(0.7, 0.04, 1.7, 0xc9565a, { y: 0.06, z: 1.2, outline: false, cast: false }));
+  for (let i = 0; i < 7; i++) {
+    for (const s of [-1, 1]) lowerG.add(cone(0.06, 0.16, 0xf7f2e0, { x: s * 0.4, y: 0.12, z: 0.8 + i * 0.21, seg: 4, outline: false, cast: false }));
   }
   const lower = bake(lowerG);
   const lowerP = pivot(0, 0.3, 1.75, lower);
 
   const tailSegs = [];
-  let parent = pivot(0, 0.25, -1.9);
+  let parent = pivot(0, 0.25, -1.75);
   const tailRoot = parent;
-  for (let i = 0; i < 6; i++) {
-    const k = 1 - i * 0.14;
-    const sg = bake(group(box(1.25 * k, 0.75 * k, 0.9, C1, { z: -0.4 }), box(0.22 * k + 0.06, 0.24, 0.3, C2, { y: 0.42 * k, z: -0.25, k: 0.02 }), box(0.22 * k + 0.06, 0.24, 0.3, C2, { y: 0.42 * k, z: -0.65, k: 0.02 })));
+  for (let i = 0; i < 7; i++) {
+    const k = 1 - i * 0.125;
+    const sg = bake(
+      group(
+        ball(1, C1, { sx: 0.95 * k, sy: 0.6 * k, sz: 0.62, z: -0.4, seg: 10 }),
+        ball(0.17, C2, { x: -0.2 * k, y: 0.56 * k, z: -0.3, sy: 0.6, seg: 6, k: 0.02 }),
+        ball(0.17, C2, { x: 0.2 * k, y: 0.56 * k, z: -0.3, sy: 0.6, seg: 6, k: 0.02 }),
+        ball(0.15, C2, { y: 0.58 * k, z: -0.62, sy: 0.9, seg: 6, k: 0.02 }),
+      ),
+    );
     parent.add(sg);
     tailSegs.push(parent);
-    const next = pivot(0, 0, -0.78);
+    const next = pivot(0, 0, -0.72);
     parent.add(next);
     parent = next;
   }
@@ -329,9 +338,9 @@ export function crocodile() {
     [-1, -1],
     [1, -1],
   ]) {
-    const big = sz < 0 ? 1.3 : 1;
-    const l = bake(group(ball(0.62 * big, C3, { sx: 1.0, sy: 0.8, sz: 1.2, seg: 10 }), box(0.55, 0.3, 0.8, C3, { x: sx * 0.4, y: -0.3, z: 0.3 })));
-    const pv = pivot(sx * 1.35, 0.1, sz * 1.2, l);
+    const big = sz < 0 ? 1.35 : 1;
+    const l = bake(group(ball(0.62 * big, C3, { sx: 1.0, sy: 0.85, sz: 1.25, seg: 10 }), ball(0.36, C3, { x: sx * 0.5, y: -0.3, z: 0.45, sx: 1.2, sy: 0.6, sz: 1.3, seg: 8 })));
+    const pv = pivot(sx * 1.35, 0.12, sz * 1.25 - 0.1, l);
     legs.push(pv);
   }
 
@@ -349,7 +358,7 @@ export function crocodile() {
     const jaw = p.jaw ?? 0;
     upperP.rotation.x = -jaw * 0.6;
     lowerP.rotation.x = jaw * 0.35;
-    for (let i = 0; i < tailSegs.length; i++) tailSegs[i].rotation.y = Math.sin(t * 3.2 - i * 0.7) * 0.2 * sw + (p.curl ?? 0) * 0.12;
+    for (let i = 0; i < tailSegs.length; i++) tailSegs[i].rotation.y = Math.sin(t * 3.2 - i * 0.7) * 0.2 * sw + (p.curl ?? 0) * 0.16;
     inner.rotation.y = Math.sin(t * 3.2 + 1) * 0.05 * sw;
     legs.forEach((l, i) => {
       l.rotation.x = Math.sin(t * 3.2 + (i % 2 ? 0 : Math.PI) + (i > 1 ? 1 : 0)) * 0.3 * sw;

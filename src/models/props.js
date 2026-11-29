@@ -111,8 +111,14 @@ export function stakes(n = 4, seed = 1, o = {}) {
 }
 
 /** Single stake (for per-stake chop animations). */
-export function stake(h = 3.2, seed = 1) {
-  return bake(group(cone(0.14, h, 0xcfa983, { y: h / 2 - 0.3, rx: (hash(seed) - 0.5) * 0.12, rz: (hash(seed, 2) - 0.5) * 0.12, seg: 6 })));
+export function stake(h = 3.2, seed = 1, r = 0.14) {
+  const g = group(cone(r, h, 0xd2ac86, { y: h / 2 - 0.3, rx: (hash(seed) - 0.5) * 0.1, rz: (hash(seed, 2) - 0.5) * 0.1, seg: 7 }));
+  if (r > 0.25) {
+    // a couple of broken-off branch stubs, as on the big dead trunks
+    g.add(cone(r * 0.22, r * 2.2, 0xc49d78, { x: r * 0.5, y: h * 0.62, rz: -1.0, seg: 5, k: 0.02 }));
+    g.add(cone(r * 0.2, r * 1.8, 0xc49d78, { x: -r * 0.4, y: h * 0.74, rz: 1.1, seg: 5, k: 0.02 }));
+  }
+  return bake(g);
 }
 
 /** Gold ore outcrop: big faceted yellow rocks with a few dark stones. size ≈ radius. */

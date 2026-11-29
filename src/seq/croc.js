@@ -34,7 +34,7 @@ const REST = [
   [-2.6, 1.4],
   [0, 0],
 ];
-const PAD = [3.0, 0.1];
+const PAD = [3.0, 0.26];
 const TOWER = PAD;
 
 let root;
@@ -63,12 +63,12 @@ const heroKeys = [
   [5.2, 2.0, 3.3, 250],
   [5.7, 0.9, 1.6],
   [7.9, 0.9, 1.6, 250],
-  [8.4, 4.8, -0.5],
-  [8.8, 4.8, -0.5, 200],
-  [9.3, 4.2, 0.6],
-  [9.9, 4.2, 0.6, 250],
-  [10.5, 0.9, 0.6],
-  [14.8, 0.9, 0.6, 20],
+  [8.4, 4.6, -0.8],
+  [8.8, 4.6, -0.8, 200],
+  [9.3, 4.2, 0.4],
+  [9.9, 4.2, 0.4, 250],
+  [10.5, 1.2, 1.4],
+  [14.8, 1.2, 1.4, 20],
 ];
 
 const manKeys = [
@@ -78,45 +78,45 @@ const manKeys = [
   [5.6, -0.9, 2.8, 70],
   [6.1, -0.9, 2.3],
   [7.9, -0.9, 2.3, 30],
-  [8.4, 3.1, -0.7],
-  [9.7, 3.1, -0.7, 60],
-  [10.3, 4.9, 0.7],
-  [14.8, 4.9, 0.7, -20],
+  [8.4, 3.35, -0.9],
+  [9.7, 3.35, -0.9, 60],
+  [10.3, 4.7, 1.0],
+  [14.8, 4.7, 1.0, -20],
 ];
 
 // crocodile: [t, [x, z, headingDeg]]
 const crocKeys = [
-  [0, [8.0, -0.5, 262]],
-  [0.66, [7.5, -0.5, 262]],
+  [0, [8.7, -0.3, 262]],
+  [0.66, [8.2, -0.3, 262]],
   [0.67, [3.4, -2.5, 213]],
   [3.0, [2.4, -3.2, 225], 'inout'],
   [5.2, [2.6, -3.6, 215], 'inout'],
-  [6.3, [1.6, -3.9, 165], 'inout'],
-  [6.6, [1.3, -3.4, 165]],
-  [7.85, [1.3, -3.4, 165]],
-  [8.25, [0.8, -7.5, 110], 'out'],
-  [9.6, [-3.5, -11.5, 110]],
-  [9.61, [-3.0, -11.0, 150]],
-  [10.3, [0.2, -6.3, 176], 'out'],
-  [12.4, [0.2, -6.3, 176]],
+  [6.3, [-0.9, -5.4, 378], 'inout'],
+  [6.6, [-1.2, -4.6, 380]],
+  [7.85, [-1.2, -4.6, 380]],
+  [8.25, [-1.5, -9.5, 300], 'out'],
+  [9.5, [-6.5, -12.5, 300]],
+  [9.51, [-5.0, -11.0, 400]],
+  [10.35, [0.7, -6.9, 357], 'out'],
+  [12.5, [0.7, -6.9, 357]],
 ];
 
 const camKeys = [
-  [0, [1.3, -0.3, 30, 38]],
-  [0.66, [1.2, -0.3, 30, 38]],
+  [0, [0.5, -0.4, 30, 37]],
+  [0.66, [0.4, -0.4, 30, 37]],
   [0.67, [4.0, 5.85, 38.8, 55]],
   [1.5, [3.2, 5.0, 39, 55], 'inout'],
   [2.3, [0.2, 3.2, 42, 55], 'inout'],
   [3.0, [-0.25, 3.2, 44, 55], 'inout'],
   [5.5, [-0.25, 3.2, 44, 55]],
-  [6.4, [-0.6, 2.0, 36, 55], 'inout'],
-  [7.8, [-0.6, 2.0, 36, 55]],
-  [8.35, [4.4, 0.5, 39, 55], 'inout'],
-  [9.5, [4.2, 0.5, 39, 55], 'inout'],
-  [10.0, [1.3, -0.5, 39, 55], 'inout'],
-  [10.6, [0.3, -2.0, 39, 55], 'inout'],
-  [12.5, [0.3, -2.0, 39, 55]],
-  [14.8, [0.6, -1.6, 38, 55], 'inout'],
+  [6.4, [-0.6, 0.2, 28, 55], 'inout'],
+  [7.8, [-0.6, 0.2, 28, 55]],
+  [8.35, [4.4, 0.1, 25.5, 41], 'inout'],
+  [9.5, [4.3, 0.1, 25.5, 41], 'inout'],
+  [10.0, [2.0, 0.1, 25.5, 41], 'inout'],
+  [10.6, [1.4, -2.0, 25.5, 41], 'inout'],
+  [12.5, [1.4, -2.0, 25.5, 41]],
+  [14.8, [1.6, -1.7, 25.5, 41], 'inout'],
 ];
 
 const coinHud = counter([
@@ -144,6 +144,8 @@ for (const k of camKeys) {
   k[1][1] *= ZS;
   if (k[1][3] === 55) k[1][3] = 45;
 }
+/** Island outline (clockwise) + tower spot, shared with the following sequences. */
+export const ISLAND = { outline: [...TOP, ...REST.slice(1, -1)], tower: PAD, stake: [6.5, 2.8] };
 const crocTrack = track(crocKeys);
 const camTrack = track(camKeys);
 const heroPath = walker(heroKeys);
@@ -212,7 +214,7 @@ function build() {
   root.add(soldier);
 
   croc = crocodile();
-  croc.scale.setScalar(1.22);
+  croc.scale.setScalar(1.4);
   root.add(croc);
   crocHp = healthBar(0xe6332a, 1.7);
   root.add(crocHp);
@@ -226,7 +228,7 @@ function build() {
   root.add(buildPad);
 
   stk = stake(3.4, 4);
-  stk.position.set(7.1, 0, 1.2);
+  stk.position.set(6.5, 0, 2.8);
   root.add(stk);
 
   bubbles = {
@@ -319,11 +321,11 @@ function update(t, env) {
   flash = Math.max(flash, bump(t, T_CLOSE, T_CLOSE + 0.3) * 0.5);
   const lunge = biting1 || biting2 ? Math.abs(Math.sin(t * 10)) * 0.25 : 0;
   croc.translateZ(lunge);
-  croc.pose({ t, jaw, swim: biting1 || biting2 ? 1 : 0.6, flash: flash * 0.75, sink: 0.22, pitch: -roar * 0.25 });
+  croc.pose({ t, jaw, swim: biting1 || biting2 ? 1 : 0.6, flash: flash * 0.75, sink: t < 0.67 ? -0.25 : 0.2, pitch: -roar * 0.25 - (t < 0.67 ? 0.12 : 0), curl: t > 0.67 && t < 5.5 ? 1.3 : 0 });
   const hpOn = t > 10.7 && !dead;
   crocHp.visible = hpOn;
   if (hpOn) {
-    crocHp.position.set(k[0] + 0.3, 2.4, k[1] + 0.2);
+    crocHp.position.set(k[0], 2.6, k[1] + 1.5);
     crocHp.set(crocHpTrack(t));
   }
 
@@ -332,7 +334,7 @@ function update(t, env) {
   fRaft.clearShake();
   if (biting1) for (let i = 0; i < fRaft.n; i++) fRaft.shake(i, 0.5);
   for (let i = 0; i < fTop.n; i++) {
-    const near = biting2 && Math.abs(fTop.pts[i][0] - 0.3) < 1.0;
+    const near = biting2 && Math.abs(fTop.pts[i][0] - 0.6) < 1.1;
     if (near) fTop.shake(i, 0.7);
     fTop.bandColorAt(i, near && Math.sin(t * 20) > -0.3 ? RED : 0x2b62d9);
   }
@@ -348,7 +350,7 @@ function update(t, env) {
   buildPad.scale.set(padIn, 1, padIn);
   const ts = pop(t, T_TOWER, 0.3);
   twr.visible = ts > 0;
-  twr.scale.set(ts, ts * (1 + bump(t, T_TOWER, T_TOWER + 0.35) * 0.15), ts);
+  twr.scale.set(ts * 1.35, ts * 1.35 * (1 + bump(t, T_TOWER, T_TOWER + 0.35) * 0.15), ts * 1.35);
   const aim = Math.atan2(k[0] - TOWER[0], k[1] - TOWER[1]);
   twr.archer.rotation.y = dead ? lerp(aim, 2.6, smooth(seg(t, T_DIE, T_DIE + 0.6))) : t > 10.3 ? aim : 2.6;
   stk.visible = onLand;
@@ -380,26 +382,26 @@ function update(t, env) {
   F.sparkle[1].play(t, 4.35, m.x + 0.35, 0.6, m.z, { size: 1.5, dur: 0.4 });
   F.sparkle[2].play(t, 4.7, m.x, 0.8, m.z, { size: 2.2, dur: 0.35 });
   // crocodile wake / splashes
-  F.splash.play(t, 0.05, 2.6, -0.8, { spread: 1.6, size: 0.9, dur: 0.6, y: 0.2 });
-  F.splash2.play(t, T_CLOSE, 1.3, -1.9, { spread: 2.6, size: 1.6, dur: 0.7, y: 0.3 });
+  F.splash.play(t, 0.05, 2.9, -0.6, { spread: 1.6, size: 0.9, dur: 0.6, y: 0.2 });
+  F.splash2.play(t, T_CLOSE, 0.3, -2.4, { spread: 2.6, size: 1.6, dur: 0.7, y: 0.3 });
   F.wake.forEach((r, i) => r.play(t, 9.7 + i * 0.28, k[0], k[1], { size: 6, dur: 1.0, alpha: 0.5 }));
   // paying the pad
   F.pay.play(t, { t0: 9.0, t1: 9.4, from: [h.x, 1.2, h.z], to: [PAD[0], 0.1, PAD[1]], arc: 1.0, dur: 0.3 });
   F.flash.play(t, T_TOWER - 0.05, TOWER[0], TOWER[1], { w: 2.6, h: 6, dur: 0.6 });
   // tower shots
   SHOTS.forEach((s, i) => {
-    const from = [TOWER[0], 3.1, TOWER[1]];
-    const to = [k[0] + 0.2, 0.7, k[1] + 0.6];
+    const from = [TOWER[0], 4.1, TOWER[1]];
+    const to = [k[0], 0.9, k[1] + 2.5];
     F.bolts[i].play(t, s, from, to, { dur: 0.16, len: 2.2, w: 0.09 });
     F.hits[i].play(t, s + 0.16, to[0], to[1], to[2], { size: 2.2, dur: 0.25 });
   });
-  F.bite[0].play(t, 10.5 + Math.floor((t - 10.5) / 0.3) * 0.3, 0.3, 0.6, -1.2, { size: 2.2, dur: 0.3, spin: 0 });
+  F.bite[0].play(t, 10.5 + Math.floor((t - 10.5) / 0.3) * 0.3, 0.6, 0.6, -1.6, { size: 2.2, dur: 0.3, spin: 0 });
   F.bite[0].visible = F.bite[0].visible && biting2;
   F.bite[1].visible = false;
   // death burst → coins
-  F.boom.play(t, T_DIE, 0.3, -5.2, { spread: 2.4, size: 2.2, dur: 0.55, y: 0.8 });
+  F.boom.play(t, T_DIE, 0.7, -6.6, { spread: 2.4, size: 2.2, dur: 0.55, y: 0.8 });
   v3.set(h.x, 1.2, h.z);
-  F.coins.play(t, { t0: T_DIE, x: 0.3, z: -5.2, y: 1, spread: 2.6, up: 7, ground: 0.06, collect: T_COLLECT, collectSpan: 0.4, to: [h.x, 1.1, h.z] });
+  F.coins.play(t, { t0: T_DIE, x: 0.7, z: -6.6, y: 1, spread: 2.6, up: 7, ground: 0.06, collect: T_COLLECT, collectSpan: 0.4, to: [h.x, 1.1, h.z] });
 }
 
 export default { name: 'croc', start: 0, end: 14.8, build, update };
