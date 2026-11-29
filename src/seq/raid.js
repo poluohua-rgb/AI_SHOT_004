@@ -15,7 +15,7 @@ import { ISLE, ISLE_C, L1C, L1POLY, L2C, L2POLY, SAND, SAND_O, sc, scCam, scKeys
 
 const T0 = 32.17;
 const T_BREAK = 33.0;
-const T_PAID = 37.6;
+const T_PAID = 37.3;
 const T_BARRACKS = 37.85;
 const T_FIGHT = 39.62;
 const T_WRECK = 39.9;
@@ -49,8 +49,10 @@ const heroPath = walker([
     [35.75, 6.8, 9.2, 60],
     [36.1, 9.7, 7.8],
     [36.9, 9.7, 7.8, 80],
-    [37.2, 8.9, 3.9],
-    [38.3, 8.9, 3.9, 0],
+    [37.25, 9.0, 4.7],
+    [37.8, 9.0, 4.7, 180],
+    [38.0, 9.8, 6.4],
+    [38.3, 9.8, 6.4, 0],
     [39.25, 14.8, -0.7],
     [46.5, 14.8, -0.7, 60],
   ]),
@@ -72,14 +74,14 @@ const RED_SPOTS = [
 const redPaths = RED_SPOTS.map((sp, i) => {
   const side = ((i % 3) - 1) * 0.8;
   const lag = Math.floor(i / 3) * 1.3 + (i % 3 === 1 ? 0 : 0.5);
-  const a = onWay(6.5 + lag, side);
+  const a = onWay(4.8 + lag, side);
   const b = onWay(0.6 + lag * 0.5, side * 0.7);
   const c = onWay(-1.6, side * 0.5);
   return walker([
     [T0, a[0], a[1]],
     [T_BREAK - 0.05, b[0], b[1]],
-    [T_BREAK + 0.2 + i * 0.03, c[0], c[1]],
-    [33.75 + i * 0.05, sp[0], sp[1]],
+    [T_BREAK + 0.4 + i * 0.04, c[0], c[1]],
+    [34.0 + i * 0.05, sp[0], sp[1]],
     [38.3, sp[0], sp[1], i % 2 ? 250 : 120],
     [38.31, ...onWay(4.6 + (i % 2) * 0.9, (i % 3) - 1)],
     [41, ...onWay(4.6 + (i % 2) * 0.9, (i % 3) - 1), 235],
@@ -114,7 +116,7 @@ const bluePaths = Array.from({ length: N_BLUE }, (_, i) => {
 
 const camTrack = track([
   ...scCam([
-    [T0, [17.0, -1.4, 42, 41]],
+    [T0, [19.4, -4.9, 42, 41]],
     [33.2, [17.5, -3.2, 42, 41], 'inout'],
     [33.45, [17.3, -3.3, 42, 41]],
     [34.0, [10.5, -4.1, 42, 41], 'inout'],
@@ -144,7 +146,7 @@ const coinHud = counter([
   [36.0, 25],
   [36.9, 50],
   [37.0, 50],
-  [37.6, 0],
+  [37.7, 0],
 ]);
 const woodHud = counter([
   [43.35, 0],
@@ -371,7 +373,7 @@ function build() {
   near.add(padSwords, coinPad, coinPile);
 
   barracks = barracksModel({ roof: ROOF_BLUE });
-  barracks.position.set(BARR[0], 0, BARR[1]);
+  barracks.position.set(BARR[0] - 1.4, 0, BARR[1] + 0.5);
   barracks.rotation.y = 0.45;
   near.add(barracks);
 
@@ -559,11 +561,11 @@ function update(t, env) {
   fx.collect.play(t, { t0: 36.0, t1: 36.85, from: [COINPAD[0], 1.8, COINPAD[1]], to: back, arc: 1.6, dur: 0.3 });
   fx.collectGlow.play(t, 36.0 + Math.floor((t - 36.0) / 0.3) * 0.3, COINPAD[0], 1.6, COINPAD[1], { size: 3, dur: 0.3, spin: 0 });
   if (t < 36.0 || t > 36.9) fx.collectGlow.visible = false;
-  fx.pay.play(t, { t0: 37.0, t1: 37.55, from: back, to: [BARR[0], 0.1, BARR[1]], arc: 1.2, dur: 0.3 });
+  fx.pay.play(t, { t0: 37.0, t1: 37.65, from: back, to: [BARR[0], 0.1, BARR[1]], arc: 1.2, dur: 0.3 });
   const built = t >= T_BARRACKS;
   padSwords.visible = !built;
   padSwords.state(t >= T_PAID ? 'paid' : 'idle');
-  const pp = 1 + (t >= T_PAID ? Math.sin((t - T_PAID) * 16) * 0.04 + bump(t, T_PAID, T_PAID + 0.25) * 0.15 : 0);
+  const pp = 1 + (t >= T_PAID ? 0.22 + Math.sin((t - T_PAID) * 16) * 0.04 + bump(t, T_PAID, T_PAID + 0.25) * 0.15 : 0);
   padSwords.scale.set(pp, 1, pp);
   const bs = pop(t, T_BARRACKS, 0.3) * 1.25;
   barracks.visible = built;
