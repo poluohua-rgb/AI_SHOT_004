@@ -63,8 +63,8 @@ const heroKeys = [
   [1.3, 4.6, 5.4],
   [2.3, 2.0, 3.3],
   [5.2, 2.0, 3.3, 250],
-  [5.7, 0.9, 1.6],
-  [7.9, 0.9, 1.6, 250],
+  [5.7, -0.8, 1.12],
+  [7.9, -0.8, 1.12, 250],
   [8.4, 4.6, -0.8],
   [8.8, 4.6, -0.8, 200],
   [9.3, 4.2, 0.4],
@@ -79,8 +79,8 @@ const manKeys = [
   [2.35, 0, 0, 20],
   [2.75, -0.9, 2.8],
   [5.6, -0.9, 2.8, 70],
-  [6.1, -0.9, 2.3],
-  [7.9, -0.9, 2.3, 30],
+  [6.1, -2.0, 2.07],
+  [7.9, -2.0, 2.07, 30],
   [8.4, 3.35, -0.9],
   [9.7, 3.35, -0.9, 60],
   [10.3, 4.7, 1.0],
@@ -96,8 +96,8 @@ const crocKeys = [
   [1.7, [1.1, -5.2, 205]],
   [2.4, [1.4, -3.8, 203], 'out'],
   [5.6, [1.4, -3.7, 203]],
-  [6.3, [1.7, -2.6, 207], 'inout'],
-  [7.85, [1.7, -2.55, 207]],
+  [6.3, [-0.7, -3.84, 222], 'inout'],
+  [7.85, [-0.7, -3.8, 222]],
   [8.3, [-2.0, -5.0, 200]],
   [8.6, [-3.6, -5.6, 290]],
   [9.6, [-4.6, -6.2, 335]],
@@ -114,8 +114,8 @@ const camKeys = [
   [2.3, [0.2, 2.2, 40, 55], 'inout'],
   [3.0, [-0.25, 2.0, 41, 55], 'inout'],
   [5.0, [-0.25, 2.0, 41, 55]],
-  [5.9, [1.55, 2.6, 34, 55], 'inout'],
-  [7.8, [1.55, 2.6, 34, 55]],
+  [5.9, [-1.1, -0.3, 34, 55], 'inout'],
+  [7.8, [-1.1, -0.3, 34, 55]],
   [8.35, [4.6, -0.86, 42, 41], 'inout'],
   [9.5, [3.6, -1.2, 42, 41], 'inout'],
   [10.0, [3.6, -0.8, 41, 41], 'inout'],
@@ -313,16 +313,16 @@ function update(t, env) {
   who.pose({ walk: m.dist, moving: m.moving, t, wave: onRaft ? 1 : 0 });
 
   // the tower shots are a different take of the same bay: its cactus and mesa stand further out
-  const take2 = t >= 8.0;
-  farCactus.position.set(take2 ? 4.4 : -1.6, -0.15, take2 ? -12.6 : -5.3);
-  farMesa.position.set(take2 ? -6.2 : -6.5, -0.15, take2 ? -17.5 : -9.5);
+  const take = t < 0.67 ? 0 : t < 8.0 ? 1 : 2;
+  farCactus.position.set([-1.6, -4.9, 4.4][take], -0.15, [-5.3, -8.7, -12.6][take]);
+  farMesa.position.set([-6.5, -10.5, -6.2][take], -0.15, [-9.5, -14.5, -17.5][take]);
 
   // crocodile
   const k = crocTrack(t);
   const dead = t >= T_DIE;
   croc.visible = !dead;
   croc.position.set(k[0], 0, k[1]);
-  croc.scale.setScalar(t < 0.67 ? 1.2 : t < 8.0 ? 1.1 : 1.25);
+  croc.scale.setScalar(t < 0.67 ? 1.2 : t < 8.3 ? 1.0 : 1.25);
   croc.rotation.y = k[2] * (Math.PI / 180);
   const biting1 = t > 6.5 && t < T_CLOSE;
   const biting2 = t > 10.4 && t < 11.95;
@@ -336,7 +336,7 @@ function update(t, env) {
   flash = Math.max(flash, bump(t, T_CLOSE, T_CLOSE + 0.3) * 0.5);
   const lunge = biting1 || biting2 ? Math.abs(Math.sin(t * 10)) * 0.25 : 0;
   croc.translateZ(biting1 ? -lunge : lunge);
-  croc.pose({ t, jaw, swim: biting1 || biting2 ? 1 : 0.6, flash: flash * 0.75, sink: t < 0.67 ? -0.3 : 0.2 + seg(t, 12.42, T_DIE) * 0.5, pitch: -roar * 0.25 - rear * 0.42 - (t < 0.67 ? 0.22 : 0), curl: biting1 ? Math.sin(t * 9) * 1.1 : t > 0.67 && t < 6.3 ? 0.25 : 0 });
+  croc.pose({ t, jaw, swim: biting1 || biting2 ? 1 : 0.6, flash: flash * 0.75, sink: t < 0.67 ? -0.3 : 0.2 + seg(t, 12.42, T_DIE) * 0.5, pitch: -roar * 0.25 - rear * 0.42 - (t < 0.67 ? 0.22 : 0), curl: t > 0.67 && t < 8.3 ? 0.25 - seg(t, 5.7, 6.4) * (1.9 + Math.sin(t * 9) * 0.7) : 0 });
   const hpOn = t > 10.7 && t < 12.42;
   crocHp.visible = hpOn;
   if (hpOn) {
@@ -382,7 +382,7 @@ function update(t, env) {
   B.bang2.position.set(h.x, 2.9, h.z - 0.3);
   B.bang2.show(t, 5.9, 6.35);
   B.pain.position.set(h.x, 2.9, h.z);
-  B.pain.show(t, 6.4, 8.25, 0.55);
+  B.pain.show(t, 6.4, 8.25, 0.66);
   B.happy.position.set(h.x, 2.9, h.z);
   B.happy.show(t, 8.4, 9.45);
   B.rich.position.set(h.x, 2.9, h.z);
@@ -398,7 +398,7 @@ function update(t, env) {
   F.sparkle[2].play(t, 4.7, m.x, 0.8, m.z, { size: 2.2, dur: 0.35 });
   // crocodile wake / splashes
   F.splash.play(t, 0.05, 2.9, -0.6, { spread: 1.6, size: 0.9, dur: 0.6, y: 0.2 });
-  F.tailSplash.play(t, 6.3 + Math.floor(clamp(t - 6.3, 0, 1.5) / 0.5) * 0.5, 0.3, -0.9, { spread: 1.5, size: 1.3, dur: 0.5, y: 0.3 });
+  F.tailSplash.play(t, 6.3 + Math.floor(clamp(t - 6.3, 0, 1.5) / 0.5) * 0.5, 0.2, 0.9, { spread: 1.5, size: 1.3, dur: 0.5, y: 0.3 });
   F.splash2.play(t, T_CLOSE, 0.3, -2.4, { spread: 2.6, size: 1.6, dur: 0.7, y: 0.3 });
   F.wake.forEach((r, i) => r.play(t, 9.7 + i * 0.28, k[0], k[1], { size: 6, dur: 1.0, alpha: 0.5 }));
   // paying the pad
