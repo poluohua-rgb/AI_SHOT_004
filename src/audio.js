@@ -110,6 +110,9 @@ const CUES = [
   [119.0, 'boom'],
   [120.3, 'coins'],
   [122.82, 'land'],
+  [123.12, 'build'],
+  [123.42, 'posts'],
+  [124.6, 'sparkle'],
   // end card
   [126.34, 'hit'],
   [126.9, 'boom'],
@@ -226,28 +229,52 @@ const FX = {
   },
 };
 
+function beat(n, t) {
+  const half = n % 2 === 0;
+  const root = ROOTS[Math.floor(n / 8) % ROOTS.length];
+  if (half) {
+    const b = Math.floor(n / 2) % 4;
+    tone('triangle', hz(root - 24), hz(root - 24), t, BEAT * 0.9, 0.2, music);
+    if (b === 0 || b === 2) tone('sine', 130, 45, t, 0.14, 0.3, music);
+    else noise(t, 0.09, 0.1, 2200, 0.7, music);
+  }
+  noise(t, 0.03, half ? 0.035 : 0.02, 7000, 1, music);
+  const step = LEAD[n % LEAD.length];
+  if (n % 16 !== 15) tone('square', hz(root + deg(step) + 12), hz(root + deg(step) + 12), t, BEAT * 0.42, 0.045, music);
+  if (n % 4 === 2) [0, 2, 4].forEach((d) => tone('triangle', hz(root + deg(d)), hz(root + deg(d)), t, BEAT * 0.45, 0.04, music));
+}
+
 function scheduleMusic() {
   if (!ctx || silent) return;
   const now = ctx.currentTime;
   if (nextBeat < now) nextBeat = now + 0.05;
   while (nextBeat < now + 0.25) {
-    const t = nextBeat;
-    const half = beatNo % 2 === 0;
-    const bar = Math.floor(beatNo / 8) % ROOTS.length;
-    const root = ROOTS[bar];
-    if (half) {
-      const b = Math.floor(beatNo / 2) % 4;
-      tone('triangle', hz(root - 24), hz(root - 24), t, BEAT * 0.9, 0.2, music);
-      if (b === 0 || b === 2) tone('sine', 130, 45, t, 0.14, 0.3, music);
-      else noise(t, 0.09, 0.1, 2200, 0.7, music);
-    }
-    noise(t, 0.03, half ? 0.035 : 0.02, 7000, 1, music);
-    const step = LEAD[beatNo % LEAD.length];
-    if (beatNo % 16 !== 15) tone('square', hz(root + deg(step) + 12), hz(root + deg(step) + 12), t, BEAT * 0.42, 0.045, music);
-    if (beatNo % 4 === 2) [0, 2, 4].forEach((d) => tone('triangle', hz(root + deg(d)), hz(root + deg(d)), t, BEAT * 0.45, 0.04, music));
+    beat(beatNo, nextBeat);
     nextBeat += BEAT / 2;
     beatNo++;
   }
+}
+
+function buses() {
+  master = ctx.createGain();
+  master.gain.value = 0.55;
+  master.connect(ctx.destination);
+  music = ctx.createGain();
+  music.gain.value = 0.7;
+  music.connect(master);
+}
+
+/** Renders the soundtrack of the demo timeline [from, to) to mono PCM (used by tools/record.mjs). */
+export async function renderOffline(from, to, rate = 44100) {
+  const live = [ctx, master, music, noiseBuf];
+  ctx = new OfflineAudioContext(1, Math.ceil((to - from) * rate), rate);
+  noiseBuf = null;
+  buses();
+  for (let n = 0; n * (BEAT / 2) < to - from; n++) beat(n, 0.02 + n * (BEAT / 2));
+  for (const [tc, name] of CUES) if (tc >= from && tc < to) FX[name](tc - from + 0.01);
+  const buf = await ctx.startRendering();
+  [ctx, master, music, noiseBuf] = live;
+  return buf.getChannelData(0);
 }
 
 export const audio = {
@@ -257,12 +284,7 @@ export const audio = {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       ctx = new AC();
-      master = ctx.createGain();
-      master.gain.value = 0.55;
-      master.connect(ctx.destination);
-      music = ctx.createGain();
-      music.gain.value = 0.7;
-      music.connect(master);
+      buses();
       setInterval(scheduleMusic, 60);
     }
     if (ctx.state === 'suspended') ctx.resume();

@@ -54,5 +54,6 @@ npm install                                   # only needed for the tools (puppe
 node tools/capture.mjs --out out 12.5 40 88   # screenshots at given times
 node tools/capture.mjs --ref reference.mp4 --sheet out/cmp.png 12.5 40 88   # reference | replica contact sheet
 node tools/record.mjs --out out/replica.mp4   # frame-exact recording of the full loop
+node tools/render-audio.mjs --out out/replica.wav   # the synthesised soundtrack of the loop, to mux into the recording
 node tools/playtest.mjs out/play.png          # scripted free-play smoke test
 ```
