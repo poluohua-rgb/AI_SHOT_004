@@ -133,8 +133,10 @@ const camTrack = track(scCam([
   [T_SNAP, [8.4, -5.6, 40, 41]],
   [26.9, [8.5, -5.5, 40, 41]],
   [27.45, [8.5, -5.5, 38, 41], 'inout'],
-  [T_CUT2 - 0.02, [8.5, -5.5, 38, 41]],
-  [T_CUT2 - 0.01, [8.5, 9.4, 38, 41]],
+  [29.9, [8.5, -5.5, 38, 41]],
+  [30.4, [8.5, -5.5, 34, 41], 'inout'],
+  [T_CUT2 - 0.02, [8.5, -5.5, 34, 41]],
+  [T_CUT2 - 0.01, [8.5, 9.4, 34, 41]],
   [T_SETTLE, [8.5, 9.4, 42, 41], 'inout'],
   [32.1, [8.6, 9.6, 42, 41]],
   [32.17, [9.2, 9.4, 42, 41], 'in'],
@@ -322,7 +324,7 @@ function camAt(t, h) {
   if (!ride1 && !ride2) return c;
   // the camera rides with the king, and lets go of him once the new land has filled in
   const k = ride1 ? seg(t, 18.5, 19.2) * (1 - smooth(seg(t, 21.4, 21.9))) : smooth(seg(t, 26.9, 27.45)) * (1 - smooth(seg(t, T_CUT2, T_SETTLE)));
-  const oz = ride1 ? -0.6 : -0.8 - 0.9 * seg(t, 28.4, 28.9);
+  const oz = ride1 ? -0.6 : -0.8 - 0.9 * seg(t, 28.4, 28.9) + 0.7 * smooth(seg(t, 29.9, 30.4));
   const ox = ride1 ? 0 : -0.8 * seg(t, 28.4, 29.3);
   return [lerp(c[0], h.x + ox, k), lerp(c[1], h.z + oz, k), c[2], c[3]];
 }
