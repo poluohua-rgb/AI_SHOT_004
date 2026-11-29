@@ -1,0 +1,15 @@
+{
+  "name": "ai-shot-004",
+  "version": "1.0.0",
+  "private": true,
+  "description": "奔奔王国 – web replica of the AI_SHOT_004 reference video (three.js, no build step)",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "capture": "node tools/capture.mjs",
+    "record": "node tools/record.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}

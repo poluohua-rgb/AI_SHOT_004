@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>奔奔王国</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three.module.min.js" } }
+    </script>
+  </head>
+  <body>
+    <div id="frame">
+      <div id="game">
+        <canvas id="gl"></canvas>
+        <div id="dim"></div>
+        <div id="alarm"></div>
+        <div id="hud"></div>
+        <div id="logo"></div>
+        <div id="playbar">
+          <span id="playhint">拖动屏幕 控制国王</span>
+          <button id="backdemo" type="button">返回演示</button>
+        </div>
+      </div>
+      <div id="chrome">
+        <div id="tabs">
+          <svg class="ic back" viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <svg class="ic pip" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="12" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="2" /><rect x="12" y="13" width="9" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+          <span class="tab t1">关注</span>
+          <span class="tab t2">朋友<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.6C5 7.9 6.9 6 9.1 6c1.2 0 2.3.6 2.9 1.5C12.6 6.6 13.7 6 14.9 6 17.1 6 19 7.9 19 10.4 19 15.6 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="2" /></svg></span>
+          <span class="tab t3 on">推荐</span>
+          <svg class="ic search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2" /><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+          <svg class="ic me" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2" /><path d="M4 21c.6-4.2 3.9-6.5 8-6.500s7.4 2.3 8 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+        </div>
+        <div id="caption">不是战力压制，是布局赢下赛季</div>
+        <div id="bar">
+          <div class="avatar"></div>
+          <div class="name">一弓一马闯天下</div>
+          <div class="follow">+关注</div>
+          <div class="act like">
+            <svg viewBox="0 0 28 28"><path d="M8.5 12.500v11h-4v-11zM8.5 13l4.3-8.200c2.2.2 3.2 1.7 2.7 3.900l-.8 3.300h6.600c1.5 0 2.5 1.3 2.2 2.800l-1.3 6.600c-.3 1.3-1.3 2.1-2.6 2.100H8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+            <i>39</i>
+          </div>
+          <div class="act share">
+            <svg viewBox="0 0 28 28"><path d="M15.5 5.5 24.5 13l-9 7.500v-4.600c-5.3-.2-8.7 1.3-11 5.1.4-6.5 4-10.7 11-11.300z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+            <i>5</i>
+          </div>
+          <div class="act heart">
+            <svg viewBox="0 0 28 28"><path d="M14 23.500S4.5 17.8 4.5 10.900c0-3.2 2.4-5.6 5.3-5.6 1.7 0 3.2.8 4.2 2.2 1-1.4 2.5-2.2 4.2-2.2 2.9 0 5.3 2.4 5.3 5.6 0 6.9-9.5 12.6-9.5 12.600z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+            <i>11</i>
+          </div>
+          <div class="act cmt">
+            <svg viewBox="0 0 28 28"><path d="M5.5 5.500h17a1.5 1.5 0 0 1 1.5 1.500v11a1.5 1.5 0 0 1-1.5 1.500H15l-4.5 4v-4h-5A1.5 1.5 0 0 1 4 18V7a1.5 1.5 0 0 1 1.5-1.500z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg>
+            <i>评论</i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

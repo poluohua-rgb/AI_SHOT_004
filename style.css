@@ -1,0 +1,329 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', 'WenQuanYi Micro Hei', sans-serif;
+}
+
+/* Logical 440x960 stage (same as the reference recording); scaled to fit by main.js */
+#frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 440px;
+  height: 960px;
+  transform-origin: 0 0;
+  background: #000;
+  overflow: hidden;
+}
+
+#game {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 440px;
+  height: 866px;
+  overflow: hidden;
+  background: #2fb8a6;
+  touch-action: none;
+}
+
+#gl {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 440px;
+  height: 866px;
+  display: block;
+}
+
+#dim,
+#alarm {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+#alarm {
+  background: radial-gradient(ellipse at 50% 50%, rgba(255, 30, 20, 0) 38%, rgba(255, 30, 20, 0.55) 78%, rgba(235, 20, 15, 0.95) 100%);
+}
+
+/* ---------- game HUD ---------- */
+#hud {
+  position: absolute;
+  left: 8px;
+  top: 83px;
+  pointer-events: none;
+}
+
+.pill {
+  position: relative;
+  width: 101px;
+  height: 35px;
+  margin-bottom: 3px;
+  border: 2px solid #c9c9c9;
+  border-radius: 9px;
+  background: rgba(58, 58, 60, 0.9);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.pill svg {
+  position: absolute;
+  left: 6px;
+  top: 3px;
+  width: 29px;
+  height: 29px;
+}
+
+.pill b {
+  position: absolute;
+  right: 6px;
+  top: 0;
+  line-height: 35px;
+  font: 900 22px/35px 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
+  color: #fff;
+  letter-spacing: 0.5px;
+  text-shadow: -1.5px -1.5px 0 #222, 1.5px -1.5px 0 #222, -1.5px 1.5px 0 #222, 1.5px 1.5px 0 #222, 0 2px 0 #222;
+}
+
+#logo {
+  position: absolute;
+  right: -6px;
+  top: 14px;
+  width: 140px;
+  height: 52px;
+  pointer-events: none;
+}
+
+#logo canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- free-play bar (only visible in play mode) ---------- */
+#playbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 128px;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+#playbar.on {
+  display: flex;
+}
+
+#playhint {
+  font-size: 13px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 4px 10px;
+  border-radius: 12px;
+}
+
+#backdemo {
+  pointer-events: auto;
+  font: inherit;
+  font-size: 13px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 12px;
+  padding: 4px 10px;
+}
+
+/* ---------- video-feed chrome copied from the recording (minus the 试玩 card and the clocks) ---------- */
+#chrome {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: #fff;
+}
+
+#tabs {
+  position: absolute;
+  left: 0;
+  top: 62px;
+  width: 440px;
+  height: 34px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 15px;
+}
+
+#tabs .ic {
+  position: absolute;
+  top: 5px;
+  width: 22px;
+  height: 22px;
+}
+
+#tabs .back {
+  left: 9px;
+}
+
+#tabs .pip {
+  left: 41px;
+}
+
+#tabs .search {
+  left: 365px;
+}
+
+#tabs .me {
+  left: 399px;
+}
+
+#tabs .tab {
+  position: absolute;
+  top: 5px;
+  line-height: 22px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+#tabs .tab svg {
+  width: 15px;
+  height: 15px;
+  vertical-align: -2px;
+  margin-left: 1px;
+}
+
+#tabs .t1 {
+  left: 155px;
+}
+
+#tabs .t2 {
+  left: 219px;
+}
+
+#tabs .t3 {
+  left: 285px;
+}
+
+#tabs .tab.on {
+  color: #fff;
+  font-weight: 600;
+}
+
+#tabs .tab.on::after {
+  content: '';
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: -7px;
+  height: 2px;
+  border-radius: 1px;
+  background: #fff;
+}
+
+#caption {
+  position: absolute;
+  left: 16px;
+  top: 835px;
+  font-size: 16.5px;
+  line-height: 22px;
+  color: #fff;
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+
+#bar {
+  position: absolute;
+  left: 0;
+  top: 866px;
+  width: 440px;
+  height: 94px;
+  background: #000;
+}
+
+#bar .avatar {
+  position: absolute;
+  left: 16px;
+  top: 9px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-size: cover;
+}
+
+#bar .name {
+  position: absolute;
+  left: 68px;
+  top: 9px;
+  width: 110px;
+  font-size: 16.500px;
+  line-height: 23px;
+  letter-spacing: 0.6px;
+  color: #fff;
+}
+
+#bar .follow {
+  position: absolute;
+  left: 182px;
+  top: 21px;
+  width: 50px;
+  height: 22px;
+  border-radius: 4px;
+  background: #1aad3c;
+  color: #fff;
+  font-size: 12.500px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+
+#bar .act {
+  position: absolute;
+  top: 10px;
+  width: 44px;
+  transform: translateX(-50%);
+  text-align: center;
+  color: #e6e6e6;
+}
+
+#bar .act svg {
+  width: 30px;
+  height: 30px;
+  display: block;
+  margin: 0 auto;
+}
+
+#bar .act i {
+  display: block;
+  font-style: normal;
+  font-size: 12.500px;
+  line-height: 18px;
+  margin-top: 1px;
+  color: #cfcfcf;
+}
+
+#bar .like {
+  left: 266px;
+}
+
+#bar .share {
+  left: 316px;
+}
+
+#bar .heart {
+  left: 363px;
+}
+
+#bar .cmt {
+  left: 411px;
+}
+
+body.clean #chrome {
+  display: none;
+}
