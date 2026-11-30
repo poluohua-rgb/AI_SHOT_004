@@ -19,8 +19,8 @@ const T_PAID = 37.3;
 const T_BARRACKS = 37.85;
 const T_FIGHT = 39.7;
 const T_WRECK = 39.77;
-const T_FLIP_A = 41.85;
-const T_FLIP_C = 41.97;
+const T_FLIP_A = 41.75;
+const T_FLIP_C = 41.55;
 const T_SHELL = 43.5;
 const T_HALL = 43.88;
 const T_FAR = 44.73;
@@ -99,8 +99,12 @@ const bluePaths = Array.from({ length: N_BLUE }, (_, i) => {
   const row = Math.floor(i / 4);
   const door = [BARR[0] + 1.6, BARR[1] + 0.4];
   const form = [BARR[0] + 1.5 + col * 0.95, BARR[1] - 3.2 + row * 1.4 - col * 0.3];
-  const mouth = onWay(2.4 - row * 0.9, (col - 1.5) * 0.7);
-  const gate = onWay(CL - 0.5 - row, (col - 1.5) * 0.6);
+  // they charge two abreast, strung out along the causeway
+  const rank = i >> 1;
+  const file = (i % 2) - 0.5;
+  const run = onWay(0.4 - rank * 1.85, file * 1.0 + rank * 0.2);
+  const mouth = onWay(2.5 - rank * 1.55, file * 0.95);
+  const gate = onWay(CL - 0.5 - rank * 0.7, file * 1.1);
   const tgt1 = i < 4 ? [HOUSE_A[0] - 0.6 + col * 0.75, HOUSE_A[1] + 2.5 + (col % 2) * 0.5] : [HOUSE_C[0] - 3.4 + col * 0.7, HOUSE_C[1] + 0.2 + (col % 2) * 0.5];
   const tgt2 = [HOUSE_B[0] - 1.6 + col * 0.8, HOUSE_B[1] + 2.6 + row * 0.8];
   const t0 = 38.32 + i * 0.02;
@@ -108,11 +112,11 @@ const bluePaths = Array.from({ length: N_BLUE }, (_, i) => {
     [t0, door[0], door[1]],
     [t0 + 0.22, form[0], form[1]],
     [38.75, form[0] + 0.2, form[1]],
-    [39.4, BARR[0] + 3.2 + col * 1.3 - row * 0.6, BARR[1] - 2.3 + row * 1.1 - col * 0.7],
-    [T_FIGHT + row * 0.04, mouth[0], mouth[1]],
+    [39.45, run[0], run[1]],
+    [T_FIGHT, mouth[0], mouth[1]],
     [T_WRECK, mouth[0], mouth[1], 60],
-    [40.25 + row * 0.15, gate[0], gate[1]],
-    [40.85 + col * 0.06, tgt1[0], tgt1[1]],
+    [40.08 + rank * 0.06, gate[0], gate[1]],
+    [40.55 + col * 0.06, tgt1[0], tgt1[1]],
     [42.0, tgt1[0], tgt1[1], i < 4 ? 180 : 80],
     [42.45, tgt2[0], tgt2[1]],
     [43.1, tgt2[0], tgt2[1], 180],
@@ -660,7 +664,7 @@ function update(t, env) {
     b.rotation.y = p.angle;
     const striking = !p.moving && ((t > T_FIGHT && t < T_WRECK) || t > 40.85);
     b.pose(striking ? { t, swing: t / 0.4 + i * 0.3 } : { walk: p.dist, moving: p.moving, t });
-    b.scale.setScalar(1.15 * pop(t, bluePaths[i].keys[0][0], 0.2));
+    b.scale.setScalar(1.0 * pop(t, bluePaths[i].keys[0][0], 0.2));
   });
   const mouth = onWay(3.4);
   fx.fight.forEach((d, i) => d.play(t, T_FIGHT + i * 0.1 + Math.floor(clamp(t - T_FIGHT - i * 0.1, 0, 0.3) / 0.2) * 0.2, mouth[0] - 0.4 + i * 0.5, mouth[1] + (i - 1) * 0.6, { spread: 1.4, size: 1.8, dur: 0.45, y: 0.7 }));
