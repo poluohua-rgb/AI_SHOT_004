@@ -11,7 +11,7 @@ const LEAD = [0, 2, 4, 2, 3, 4, 2, 0, 1, 2, 4, 3, 2, 1, 0, -1];
 // [time, effect] cues of the demo timeline
 const CUES = [
   [0.05, 'roar'],
-  [0.95, 'alert'],
+  [0.88, 'alert'],
   [2.4, 'splash'],
   [3.9, 'sparkle'],
   [5.9, 'alert'],
@@ -28,7 +28,7 @@ const CUES = [
   [11.95, 'shot'],
   [12.3, 'shot'],
   [12.62, 'boom'],
-  [13.5, 'coins'],
+  [13.72, 'coins'],
   [14.3, 'alert'],
   [16.98, 'chop'],
   [17.24, 'chop'],
@@ -88,7 +88,7 @@ const CUES = [
   [78.1, 'hit'],
   [78.7, 'hit'],
   [79.3, 'coins'],
-  [82.0, 'build'],
+  [83.2, 'build'],
   [84.0, 'build'],
   [85.6, 'alarm'],
   [88.0, 'hit'],
