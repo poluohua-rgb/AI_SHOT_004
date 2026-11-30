@@ -8,7 +8,7 @@ import { flat, goldHeap } from '../../models/desert-models.js';
 import { HUT, PEN, SAW } from './layout.js';
 
 export const T_TOWN = 123.12;
-export const T_WALL = 123.42;
+export const T_WALL = 123.52;
 export const CITY_R = 14.5;
 const SIDES = 12;
 const STONE = 0xc6cbd8;
@@ -36,23 +36,23 @@ function wall() {
     s.add(box(len, 1.5, 0.55, 0xcfd2dc, { y: 0.75 }));
     s.add(box(len, 0.22, 0.75, 0xe9ebf1, { y: 1.5, outline: false }));
     const n = 7;
-    for (let i = 0; i < n; i++) s.add(box(0.5, 0.34, 0.8, 0xcfd2dc, { x: (i + 0.5 - n / 2) * (len / n), y: 1.75, outline: false }));
+    for (let i = 0; i < n; i++) s.add(box(0.34, 0.26, 0.66, 0xcfd2dc, { x: (i + 0.5 - n / 2) * (len / n), y: 1.72, outline: false }));
     for (const sx of [-1, 1]) s.add(box(0.9, 0.95, 0.08, BANNER, { x: sx * len * 0.22, y: 0.8, z: -0.3, outline: false }));
     s.position.set(mx, 0, mz);
     s.rotation.y = ry;
     g.add(s);
     const t = group();
-    t.add(box(1.7, 2.7, 1.7, 0xcfd2dc, { y: 1.35 }));
-    t.add(box(2.1, 0.5, 2.1, 0xe9ebf1, { y: 2.9 }));
+    t.add(box(1.15, 2.7, 1.15, 0xcfd2dc, { y: 1.35 }));
+    t.add(box(1.45, 0.45, 1.45, 0xe9ebf1, { y: 2.9 }));
     for (const [sx, sz] of [
       [-1, -1],
       [1, -1],
       [-1, 1],
       [1, 1],
     ]) {
-      t.add(box(0.55, 0.45, 0.55, 0xcfd2dc, { x: sx * 0.78, y: 3.35, z: sz * 0.78, outline: false }));
+      t.add(box(0.4, 0.4, 0.4, 0x8f96a8, { x: sx * 0.52, y: 3.3, z: sz * 0.52, outline: false }));
     }
-    t.add(box(0.7, 1.1, 0.08, BANNER, { y: 1.5, z: 0.88, outline: false }));
+    t.add(box(0.55, 1.0, 0.08, BANNER, { y: 1.5, z: 0.6, outline: false }));
     t.position.set(a[0], 0, a[1]);
     t.rotation.y = -Math.atan2(a[1] - CZ, a[0] - CX) + Math.PI / 2;
     g.add(t);
@@ -156,34 +156,53 @@ const SPECIAL = [
   [CX + 3.4, CZ - 9.6, 2.6],
 ];
 
+// The finished town as the reference lays it out, relative to the hall: [dx, dz, kind (0 cottage, 1 long house,
+// 2 tall house), scale, turn]. Loose rounds with open ground between them, not a packed grid.
+const HOMES = [
+  [-10.8, -1.1, 0, 1.0, 0.3],
+  [-2.7, -7.8, 1, 1.0, 0.15],
+  [-2.9, -3.4, 0, 0.95, -0.5],
+  [-6.4, 0.4, 0, 0.95, 0.25],
+  [5.4, -2.2, 1, 0.92, -0.3],
+  [9.1, -4.4, 0, 0.95, 0.5],
+  [5.7, 2.6, 0, 1.05, 0.1],
+  [-4.1, 5.2, 0, 1.0, -0.35],
+  [1.7, 6.1, 0, 1.0, 0.4],
+  [8.8, 6.4, 2, 1.0, -0.6],
+  [5.1, 9.3, 0, 1.0, 0.2],
+  [0, 11.4, 1, 0.95, 0.05],
+  [-6.4, 9.6, 0, 0.95, -0.2],
+  [-8.6, 1.4, 0, 0.6, 0.6],
+  [0.2, -9.6, 0, 0.7, -0.15],
+  [10.8, 2.9, 0, 0.62, 0.3],
+  [-1.2, 2.9, 0, 0.6, 1.2],
+  [2.9, -5.7, 0, 0.7, 0.4],
+  [-9.4, 6.9, 0, 0.7, -0.4],
+  [-1.9, 8.9, 0, 0.62, 0.9],
+  [3.6, 12.3, 0, 0.66, -0.1],
+  [-5.9, -8.6, 0, 0.8, 0.2],
+  [11.6, -1.9, 0, 0.7, -0.5],
+];
+
 function houseSpots() {
-  const out = [];
   const rnd = rng(41);
-  const rings = [
-    [4.6, 7, 0.3, 1.12],
-    [8.1, 11, 0.1, 1.12],
-    [11.5, 15, 0.25, 1.06],
-    [6.4, 6, 0.8, 0.62],
-    [9.9, 9, 0.5, 0.62],
-  ];
-  for (const [r, n, off, big] of rings) {
-    for (let i = 0; i < n; i++) {
-      const a = ((i + off) / n) * Math.PI * 2 + (rnd() - 0.5) * 0.22;
-      const rr = r + (rnd() - 0.5) * 1.1;
-      const x = CX + Math.cos(a) * rr;
-      const z = CZ + Math.sin(a) * rr * 0.96;
-      const turn = Math.floor(rnd() * 4) * (Math.PI / 2) + (rnd() - 0.5) * 0.5;
-      if (SPECIAL.some((s) => Math.hypot(x - s[0], z - s[1]) < s[2] - 0.3)) continue;
-      out.push({ x, z, ry: turn, s: big * (0.92 + rnd() * 0.18), t: T_TOWN + ((rr - 4) / 8.5) * 0.3 + rnd() * 0.04 });
-    }
-  }
-  return out;
+  return HOMES.filter(([dx, dz]) => !SPECIAL.some((s) => Math.hypot(CX + dx - s[0], CZ + dz - s[1]) < s[2] - 1.2)).map(([dx, dz, kind, sc, turn]) => {
+    const rr = Math.hypot(dx, dz);
+    return { x: CX + dx, z: CZ + dz, kind, ry: turn, s: sc, t: T_TOWN - 0.07 + (rr / 13) * 0.2 + rnd() * 0.04 };
+  });
 }
 
 export function buildCity() {
   const g = new THREE.Group();
   const spots = houseSpots();
-  const homes = instances(house({ w: 2.2, d: 1.7, h: 1.15, roofH: 0.95 }), spots.length);
+  const protos = [house({ w: 2.2, d: 1.7, h: 1.15, roofH: 0.95 }), house({ w: 3.3, d: 1.8, h: 1.2, roofH: 1.0, chimney: true }), house({ w: 1.9, d: 1.9, h: 2.0, roofH: 1.15, wall: 0xf4f1ea })];
+  const homes = new THREE.Group();
+  const byKind = protos.map((proto, kind) => {
+    const list = spots.filter((h) => h.kind === kind);
+    const inst = instances(proto, Math.max(1, list.length));
+    homes.add(inst);
+    return { inst, list };
+  });
   g.add(homes);
 
   const ring = wall();
@@ -230,11 +249,14 @@ export function buildCity() {
     const town = t >= T_TOWN;
     homes.visible = town;
     if (town) {
-      spots.forEach((h, i) => {
-        const k = t < h.t ? 0 : easeOutBack(clamp((t - h.t) / 0.22));
-        homes.set(i, h.x, 0, h.z, h.ry, h.s * k * 0.86);
-      });
-      homes.commit();
+      for (const { inst, list } of byKind) {
+        list.forEach((h, i) => {
+          const k = t < h.t ? 0 : easeOutBack(clamp((t - h.t) / 0.22));
+          inst.set(i, h.x, 0, h.z, h.ry, h.s * k * 1.08);
+        });
+        if (!list.length) inst.set(0, 0, -50, 0, 0, 0.001);
+        inst.commit();
+      }
     }
     const walled = t >= T_WALL;
     ring.visible = paths.visible = field.visible = yard.visible = green.visible = walled;

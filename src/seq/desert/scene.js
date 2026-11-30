@@ -110,6 +110,9 @@ export function canyon() {
   g.add(
     mesas([
       [0.7, -37.2, 16, 13.5, FALL.h, 1],
+      [-5.2, -33.6, 5.5, 5.5, FALL.h + 3.4, 31],
+      [6.6, -34.0, 6, 5.5, FALL.h + 3.0, 32],
+      [0.8, -37.6, 7, 4.5, FALL.h + 4.4, 33],
       [-13, -36, 14, 11, 10, 2],
       [-27, -33, 16, 12, 8, 3],
       [-42, -29, 16, 14, 9, 4],
@@ -156,7 +159,8 @@ export function waterfall() {
     streaks.push(s);
     g.add(s);
   }
-  g.add(flat([[x0 + 0.3, z - 0.2], [x1 - 0.3, z - 0.2], [x1 - 1.2, z - 20], [x0 + 1.2, z - 20]], 0x2f96ec, FALL.h + 0.03, { basic: true }));
+  // only the lip shows: the stream comes out of a notch between two taller shoulders of the rim
+  g.add(flat([[x0 + 0.3, z - 0.2], [x1 - 0.3, z - 0.2], [x1 - 0.5, z - 3.2], [x0 + 0.5, z - 3.2]], 0x2f96ec, FALL.h + 0.03, { basic: true }));
   const foam = new THREE.Mesh(new THREE.CircleGeometry(1, 16), new THREE.MeshBasicMaterial({ color: 0xffffff }));
   foam.rotation.x = -Math.PI / 2;
   foam.scale.set(w * 0.62, 1.3, 1);

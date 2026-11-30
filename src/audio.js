@@ -111,7 +111,7 @@ const CUES = [
   [120.3, 'coins'],
   [122.82, 'land'],
   [123.12, 'build'],
-  [123.42, 'posts'],
+  [123.52, 'posts'],
   [124.6, 'sparkle'],
   // end card
   [126.34, 'hit'],
