@@ -55,9 +55,9 @@ const heroPath = walker([
   [57.75, -6.3, 11.2],
   [60.0, -6.3, 11.2, 90],
   [61.5, -5.6, 15.0],
-  [63.5, -3.2, 20.3],
-  [63.9, -3.0, 20.9],
-  [64.75, -3.0, 20.9, 45],
+  [63.45, -2.9, 21.2],
+  [63.6, -2.5, 22.0],
+  [64.75, -2.5, 22.0, 45],
   [65.2, -3.3, 22.7],
   [65.75, -3.3, 22.7, 45],
   [66.1, -2.7, 24.1],
@@ -78,10 +78,12 @@ const heroPath = walker([
   [76.3, -2.2, 26.0],
   [76.9, -0.2, 29.0],
   [80.5, -0.2, 28.7, 45],
-  [80.9, 1.6, 30.0],
-  [81.15, 2.6, 31.6],
-  [81.4, 1.2, 30.6],
-  [82.0, -3.2, 25.6],
+  [80.9, 0.7, 29.4],
+  [81.2, 0.3, 28.8],
+  [81.5, -2.26, 27.8],
+  [81.8, -4.2, 26.3],
+  [82.1, -6.7, 24.1],
+  [82.4, -8.6, 22.8],
   [82.5, -8.8, 22.9],
   [86.9, -8.8, 22.9, 335],
   [87.5, -8.8, 22.9, 100],
@@ -414,9 +416,9 @@ function updCobra(t) {
 const SITE = {
   house: { at: POS.house1, show: 55.3, pay0: 57.5, pay1: 58.2, up: 58.35, r: 2.2 },
   barracks: { at: POS.barracks, show: 60.2, pay0: 73.3, pay1: 73.95, up: 74.1, r: 2.8 },
-  pen: { at: POS.penPad, bAt: POS.pen, show: 74.6, pay0: 82.5, pay1: 83.1, up: 83.58, dustAt: 83.14, padOff: 83.2, flat: true, r: 2.8 },
-  t2: { at: POS.tower2, show: 82.0, pay0: 86.15, pay1: 86.4, up: 86.62, r: 1.4, gold: true },
-  t3: { at: POS.tower3, show: 82.0, pay0: 86.4, pay1: 86.65, up: 86.98, r: 1.4, gold: true },
+  pen: { at: POS.penPad, bAt: POS.pen, show: 74.6, pay0: 82.5, pay1: 83.1, up: 83.22, dustAt: 83.3, padOff: 83.15, flat: true, r: 2.8 },
+  t2: { at: POS.tower2, show: 83.12, pay0: 86.15, pay1: 86.4, up: 86.62, r: 1.4, gold: true },
+  t3: { at: POS.tower3, show: 83.12, pay0: 86.4, pay1: 86.65, up: 86.98, r: 1.4, gold: true },
 };
 
 function updSite(t, s, h) {
@@ -431,8 +433,9 @@ function updSite(t, s, h) {
   if (plain) s.pad.visible = s.pad.visible && t < s.up;
   s.dust.play(t, s.dustAt ?? (plain ? s.up + 0.3 : s.up - 0.05), c[0], c[1], plain ? { spread: s.r * 1.2, size: s.r * 0.4, dur: 0.5, y: 0.7 } : { spread: s.r, size: s.r * 0.85, dur: 0.8, y: 0.5 });
   s.flash.play(t, s.gold ? s.up - 0.08 : 1e9, c[0], c[1], { w: 3.6, h: 7.5, dur: 0.75 });
-  s.white.play(t, plain ? s.up - 0.04 : 1e9, c[0], 1.3, c[1], { size: s.r * 2.5, dur: 0.5, spin: 0 });
-  if (plain && s.white.visible) {
+  // the pen is laid out white on the ground first, then takes its colours
+  s.white.play(t, !s.gold ? s.up - 0.04 : 1e9, c[0], plain ? 1.3 : 0.6, c[1], { size: s.r * 2.5, dur: 0.5, spin: 0 });
+  if (!s.gold && s.white.visible) {
     const u = (t - s.up + 0.04) / 0.5;
     s.white.scale.setScalar(s.r * 2.5);
     s.white.material.opacity = 1 - Math.max(0, u - 0.35) / 0.65;
@@ -806,7 +809,7 @@ function update(t, env) {
   hero.position.set(hx, 0, hz);
   hero.rotation.y = h.angle;
   hero.pose({ walk: h.dist, moving: h.moving, t, lean: lunge * 0.35 });
-  const nBack = Math.round(8 * seg(t, 81.15, 81.7) * (1 - seg(t, 82.55, 83.05)));
+  const nBack = Math.round(8 * seg(t, 81.0, 81.4) * (1 - seg(t, 82.55, 83.05)));
   backCoins.visible = nBack > 0;
   backCoins.children.forEach((c, i) => (c.visible = i < nBack));
   ring.rotation.z = -h.angle;
@@ -943,12 +946,12 @@ function update(t, env) {
     if (r.flash) r.flash(seg(t, d.die - 0.25, d.die) * 0.9);
     A.raidHp[i].position.set(w.x, i ? 2.2 : 2.7, w.z);
     A.raidHp[i].set(d.hp(t));
-    F.loot[i].play(t, { t0: d.die, x: w.x, z: w.z, y: 0.8, spread: 1.8, up: 3.5, scale: 1.25, collect: 80.75 + i * 0.12, collectSpan: 0.4, to: [hx, 1.4, hz] });
+    F.loot[i].play(t, { t0: d.die, x: w.x, z: w.z, y: 0.8, spread: 1.8, up: 3.5, scale: 1.25, collect: 80.72 + i * 0.02, collectSpan: 0.15, to: [hx, 1.4, hz] });
   });
   RAID.forEach((d, i) => {
     if (t >= d.die + 0.12) {
       const w = d.path(d.die);
-      F.loot[i].play(t, { t0: d.die, x: w.x, z: w.z, y: 0.8, spread: 1.8, up: 3.5, scale: 1.25, collect: 80.75 + i * 0.12, collectSpan: 0.4, to: [hx, 1.4, hz] });
+      F.loot[i].play(t, { t0: d.die, x: w.x, z: w.z, y: 0.8, spread: 1.8, up: 3.5, scale: 1.25, collect: 80.72 + i * 0.02, collectSpan: 0.15, to: [hx, 1.4, hz] });
     } else if (t < d.die) F.loot[i].visible = false;
   });
   F.kingHit.play(t, 70.0, hx, 1.2, hz, { size: 3.4, dur: 0.35 });
