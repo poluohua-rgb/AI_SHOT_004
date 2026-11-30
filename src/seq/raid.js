@@ -56,8 +56,10 @@ const heroPath = walker([
     [38.0, 11.2, 6.2],
     [38.3, 11.2, 6.2, 0],
   ]),
-  [38.62, BARR[0] + 7.5, BARR[1] + 3.85],
-  [46.5, BARR[0] + 7.5, BARR[1] + 3.85, 60],
+  [38.62, BARR[0] + 5.9, BARR[1] - 2.0],
+  [39.1, BARR[0] + 5.9, BARR[1] - 2.0, 60],
+  [39.6, BARR[0] + 6.2, BARR[1] - 0.8],
+  [46.5, BARR[0] + 6.2, BARR[1] - 0.8, 60],
 ]);
 
 // villagers at the grove
@@ -95,18 +97,18 @@ const N_BLUE = 8;
 const bluePaths = Array.from({ length: N_BLUE }, (_, i) => {
   const col = i % 4;
   const row = Math.floor(i / 4);
-  const door = [BARR[0] + 1.6, BARR[1] + 2.0];
-  const form = [BARR[0] + 2.9 + col * 0.92, BARR[1] + 1.2 + row * 1.0 - col * 0.3];
+  const door = [BARR[0] + 1.6, BARR[1] + 0.4];
+  const form = [BARR[0] + 1.5 + col * 0.95, BARR[1] - 3.2 + row * 1.4 - col * 0.3];
   const mouth = onWay(2.4 - row * 0.9, (col - 1.5) * 0.7);
   const gate = onWay(CL - 0.5 - row, (col - 1.5) * 0.6);
   const tgt1 = i < 4 ? [HOUSE_A[0] - 0.6 + col * 0.75, HOUSE_A[1] + 2.5 + (col % 2) * 0.5] : [HOUSE_C[0] - 3.4 + col * 0.7, HOUSE_C[1] + 0.2 + (col % 2) * 0.5];
   const tgt2 = [HOUSE_B[0] - 1.6 + col * 0.8, HOUSE_B[1] + 2.6 + row * 0.8];
-  const t0 = T_BARRACKS + 0.12 + i * 0.03;
+  const t0 = 38.32 + i * 0.02;
   return walker([
     [t0, door[0], door[1]],
-    [t0 + 0.25, form[0], form[1]],
-    [38.62, form[0] + 0.5, form[1] - 0.2],
-    [39.4, form[0] + 2.4, form[1] - 2.2],
+    [t0 + 0.22, form[0], form[1]],
+    [38.75, form[0] + 0.2, form[1]],
+    [39.4, BARR[0] + 3.2 + col * 1.3 - row * 0.6, BARR[1] - 2.3 + row * 1.1 - col * 0.7],
     [T_FIGHT + row * 0.04, mouth[0], mouth[1]],
     [T_WRECK, mouth[0], mouth[1], 60],
     [40.25 + row * 0.15, gate[0], gate[1]],
@@ -132,9 +134,9 @@ const camTrack = track([
     [36.8, [9.8, 7.1, 42, 41]],
     [37.15, [8.3, 4.1, 42, 41], 'inout'],
     [38.3, [8.3, 4.0, 42, 41]],
-    [38.62, [12.5, -2.85, 47, 41], 'inout'],
-    [39.0, [12.8, -2.85, 47, 41]],
-    [39.4, [15.0, -5.6, 47, 41]],
+    [38.62, [12.9, -5.8, 47, 41], 'inout'],
+    [39.0, [12.9, -5.4, 47, 41]],
+    [39.4, [16.5, -6.3, 47, 41]],
   ]),
   [40.35, [CAMP[0] - 3.8, CAMP[1] + 0.6, 50, 41], 'inout'],
   [40.75, [CAMP[0] + 0.6, CAMP[1] + 0.2, 50, 41], 'inout'],
