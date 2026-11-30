@@ -101,11 +101,11 @@ const crocKeys = [
   [8.3, [-2.0, -5.0, 200]],
   [8.6, [-3.6, -5.6, 290]],
   [9.6, [-4.6, -6.2, 335]],
-  [10.35, [-1.4, -5.3, 380], 'out'],
-  [11.2, [-1.2, -5.2, 374], 'inout'],
-  [11.95, [-1.2, -5.4, 370]],
-  [12.4, [-1.6, -7.4, 362], 'out'],
-  [12.8, [-1.6, -7.5, 362]],
+  [10.35, [-1.4, -6.2, 380], 'out'],
+  [11.2, [-1.2, -6.1, 374], 'inout'],
+  [11.95, [-1.2, -6.3, 370]],
+  [12.4, [-1.6, -8.0, 362], 'out'],
+  [12.8, [-1.6, -8.1, 362]],
 ];
 
 const camKeys = [
@@ -121,17 +121,25 @@ const camKeys = [
   [8.35, [4.6, -0.86, 42, 41], 'inout'],
   [9.5, [3.6, -1.2, 42, 41], 'inout'],
   [10.0, [3.6, -0.8, 41, 41], 'inout'],
-  [10.6, [1.2, -1.64, 40, 41], 'inout'],
-  [12.5, [0.9, -2.76, 37, 41], 'inout'],
-  [13.5, [1.4, -2.76, 37, 41], 'inout'],
-  [14.8, [1.3, -1.47, 37, 41], 'inout'],
+  [10.6, [0.62, -3.3, 37.5, 41], 'inout'],
+  [14.15, [0.62, -3.28, 37, 41]],
+  [14.8, [0.9, -2.3, 37, 41], 'inout'],
 ];
 
 const coinHud = counter([
   [9.25, 20],
-  [9.85, 0],
-  [13.55, 0],
-  [14.0, 25],
+  [9.3, 19],
+  [9.4, 14],
+  [9.5, 8],
+  [9.6, 5],
+  [9.7, 1],
+  [9.78, 0],
+  [13.75, 0],
+  [13.8, 1],
+  [13.9, 9],
+  [14.0, 13],
+  [14.1, 19],
+  [14.18, 25],
 ]);
 
 const crocHpTrack = track([
@@ -162,7 +170,7 @@ const T_CLOSE = 7.9;
 const T_LAND = 8.42;
 const T_TOWER = 9.85;
 const T_DIE = 12.76;
-const T_COLLECT = 13.5;
+const T_COLLECT = 13.72;
 
 function build() {
   root = new THREE.Group();
@@ -372,7 +380,7 @@ function update(t, env) {
   buildPad.scale.set(padIn, 1, padIn);
   const ts = pop(t, T_TOWER, 0.3);
   twr.visible = ts > 0;
-  twr.scale.set(ts * 1.2, ts * 1.2 * (1 + bump(t, T_TOWER, T_TOWER + 0.35) * 0.15), ts * 1.2);
+  twr.scale.set(ts * 1.5, ts * 1.1 * (1 + bump(t, T_TOWER, T_TOWER + 0.35) * 0.15), ts * 1.5);
   const aim = Math.atan2(k[0] - TOWER[0], k[1] - TOWER[1]);
   twr.archer.rotation.y = dead ? lerp(aim, 2.6, smooth(seg(t, T_DIE, T_DIE + 0.6))) : t > 10.3 ? aim : 2.6;
   stk.visible = onLand;
@@ -393,7 +401,7 @@ function update(t, env) {
   B.happy.position.set(h.x, 2.9, h.z);
   B.happy.show(t, 8.45, 9.22);
   B.rich.position.set(h.x, 2.9, h.z);
-  B.rich.show(t, 12.0, 13.75, 0.62);
+  B.rich.show(t, 12.0, 13.4, 0.62);
   B.bang3.position.set(h.x - 0.5, 4.3, h.z);
   B.bang3.show(t, 14.3, 14.85);
 
