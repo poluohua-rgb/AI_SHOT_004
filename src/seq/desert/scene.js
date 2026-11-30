@@ -171,7 +171,9 @@ export function waterfall() {
       const u = (t * 0.55 * s.userData.sp + s.userData.ph) % 1;
       s.position.set(s.userData.x, FALL.h * (1 - u), z + 0.03);
     }
-    foam.scale.set(w * (0.6 + Math.sin(t * 9) * 0.03), 1.3 + Math.sin(t * 7) * 0.08, 1);
+    // the splash only reads from the pulled-back view; closer shots that catch the river head show plain water
+    foam.visible = t >= 123.3;
+    foam.scale.set(w * (0.56 + Math.sin(t * 9) * 0.03), 1.0 + Math.sin(t * 7) * 0.08, 1);
   };
   return g;
 }
