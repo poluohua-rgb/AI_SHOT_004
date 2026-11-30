@@ -363,6 +363,7 @@ export function crocodile() {
     upperP.rotation.x = -jaw * 0.6;
     lowerP.rotation.x = jaw * 0.35;
     for (let i = 0; i < tailSegs.length; i++) tailSegs[i].rotation.y = Math.sin(t * 3.2 - i * 0.7) * 0.2 * sw + (p.curl ?? 0) * 0.16;
+    tailRoot.rotation.x = p.tailPitch ?? 0;
     inner.rotation.y = Math.sin(t * 3.2 + 1) * 0.05 * sw;
     legs.forEach((l, i) => {
       l.rotation.x = Math.sin(t * 3.2 + (i % 2 ? 0 : Math.PI) + (i > 1 ? 1 : 0)) * 0.3 * sw;

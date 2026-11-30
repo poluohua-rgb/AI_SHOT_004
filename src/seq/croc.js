@@ -89,8 +89,10 @@ const manKeys = [
 
 // crocodile: [t, [x, z, headingDeg]]
 const crocKeys = [
-  [0, [4.5, -4.3, 330]],
-  [0.66, [4.3, -4.2, 330]],
+  // it rears up behind the raft, whips it with its tail and backs off to the right
+  [0, [1.1, -2.9, 214]],
+  [0.12, [1.2, -2.9, 214]],
+  [0.66, [2.9, -4.1, 204]],
   // it turns its back on the king and idles, then whips the raft with its tail
   [0.67, [0.9, -6.4, 205]],
   [1.7, [1.1, -5.2, 205]],
@@ -109,8 +111,8 @@ const crocKeys = [
 ];
 
 const camKeys = [
-  [0, [0.5, -0.4, 30, 37]],
-  [0.66, [0.4, -0.4, 30, 37]],
+  [0, [0.26, -0.9, 27.5, 37]],
+  [0.66, [0.9, 0.2, 27.5, 37]],
   [0.67, [3.5, 4.75, 37, 55]],
   [0.8, [4.0, 4.7, 37, 55], 'out'],
   [1.1, [4.0, 4.7, 37, 55]],
@@ -168,6 +170,7 @@ const crocTrack = track(crocKeys);
 const camTrack = track(camKeys);
 const heroPath = walker(heroKeys);
 const manPath = walker(manKeys);
+const OPEN_CURL = -1.3;
 const T_CLOSE = 7.9;
 const T_LAND = 8.42;
 const T_TOWER = 9.85;
@@ -276,6 +279,7 @@ function build() {
     coins: burst(46, { seed: 4 }),
     boom: dust(12, 0xff8a2a),
     bite: [spark(0xff5a4a, 'glow'), spark(0xff5a4a, 'glow')],
+    whip: spark(0xffffff),
   };
   for (const v of Object.values(fx)) for (const o of Array.isArray(v) ? v : [v]) root.add(o);
   return root;
@@ -320,22 +324,24 @@ function update(t, env) {
   const who = turned ? soldier : man;
   const onRaft = t < 2.35;
   const hop = bump(t, 2.35, 2.75);
+  const climb = smooth(seg(t, 0.03, 0.2));
   who.position.set(m.x, onRaft ? 0.78 : lerp(0.78, heroInWater ? -0.42 : 0, seg(t, 2.35, 2.75)) + hop * 0.5 + (t > T_LAND - 0.3 && t < 8.4 ? 0 : 0), m.z);
   if (t >= T_LAND - 0.3) who.position.y = 0;
+  if (t < 0.2) who.position.set(lerp(-1.7, m.x, climb), lerp(-0.45, 0.78, climb) + bump(t, 0.03, 0.2) * 0.9, lerp(1.9, m.z, climb));
   who.rotation.y = m.angle;
   who.pose({ walk: m.dist, moving: m.moving, t, wave: onRaft ? 1 : 0 });
 
   // the tower shots are a different take of the same bay: its cactus and mesa stand further out
   const take = t < 0.67 ? 0 : t < 8.0 ? 1 : 2;
-  farCactus.position.set([-1.6, -4.9, 4.4][take], -0.15, [-5.3, -8.7, -12.6][take]);
-  farMesa.position.set([-6.5, -10.5, -6.2][take], -0.15, [-9.5, -14.5, -17.5][take]);
+  farCactus.position.set([-1.5, -4.9, 4.4][take], -0.15, [-6.6, -8.7, -12.6][take]);
+  farMesa.position.set([-7.6, -10.5, -6.2][take], -0.15, [-11.8, -14.5, -17.5][take]);
 
   // crocodile
   const k = crocTrack(t);
   const dead = t >= T_DIE;
   croc.visible = !dead;
   croc.position.set(k[0], 0, k[1]);
-  croc.scale.setScalar(t < 0.67 ? 1.2 : t < 8.3 ? 1.0 : 1.25);
+  croc.scale.setScalar(t < 0.67 ? 1.05 : t < 8.3 ? 1.0 : 1.25);
   croc.rotation.y = k[2] * (Math.PI / 180);
   // shot dead: it rolls onto its back before it bursts into coins
   const roll = smooth(seg(t, 12.46, 12.6));
@@ -344,7 +350,7 @@ function update(t, env) {
   const biting1 = t > 6.5 && t < T_CLOSE;
   const biting2 = t > 10.4 && t < 11.95;
   const roar = bump(t, 9.75, 10.45);
-  let jaw = t < 0.67 ? 0.55 + Math.sin(t * 9) * 0.2 : 0.12;
+  let jaw = t < 0.67 ? 0.2 - 0.12 * seg(t, 0.1, 0.5) : 0.12;
   if (biting2) jaw = 0.25 + Math.abs(Math.sin(t * 10)) * 0.6;
   const rear = seg(t, 11.95, 12.3) * (1 - seg(t, 12.42, 12.55));
   jaw = Math.max(jaw, roar * 0.95, rear);
@@ -353,7 +359,7 @@ function update(t, env) {
   flash = Math.max(flash, bump(t, T_CLOSE, T_CLOSE + 0.3) * 0.5);
   const lunge = biting1 || biting2 ? Math.abs(Math.sin(t * 10)) * 0.25 : 0;
   croc.translateZ(biting1 ? -lunge : lunge);
-  croc.pose({ t, jaw, swim: biting1 || biting2 ? 1 : 0.6, flash: t > 12.4 ? 0 : flash * 0.75, sink: t < 0.67 ? -0.3 : 0.2, pitch: -roar * 0.25 - rear * 0.42 - (t < 0.67 ? 0.22 : 0), curl: t > 0.67 && t < 8.3 ? 0.25 - seg(t, 5.7, 6.4) * (1.9 + Math.sin(t * 9) * 0.7) : 0 });
+  croc.pose({ t, jaw, tailPitch: t < 0.67 ? 0.42 : 0, swim: biting1 || biting2 ? 1 : 0.6, flash: t > 12.4 ? 0 : flash * 0.75, sink: t < 0.67 ? -0.5 : 0.2, pitch: -roar * 0.25 - rear * 0.42 - (t < 0.67 ? 0.36 : 0), curl: t < 0.67 ? OPEN_CURL * (1.2 - 1.32 * smooth(seg(t, 0.1, 0.45))) : t < 8.3 ? 0.25 - seg(t, 5.7, 6.4) * (1.9 + Math.sin(t * 9) * 0.7) : 0 });
   const hpOn = t > 10.7 && t < 12.42;
   crocHp.visible = hpOn;
   if (hpOn) {
@@ -391,7 +397,7 @@ function update(t, env) {
   // bubbles
   const B = bubbles;
   B.cry.position.set(RAFT[0], 2.9, RAFT[1]);
-  B.cry.show(t, 0.22, 1.9, t < 0.67 ? 0.8 : 1);
+  B.cry.show(t, 0.3, 1.9, t < 0.67 ? 0.8 : 1);
   B.bang1.position.set(h.x - 0.2, 3.6, h.z);
   B.bang1.show(t, 0.88, 1.4, 0.8);
   B.shake.position.set((h.x + m.x) / 2 + 0.3, 2.2, (h.z + m.z) / 2 - 1.2);
@@ -414,7 +420,8 @@ function update(t, env) {
   F.sparkle[1].play(t, 4.35, m.x + 0.35, 0.6, m.z, { size: 1.5, dur: 0.4 });
   F.sparkle[2].play(t, 4.7, m.x, 0.8, m.z, { size: 2.2, dur: 0.35 });
   // crocodile wake / splashes
-  F.splash.play(t, 0.05, 2.9, -0.6, { spread: 1.6, size: 0.9, dur: 0.6, y: 0.2 });
+  F.whip.play(t, 0.04, 2.1, 0.9, 0.7, { size: 4.6, dur: 0.15 });
+  F.splash.play(t, 0.12, 2.6, 0.4, { spread: 1.8, size: 1.0, dur: 0.55, y: 0.3 });
   F.tailSplash.play(t, 6.3 + Math.floor(clamp(t - 6.3, 0, 1.5) / 0.5) * 0.5, 0.2, 0.9, { spread: 1.5, size: 1.3, dur: 0.5, y: 0.3 });
   F.splash2.play(t, T_CLOSE, 0.3, -2.4, { spread: 2.6, size: 1.6, dur: 0.7, y: 0.3 });
   F.wake.forEach((r, i) => r.play(t, 9.7 + i * 0.28, k[0], k[1], { size: 6, dur: 1.0, alpha: 0.5 }));
