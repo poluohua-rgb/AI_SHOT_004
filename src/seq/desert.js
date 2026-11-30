@@ -452,21 +452,21 @@ const sheepTrack = [
     [95.0, [-6.8, -4.7, 1.2]],
     [96.5, [-6.4, -4.6, 1.6]],
     [97.6, [-7.6, -4.3, 2.2]],
-    [98.1, [-7.3, -4.2, 2.2]],
+    [98.1, [-7.6, -3.5, 2.2]],
   ]),
   track([
     [T_CUT1, [-4.6, -4.6, -1.0]],
     [95.0, [-5.2, -4.2, -1.0]],
     [96.5, [-5.6, -4.4, -1.5]],
     [97.6, [-6.6, -3.9, -1.8]],
-    [98.1, [-6.6, -3.8, -1.8]],
+    [98.1, [-6.3, -2.9, -1.8]],
   ]),
   track([
     [T_CUT1, [-6.2, -2.1, 2.6]],
     [95.0, [-5.8, -3.1, 2.6]],
     [96.5, [-6.2, -3.5, 2.9]],
     [97.6, [-7.2, -3.3, 3.3]],
-    [98.1, [-7.1, -3.2, 3.3]],
+    [98.1, [-6.2, -1.7, 3.3]],
   ]),
 ];
 // enemy shots at the king while he fences in the sheep, and the mine fight volleys: [t, who→whom]
@@ -781,11 +781,15 @@ function placeClump(c, on, x, z, k = 1) {
 function kingState(t) {
   if (t < T_CUT1) return onJob(jobs.north, t, [0.4, 0.7], 0.2);
   if (t >= T_AUTO && t < 98.3) {
-    const a = onJob(jobs.pen, T_AUTO, [0.25, 0.45], 0.2);
+    const a = onJob(jobs.pen, T_AUTO, [0.25 + 0.45, 0.45 - 1.7], 0.2);
     const u = smooth(seg(t, T_AUTO, 98.3));
     return { x: lerp(a.x, -5.7, u), z: lerp(a.z, -0.5, u), angle: a.angle, moving: true, dist: t * 7 };
   }
-  if (t >= jobs.pen.t0 && t < jobs.pen.t1) return onJob(jobs.pen, t, [0.25, 0.45], 0.2);
+  if (t >= jobs.pen.t0 && t < jobs.pen.t1) {
+    // on the last stretch he runs inside the lobe while the fence closes behind him
+    const u = smooth(seg(t, 97.5, 97.9));
+    return onJob(jobs.pen, t, [0.25 + 0.45 * u, 0.45 - 1.7 * u], 0.2);
+  }
   if (t >= jobs.saw.t0 && t < jobs.saw.t1) return onJob(jobs.saw, t, [0.2, -0.5], 0.2);
   return kingPath(t);
 }
@@ -911,7 +915,7 @@ function update(t, env) {
   if (flock.visible) {
     for (let i = 0; i < 3; i++) {
       const p = shotA ? SHEEP_A[i] : sheepTrack[i](t);
-      flock.set(i, p[0], 0, p[1], p[2], SHEEP);
+      flock.set(i, p[0], 0, p[1], p[2], shotA ? SHEEP : SHEEP * 1.12);
     }
     flock.commit();
   }
