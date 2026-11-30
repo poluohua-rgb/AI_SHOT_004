@@ -241,7 +241,7 @@ function build() {
 
   twr = tower();
   twr.position.set(TOWER2[0], 0, TOWER2[1]);
-  twr.scale.set(1.45, 1.3, 1.45);
+  twr.scale.set(1.5, 1.15, 1.5);
   twr.archer.rotation.y = 2.6;
   root.add(twr);
 
@@ -325,11 +325,13 @@ function camAt(t, h) {
   // the camera rides with the king, and lets go of him once the new land has filled in
   const k = ride1 ? seg(t, 18.5, 19.2) * (1 - smooth(seg(t, 21.4, 21.9))) : smooth(seg(t, 26.9, 27.45)) * (1 - smooth(seg(t, T_CUT2, T_SETTLE)));
   const oz = ride1 ? -0.6 : -0.8 - 0.9 * seg(t, 28.4, 28.9) + 0.7 * smooth(seg(t, 29.9, 30.4));
-  const ox = ride1 ? 0 : -0.8 * seg(t, 28.4, 29.3);
+  const ox = ride1 ? -0.7 * smooth(seg(t, 20.2, 21.0)) : -0.8 * seg(t, 28.4, 29.3);
   return [lerp(c[0], h.x + ox, k), lerp(c[1], h.z + oz, k), c[2], c[3]];
 }
 
 function update(t, env) {
+  // the reference never shows the first tower once the camera leaves for the second grove
+  twr.visible = t < T_SNAP;
   env.bg(0x35b3a0);
   w.sea.tick(t);
   const h = heroPath(t);

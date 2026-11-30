@@ -380,7 +380,7 @@ function update(t, env) {
   buildPad.scale.set(padIn, 1, padIn);
   const ts = pop(t, T_TOWER, 0.3);
   twr.visible = ts > 0;
-  twr.scale.set(ts * 1.5, ts * 1.1 * (1 + bump(t, T_TOWER, T_TOWER + 0.35) * 0.15), ts * 1.5);
+  twr.scale.set(ts * 1.5, ts * 1.15 * (1 + bump(t, T_TOWER, T_TOWER + 0.35) * 0.15), ts * 1.5);
   const aim = Math.atan2(k[0] - TOWER[0], k[1] - TOWER[1]);
   twr.archer.rotation.y = dead ? lerp(aim, 2.6, smooth(seg(t, T_DIE, T_DIE + 0.6))) : t > 10.3 ? aim : 2.6;
   stk.visible = onLand;
