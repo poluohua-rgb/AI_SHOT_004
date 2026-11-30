@@ -48,9 +48,10 @@ const ROAD_WIDE = [
 // knight
 const KZ = 0.9;
 const knightX = track([
-  [126.0, 0.72],
-  [126.07, 1.09],
-  [126.3, 1.09],
+  [126.0, 1.16],
+  [126.1, 1.2],
+  [126.22, 1.15],
+  [126.3, 1.0],
   [126.37, 2.2],
   [127.55, 2.2],
   [127.867, 1.78],
@@ -235,6 +236,7 @@ function build() {
   for (const [x, z, h, tint] of trees) {
     const p = pine(h, tint);
     p.position.set(x, 0, z);
+    p.userData.home = x;
     props.add(p);
   }
   const log = fallenLog();
@@ -394,6 +396,10 @@ function update(t, env) {
   const shade = seg(t, 127.05, 127.4);
   ground.setShade(0, 0.6, wide ? 4.8 : 0, 2.0 + shade * 0.8);
   hill.visible = wide;
+  // in the close shot the pine behind the knight stands to his right
+  const farPine = props.children[5];
+  farPine.position.x = wide ? farPine.userData.home : 8.7;
+  farPine.scale.setScalar(wide ? 1 : 1.2);
   tuftsClose.visible = !wide;
   tuftsWide.visible = wide;
 
