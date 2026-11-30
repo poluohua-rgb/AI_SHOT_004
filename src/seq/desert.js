@@ -274,15 +274,26 @@ function swarm(make, n) {
         s.visible = false;
         continue;
       }
-      const a = hash(i, 31) * 6.283;
-      const r = Math.sqrt(hash(i, 17)) * sp;
+      let a = hash(i, 31) * 6.283;
+      let r = Math.sqrt(hash(i, 17)) * sp;
+      let hy = from[1] + hash(i, 5) * sp * 0.8;
+      if (ev.burst) {
+        // the whole load bursts out of the stack at once and hangs as a ring of icons (one in the middle, two rings round it)
+        const ring = i === 0 ? 0 : i < 6 ? 1 : 2;
+        a = ring === 1 ? ((i - 1) / 5) * 6.283 + 0.4 : ((i - 6) / Math.max(1, cnt - 6)) * 6.283;
+        r = sp * [0, 0.52, 1][ring];
+        hy = from[1] + Math.sin(a) * r * 1.25;
+        r *= 0.8;
+      }
       const hx = from[0] + Math.cos(a) * r;
-      const hy = from[1] + hash(i, 5) * sp * 0.8;
-      const hz = from[2] + Math.sin(a) * r * 0.6;
-      const k = pop(t, born, 0.18);
+      const hz = from[2] + (ev.burst ? 0 : Math.sin(a) * r * 0.6);
+      const k = pop(t, born, 0.18) * (ev.scale ?? 1);
       s.visible = true;
+      s.renderOrder = ev.burst ? 20 + i : 0;
       if (u <= 0) {
-        s.position.set(hx, hy + Math.sin(t * 9 + i) * 0.04, hz);
+        const o = ev.burst ? 1 - smooth(seg(t, born, born + 0.12)) : 0;
+        const org = ev.burst || [hx, hy, hz];
+        s.position.set(lerp(hx, org[0], o), lerp(hy, org[1], o) + Math.sin(t * 9 + i) * 0.04, lerp(hz, org[2], o));
         s.size(k);
       } else {
         const e = smooth(u);
@@ -1029,18 +1040,22 @@ function update(t, env) {
   S.meat.play(t, [
     { t0: 99.85, t1: 100.75, hover: 0.12, stagger: 0.12, from: [L.PEN.pos[0] + 0.6, 1.3, L.PEN.pos[1] + 0.3], to: [hx, 2.2, hz], spread: 1.7, arc: 0.5, dur: 0.3 },
     {
-      t0: 107.95,
-      t1: 108.85,
-      n: 14,
-      from: [hx - 0.3, 2.6, hz - 0.6],
+      t0: 107.92,
+      t1: 108.5,
+      n: 16,
+      hover: 0.34,
+      stagger: 0.14,
+      scale: 1.5,
+      burst: [hx - 0.2, 1.8, hz - 0.5],
+      from: [hx - 0.75, 3.2, hz - 0.6],
       to: [
         [L.LYING[0][0], 1.6, L.LYING[0][1]],
         [L.LYING[1][0], 1.6, L.LYING[1][1]],
       ],
       split: true,
-      spread: 0.9,
-      arc: 0.7,
-      dur: 0.3,
+      spread: 1.15,
+      arc: 0.3,
+      dur: 0.22,
     },
   ]);
   S.devil.position.set(r.x, 2.55, r.z);
@@ -1069,12 +1084,12 @@ function update(t, env) {
     const y = 0.9 + Math.sin(t * 3 + i) * 0.05;
     S.hungry[i].position.set(x, y, z);
     S.hungry[i].show(t, 103.0 + i * 0.05, 1e9);
-    S.hungry[i].visible = t >= 103.0 + i * 0.05 && t < 108.42;
-    const level = t < 108.42 ? -1 : t < 108.62 ? 0 : t < 108.82 ? 1 : 2;
+    S.hungry[i].visible = t >= 103.0 + i * 0.05 && t < 108.5;
+    const level = t < 108.5 ? -1 : t < 108.7 ? 0 : t < 108.9 ? 1 : 2;
     for (let k = 0; k < 3; k++) {
       const b = S.fed[k * 2 + i];
       b.position.set(x, y, z);
-      b.size(k === 2 ? 1 + bump(t, 108.82, 109.05) * 0.12 : 1);
+      b.size(k === 2 ? 1 + bump(t, 108.9, 109.1) * 0.12 : 1);
       b.visible = k === level && t < 109.2;
     }
   });
