@@ -23,7 +23,7 @@ const T_FLIP_A = 41.75;
 const T_FLIP_C = 41.55;
 const T_SHELL = 43.5;
 const T_HALL = 43.88;
-const T_FAR = 44.73;
+const T_FAR = 44.6;
 
 // causeway from the red camp (E1) to our grove fence (E0)
 const E0 = sc([16.4, -3.4]);
@@ -147,10 +147,14 @@ const camTrack = track([
   [43.03, [CAMP[0] + 0.8, CAMP[1] + 0.1, 49, 41]],
   ...scCam([
     [43.3, [2.8, 4.6, 51, 41], 'smooth'],
-    [44.72, [3.0, 4.5, 50, 41]],
+    [44.59, [3.0, 4.5, 50, 41]],
   ]),
   [T_FAR, [-0.5, 0.5, 44, 43]],
-  [44.95, [1.6, -6.0, 146, 50], 'out'],
+  [44.733, [-0.3, 0.2, 46, 43]],
+  [44.8, [1.1, -2.0, 70, 46]],
+  [44.867, [1.3, -5.6, 109, 49]],
+  [44.933, [1.45, -6.0, 120, 50]],
+  [45.0, [1.9, -6.5, 148, 50]],
   [45.1, [2.1, -6.4, 153, 50]],
   [46.5, [2.1, -6.2, 150, 50]],
 ]);
@@ -162,7 +166,10 @@ const coinHud = counter([
   [37.7, 0],
 ]);
 const woodHud = counter([
-  [43.35, 0],
+  [43.4, 0],
+  [43.5, 114],
+  [43.6, 343],
+  [43.7, 657],
   [43.75, 800],
 ]);
 
@@ -231,12 +238,12 @@ function buildFar() {
   dusk.rotation.x = -Math.PI / 2;
   dusk.position.y = 0.02;
   far.add(farSea, dusk);
-  const EARTH = 0xcf8650;
-  const EARTH_O = { dark: 0xbf7645, light: 0xd9925a };
+  const EARTH = 0xd9935a;
+  const EARTH_O = { dark: 0xcc844e, light: 0xe2a066 };
   const disc = (cx, cz, r, y, c = SAND, o = SAND_O) => land(arc(cx, cz, r, 0, 360, 48), c, { ...o, y });
   const town = new THREE.Group();
   town.add(disc(0, 0, 14, 0.03, EARTH, EARTH_O));
-  const road = new THREE.MeshLambertMaterial({ color: 0xa9603f });
+  const road = new THREE.MeshLambertMaterial({ color: 0xb46c45 });
   for (const [r0, r1] of [
     [3.4, 4.3],
     [7.7, 8.6],
@@ -268,23 +275,47 @@ function buildFar() {
   oFence.update(0);
   far.add(oFence.group);
 
+  // the finished town as the reference lays it out: a loose inner and outer round of cottages, long houses and tall
+  // houses about the hall. [x, z, kind (0 cottage, 1 long house, 2 tall house), scale]
   const hb = house({ roof: ROOF_BLUE });
-  const spots = [];
-  for (let i = 0; i < 6; i++) spots.push([Math.cos(i * 1.047 + 0.3) * 5.9, Math.sin(i * 1.047 + 0.3) * 5.9, 0.95]);
-  for (let i = 0; i < 11; i++) spots.push([Math.cos(i * 0.571 + 0.2) * 10.3, Math.sin(i * 0.571 + 0.2) * 10.3, 1.0]);
-  for (let i = 0; i < 9; i++) spots.push([Math.cos(i * 0.698 + 0.55) * 8.1, Math.sin(i * 0.698 + 0.55) * 8.1, 0.5]);
-  for (let i = 0; i < 12; i++) spots.push([Math.cos(i * 0.524 + 0.42) * 12.6, Math.sin(i * 0.524 + 0.42) * 12.6, 0.5]);
-  const houses = instances(hb, spots.length);
-  spots.forEach((p, i) => houses.set(i, p[0], 0, p[1], Math.floor(hash(i, 4) * 4) * 1.571 + (hash(i, 6) - 0.5) * 0.7, p[2] * (0.92 + hash(i, 9) * 0.18)));
-  houses.commit();
+  const kinds = [hb, house({ roof: ROOF_BLUE, w: 3.5, d: 2.1, h: 1.1, chimney: true }), house({ roof: ROOF_BLUE, w: 2.1, d: 2.1, h: 1.9, roofH: 1.3, wall: 0xf4f1ea })];
+  const spots = [
+    [-11.0, 0.9, 1, 0.82],
+    [-5.7, 0.9, 0, 0.78],
+    [-8.7, -4.6, 0, 0.78],
+    [-3.8, -3.6, 0, 0.74],
+    [2.3, -9.6, 1, 0.84],
+    [1.9, -4.7, 0, 0.76],
+    [5.4, 1.4, 0, 0.78],
+    [10.3, 0.3, 2, 0.9],
+    [8.1, 6.8, 1, 0.76],
+    [1.9, 10.2, 0, 0.8],
+    [-2.3, 6.3, 0, 0.76],
+    [-8.0, 7.9, 2, 0.84],
+    [-3.5, 11.6, 0, 0.6],
+    [-11.4, -2.6, 0, 0.5],
+    [-1.9, -9.4, 0, 0.66],
+    [7.6, -6.2, 0, 0.62],
+  ];
+  const houses = new THREE.Group();
+  kinds.forEach((proto, kind) => {
+    const list = spots.map((p, i) => [p, i]).filter(([p]) => p[2] === kind);
+    const inst = instances(proto, list.length);
+    // doors look to the hall, give or take
+    list.forEach(([p, i], j) => inst.set(j, p[0], 0, p[1], Math.atan2(-p[0], -p[1]) + (hash(i, 6) - 0.5) * 1.1 + (hash(i, 4) < 0.3 ? 1.571 : 0), p[3] * 1.16));
+    inst.commit();
+    houses.add(inst);
+  });
   const hallFar = townHall();
-  hallFar.scale.setScalar(1.5);
+  hallFar.scale.set(1.05, 1.75, 1.05);
   town.add(houses, hallFar);
-  // odds and ends between the houses: a quarry, a field, carts and trees
+  // odds and ends between the houses: a stone keep, a windmill, a field, carts and trees
   const bits = new THREE.Group();
-  bits.add(box(2.6, 1.5, 2.0, 0x62636f, { x: -6.6, y: 0.75, z: -10.4, ry: 0.4 }), box(1.5, 2.3, 1.4, 0x70727e, { x: -5.4, y: 1.15, z: -9.7, ry: 0.9 }));
-  bits.add(box(3.4, 0.12, 2.6, 0xd9b44a, { x: -9.6, y: 0.1, z: 3.6, ry: 0.25, outline: false }));
-  for (let i = 0; i < 6; i++) bits.add(box(3.2, 0.2, 0.16, 0x7fae45, { x: -9.6 + Math.sin(0.25) * (i - 2.5) * 0.42, y: 0.2, z: 3.6 + Math.cos(0.25) * (i - 2.5) * 0.42, ry: 0.25, outline: false }));
+  bits.add(box(2.2, 1.6, 1.8, 0x62636f, { x: -5.3, y: 0.8, z: -9.6, ry: 0.4 }), box(1.2, 2.6, 1.2, 0x70727e, { x: -4.3, y: 1.3, z: -8.9, ry: 0.9 }), box(1.0, 2.1, 1.0, 0x6a6c78, { x: -6.4, y: 1.05, z: -8.8, ry: 0.2 }));
+  bits.add(box(1.0, 2.0, 1.0, 0xf2ead8, { x: -9.2, y: 1.0, z: -6.4 }));
+  for (const rz of [0.5, 2.07]) bits.add(box(3.0, 0.42, 0.1, 0xffffff, { x: -9.2, y: 2.1, z: -5.8, rz, outline: false }));
+  bits.add(box(3.4, 0.12, 2.6, 0xd9b44a, { x: -10.4, y: 0.1, z: 3.9, ry: 0.25, outline: false }));
+  for (let i = 0; i < 6; i++) bits.add(box(3.2, 0.2, 0.16, 0x7fae45, { x: -10.4 + Math.sin(0.25) * (i - 2.5) * 0.42, y: 0.2, z: 3.9 + Math.cos(0.25) * (i - 2.5) * 0.42, ry: 0.25, outline: false }));
   for (let i = 0; i < 16; i++) {
     const a = hash(i, 21) * 6.283;
     const r = 2.6 + hash(i, 22) * 10.4;
@@ -293,9 +324,9 @@ function buildFar() {
   }
   town.add(bake(bits));
   const spurHouses = instances(hb, 3);
-  spurHouses.set(0, ANNEX[0] - 1.6, 0, ANNEX[1] - 1.4, 0.4, 0.85);
-  spurHouses.set(1, ANNEX[0] + 1.9, 0, ANNEX[1] + 0.2, 2.0, 0.8);
-  spurHouses.set(2, ANNEX[0] - 0.4, 0, ANNEX[1] + 2.4, 1.2, 0.55);
+  spurHouses.set(0, ANNEX[0] - 1.6, 0, ANNEX[1] - 1.4, 0.4, 0.7);
+  spurHouses.set(1, ANNEX[0] + 1.9, 0, ANNEX[1] + 0.2, 2.0, 0.66);
+  spurHouses.set(2, ANNEX[0] - 0.4, 0, ANNEX[1] + 2.4, 1.2, 0.5);
   spurHouses.commit();
   far.add(spurHouses);
   const hr = house({ roof: ROOF_RED });
@@ -332,12 +363,12 @@ function buildFar() {
 
   // stone ring that goes up round the finished kingdom, a turret every few spans
   const span = bake(group(box(1.9, 1.5, 0.7, 0xc3c7d2, { y: 0.75 }), box(0.5, 0.4, 0.8, 0xdde0e8, { x: -0.6, y: 1.7, outline: false }), box(0.5, 0.4, 0.8, 0xdde0e8, { x: 0.6, y: 1.7, outline: false })));
-  const turret = bake(group(box(1.5, 2.3, 1.5, 0xcdd1db, { y: 1.15 }), box(1.8, 0.4, 1.8, 0xe4e7ee, { y: 2.5 })));
+  const turret = bake(group(box(1.0, 2.1, 1.0, 0xcdd1db, { y: 1.05 }), box(1.25, 0.35, 1.25, 0xe4e7ee, { y: 2.25 })));
   const ringPts = farWallPts();
   const wall = instances(span, ringPts.length);
-  const turretAt = ringPts.map((_, i) => i).filter((i) => i % 4 === 0);
+  const turretAt = ringPts.map((_, i) => i).filter((i) => i % 3 === 0);
   const turrets = instances(turret, turretAt.length);
-  const lit = spots.filter((p) => p[2] > 0.9).concat([[0, 0, 2]]);
+  const lit = spots.filter((p) => p[3] > 0.7).concat([[0, 0, 2]]);
   const glows = Array.from({ length: lit.length + 6 }, () => fxSprite('glow', 0xff8a2a));
   glows.forEach((gl) => far.add(gl));
   far.add(wall, turrets);
@@ -524,7 +555,7 @@ function updateFar(t) {
   const F = farBits;
   F.farSea.tick(t);
   // the kingdom spreads to its full size, then the stone wall rises round it
-  const g = lerp(0.62, 1, smooth(seg(t, 44.85, 45.08)));
+  const g = lerp(0.8, 1, smooth(seg(t, 44.75, 44.95)));
   F.town.scale.set(g, 1, g);
   const spurIn = pop(t, 45.0, 0.2);
   F.spur.visible = F.spurHouses.visible = spurIn > 0;
@@ -543,8 +574,8 @@ function updateFar(t) {
     const p = i < nl ? F.lit[i] : i < nl + 3 ? [O_CAMP[0] + [-3, 3.2, -0.2][i - nl], O_CAMP[1] + [1.6, 0.6, -2.6][i - nl]] : [ANNEX[0] + [-1.6, 1.9, -0.4][i - nl - 3], ANNEX[1] + [-1.4, 0.2, 2.4][i - nl - 3]];
     gl.visible = night > 0.1;
     gl.position.set(p[0], 1.2, p[1] + 1.5);
-    gl.scale.setScalar(4.6 * night * (0.9 + Math.sin(t * 7 + i) * 0.1));
-    gl.material.opacity = 0.95 * night;
+    gl.scale.setScalar(3.8 * night * (0.9 + Math.sin(t * 7 + i) * 0.1));
+    gl.material.opacity = 0.8 * night;
   });
 }
 
@@ -697,11 +728,11 @@ function update(t, env) {
   hallHouse.visible = t >= 38.6 && t < T_SHELL;
   hallHouse.scale.setScalar(1.75);
   hallShell.visible = t >= T_SHELL && t < T_HALL;
-  const ss = pop(t, T_SHELL, 0.3) * 1.55;
-  hallShell.scale.set(ss, ss * 1.2 * (0.75 + 0.25 * seg(t, T_SHELL, T_HALL)), ss);
+  const ss = pop(t, T_SHELL, 0.3) * 1.1;
+  hallShell.scale.set(ss, ss * 1.6 * (0.75 + 0.25 * seg(t, T_SHELL, T_HALL)), ss);
   hall.visible = t >= T_HALL;
-  const hs2 = 1.55 * (1 + bump(t, T_HALL, T_HALL + 0.35) * 0.12);
-  hall.scale.set(hs2, hs2 * 1.25, hs2);
+  const hs2 = 1.05 * (1 + bump(t, T_HALL, T_HALL + 0.35) * 0.12);
+  hall.scale.set(hs2, hs2 * 1.7, hs2);
   fx.shellFlash.play(t, T_SHELL - 0.05, HALL[0], HALL[1], { w: 4.5, h: 6, dur: 0.5 });
   fx.shellPuff.forEach((d, i) => d.play(t, T_SHELL + i * 0.17, HALL[0] + (i - 1) * 1.9, HALL[1] + 1.4, { spread: 1.2, size: 1.8, dur: 0.5, y: 0.5 }));
   fx.hallFlash.play(t, T_HALL - 0.05, HALL[0], HALL[1], { w: 5, h: 8, dur: 0.6 });
