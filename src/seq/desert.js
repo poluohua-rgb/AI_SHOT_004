@@ -316,8 +316,8 @@ const kingKeys = [
   [101.85, -4.4, -0.4, 200],
   [101.95, -6.4, 2.0],
   [102.95, -6.4, 2.0, 200],
-  [103.1, -3.9, 1.7],
-  [103.5, -5.2, 3.0],
+  [103.15, -4.1, 0.5],
+  [103.55, -5.6, 2.5],
   [103.8, -4.7, 2.7],
   [104.0, -4.5, 3.0],
   [104.3, -4.4, 3.3],
@@ -743,6 +743,7 @@ function build() {
     crewSpark: [spark(0xcfeaff), spark(0xcfeaff)],
     hutFlash: pillar(0xffffff),
     keepPuff: [dust(10, 0xffffff), dust(10, 0xffffff), dust(10, 0xffffff)],
+    railPuff: [dust(6, 0xffffff), dust(6, 0xffffff), dust(6, 0xffffff), dust(6, 0xffffff)],
     gold: pillar(0xffd75a),
     goldGlow: spark(0xffe9a0, 'glow'),
     death: dust(10, 0xd8d8e0),
@@ -946,7 +947,7 @@ function update(t, env) {
   const ms = milled ? 1 + bump(t, T_SAW, T_SAW + 0.3) * 0.08 : 1;
   P.mill.scale.setScalar(ms);
   P.railSaw.visible = milled;
-  P.railMine.visible = t >= 119.95;
+  P.railMine.visible = t >= 120.3;
   P.cartWood.visible = t < 92.2;
   P.cartRed.visible = t >= 92.2 && t < T_MINE;
   P.cartBlue.visible = t >= T_MINE;
@@ -1161,6 +1162,13 @@ function update(t, env) {
   }
   F.penPuff.play(t, T_PENUP, L.PEN.pos[0], L.PEN.pos[1], { spread: 2.6, size: 1.6, dur: 0.5, y: 0.6 });
   F.millPuff.play(t, T_SAW, L.SAW.pos[0], L.SAW.pos[1], { spread: 2.4, size: 1.5, dur: 0.5, y: 0.6 });
+  // the mine track is laid in a run of dust from the heap down to the bank
+  F.railPuff.forEach((d, i) => {
+    const a = L.RAIL_MINE[3 - Math.min(i, 2)];
+    const b = L.RAIL_MINE[Math.max(2 - i, 0)];
+    const u = i === 3 ? 0.9 : 0.5;
+    d.play(t, 120.2 + i * 0.06, lerp(a[0], b[0], u), lerp(a[1], b[1], u), { spread: 1.5, size: 0.9, dur: 0.4, y: 0.4 });
+  });
   F.railSpark.forEach((s, i) => {
     const u = (i + 0.5) / 6;
     const a = L.RAIL_SAW[0];
@@ -1171,7 +1179,7 @@ function update(t, env) {
     const u = (i + 0.5) / 5;
     const a = L.RAIL_MINE[3];
     const b = L.RAIL_MINE[1];
-    s.play(t, 119.95 + i * 0.12, lerp(a[0], b[0], u), 0.5 + hash(i, 6) * 0.5, lerp(a[1], b[1], u), { size: 0.8, dur: 0.5 });
+    s.play(t, 120.25 + i * 0.05, lerp(a[0], b[0], u), 0.5 + hash(i, 6) * 0.5, lerp(a[1], b[1], u), { size: 0.8, dur: 0.5 });
   });
   [0, 1].forEach((i) => {
     F.crewGlow[i].play(t, 109.55, L.LYING[i][0], L.LYING[i][1], { w: 1.5, h: 3.2, dur: 0.5 });
